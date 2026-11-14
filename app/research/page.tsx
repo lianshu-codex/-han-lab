@@ -1,10 +1,8 @@
 import { SectionPage } from '../../components/SectionPage';
+import { experiments } from '../lab-content';
 
 export default function ResearchPage() {
-  return <SectionPage path="/research" eyebrow="LEARNING & RESEARCH" title="研究" intro="课程设计、AI 工具与动手实践中的持续观察。">
-    <article className="section-entry">
-      <div className="entry-meta"><time>2026</time><span>进行中</span></div>
-      <div><h2 className="title-aberration" data-text="让学习过程成为作品">让学习过程成为作品</h2><p>从课堂中的真实问题出发，记录设计、制作、测试与复盘的方法。</p></div>
-    </article>
+  return <SectionPage path="/research" eyebrow="LEARNING BY MAKING" title="动手实验" intro="每次从一个具体问题出发，先观察，再尝试，最后解释结果。这里的实验可以和站内作品一起体验。">
+    {experiments.map((experiment) => <article className="lab-article" id={experiment.id} key={experiment.id}><header><span>{experiment.tag}</span><h2>{experiment.name}</h2></header><p className="article-summary">{experiment.question}</p><p>{experiment.description}</p><h3>动手观察</h3><ol>{experiment.steps.map((step) => <li key={step}>{step}</li>)}</ol><a href={experiment.href}>{experiment.label}</a></article>)}
   </SectionPage>;
 }

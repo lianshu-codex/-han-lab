@@ -13,20 +13,21 @@
   <script src="./video-library.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body data-preview="true">
   <a class="skip-link" href="#question">跳到问题输入框</a>
   <button id="drawer-backdrop" class="drawer-backdrop" aria-label="关闭历史记录" hidden></button>
   <aside id="sidebar" class="sidebar" aria-label="会话历史">
     <div class="brand"><span class="brand-mark" aria-hidden="true">学</span><div><strong>像素学习站</strong><small>每一道题，都可以慢慢弄懂</small></div><button id="close-drawer" class="icon-button mobile-only" aria-label="关闭历史记录">×</button></div>
     <button id="new-chat" class="new-chat"><span aria-hidden="true">＋</span> 新建会话 <span class="new-arrow" aria-hidden="true">↗</span></button>
     <div class="history-heading"><h2>我的学习记录</h2><span id="history-count">0</span></div>
-    <button id="manage-videos" class="text-button video-manager-button" type="button">管理精选视频</button>
+    <button id="manage-videos" class="text-button video-manager-button" type="button" disabled title="界面预览未连接视频管理服务">管理精选视频</button>
     <nav id="history-list" class="history-list" aria-label="选择会话"></nav>
     <div class="sidebar-note"><span class="note-line" aria-hidden="true"></span><p>把复杂的问题，<br />变成自己的清晰思路。</p><small>记录仅保存在当前浏览器</small></div>
     <div class="profile"><span class="profile-avatar" aria-hidden="true">学</span><div><strong>我的学习空间</strong><small>安心提问 · 慢慢弄懂</small></div><span class="profile-dot" aria-hidden="true"></span></div>
   </aside>
   <main id="workspace" class="workspace">
     <header class="topbar"><div class="topbar-left"><button id="open-drawer" class="icon-button mobile-only" aria-label="打开历史记录" aria-expanded="false" aria-controls="sidebar">☰</button><div><h1 id="session-title">新的学习问题</h1><p id="session-subtitle">把题目一步一步弄懂</p></div></div><span class="workspace-tag">像素学习站 <span aria-hidden="true">✦</span></span></header>
+    <p id="preview-notice" class="preview-notice" role="note">当前为界面预览，尚未接入 AI 问答与视频管理服务。可体验输入、图片附件和本地会话管理。</p>
     <p id="storage-warning" class="storage-warning" role="alert" hidden></p>
     <div id="conversation-scroll" class="conversation-scroll" tabindex="0" aria-label="对话阅读区">
       <section id="welcome" class="welcome" aria-labelledby="welcome-title">
@@ -49,7 +50,7 @@
         <label for="question" class="sr-only">题目或追问</label><textarea id="question" rows="2" placeholder="写下题目、代码或学习中的疑问…" maxlength="30000"></textarea>
         <div id="answer-field" class="answer-field"><label for="student-answer">我的答案 <span>选填，也可以写下自己的思路</span></label><textarea id="student-answer" rows="2" placeholder="写下你的答案或思路，我会和正确思路一起对照…" maxlength="30000"></textarea></div>
         <div id="image-attachments" class="image-attachments" aria-live="polite"></div>
-        <div class="composer-footer"><span id="input-hint">Enter 换行 · Ctrl / ⌘ + Enter 发送</span><div class="composer-actions"><label for="image-input" class="attach-button" title="添加题目或答案图片">＋ 图片</label><input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" multiple hidden /><button type="submit" id="submit-button" class="send-button">发送问题 <span aria-hidden="true">↑</span></button></div></div>
+        <div class="composer-footer"><span id="input-hint">可体验输入与附件；当前不发送问题</span><div class="composer-actions"><label for="image-input" class="attach-button" title="添加题目或答案图片">＋ 图片</label><input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" multiple hidden /><button type="submit" id="submit-button" class="send-button" disabled>问答未接入</button></div></div>
       </form>
       <p class="footer-note">帮助你理清思路；重要结论可以再用题目条件核对。</p>
     </div>

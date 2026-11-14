@@ -1,0 +1,44 @@
+.nav-shell { max-width: 36rem; }
+.header-actions { display: flex; align-items: center; gap: 14px; }
+.theme-button { width: 28px; height: 28px; padding: 0; flex-shrink: 0; font-size: 17px; line-height: 1; }
+.theme-button:hover { background: #dfe7ff; }
+.theme-button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.theme-button:disabled { cursor: default; }
+
+html.dark {
+  color-scheme: dark;
+  --background: #121212;
+  --ink: #edf0f6;
+  --muted: #a8b0bf;
+  --line: #303640;
+  --link: #a5adff;
+}
+.dark .nav-link, .dark .eyebrow, .dark .section-page-intro > p:last-child, .dark .portfolio-intro > p:last-child, .dark .work-copy p { color: var(--muted); }
+.dark .nav-link.active, .dark .nav-link:hover, .dark .section-heading h2, .dark .work-copy h3 { color: var(--ink); }
+.dark .nav-link.active, .dark .nav-link:hover { background: #252b3c; }
+.dark .theme-button { color: #bfd0ff; background: #26324d; }
+.dark .theme-button:hover { background: #344466; }
+.dark .work-row, .dark .work-thumb { border-color: var(--line); }
+.dark .work-thumb { background: #222731; }
+.dark .section-heading > b { color: #6f7b8f; }
+.dark .work-kicker span, .dark .work-actions button:hover, .dark .work-actions a:hover, .dark .preview-tools a, .dark .preview-window header a { color: var(--link); }
+.dark .work-actions button, .dark .work-actions a { color: #cbd2e1; border-color: #778298; }
+.dark .ppt-tabs button { color: #bdc5d3; background: #1c2028; border-color: #3b4351; }
+.dark .ppt-tabs button span { color: #cbd2e1; background: #303747; }
+.dark .ppt-tabs button.selected { color: #141824; background: #c4ccff; border-color: #c4ccff; }
+.dark .ppt-tabs button.selected span { color: #e9ecff; background: #38446c; }
+.dark .work-row-featured { background: #25271d; border-color: #71663e; border-left-color: #c0aa62; }
+.dark .work-row-featured .work-kicker span,
+.dark .work-row-featured .work-actions button { color: #dfc980; }
+.dark .preview-window, .dark .standalone-viewer { background: #181c23; }
+.dark .preview-window > header, .dark .standalone-viewer > header {
+  color: var(--ink); background: #1e232d; border-color: var(--line);
+}
+.dark .preview-window .preview-close { color: var(--ink); background: #353e4e; }
+.dark .preview-window .preview-back,
+.dark .standalone-viewer > header a { color: #e9edff; background: #344263; }
+.dark .preview-window iframe { background: #181c23; }
+@media (max-width: 640px) {
+  .header-actions { gap: 6px; }
+  .theme-button { width: 28px; height: 28px; }
+}

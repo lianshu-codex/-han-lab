@@ -1,0 +1,3257 @@
+<!doctype html>
+<!-- 单文件离线课件；双击打开。修改示例时须同步检查执行状态机与教师备注。 -->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>第19课｜初识 while 循环</title>
+        <style>
+:root {
+    --pink: #FE90E8;
+    --blue: #C0F7FE;
+    --green: #99E885;
+    --yellow: #F7CB46;
+    --cream: #FFDC8B;
+    --black: #000000;
+    --white: #FFFFFF;
+    --offwhite: #FFFDF5;
+    --border: 4px solid var(--black);
+    --shadow: 8px 8px 0px var(--black);
+    --shadow-sm: 4px 4px 0px var(--black);
+    --radius: 0px;
+    --radius-sm: 4px;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    background: var(--offwhite);
+    color: var(--black);
+}
+/* Slide container */
+.slides-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    padding: 60px;
+    overflow: hidden;
+}
+.slide.active {
+    display: flex;
+}
+/* Dot grid background pattern */
+.dot-grid {
+    background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+/* Navigation */
+.nav-controls {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    gap: 12px;
+    z-index: 1000;
+}
+.nav-btn {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+}
+.nav-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nav-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+}
+.slide-counter {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 3px solid var(--black);
+    background: var(--white);
+    padding: 10px 18px;
+    box-shadow: var(--shadow-sm);
+}
+/* ============ UTILITY COMPONENTS ============ */
+.nb-card {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+.nb-card-flat {
+    border: var(--border);
+    background: var(--white);
+}
+.nb-label {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 6px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+.nb-label-pink {
+    background: var(--pink);
+}
+.nb-label-blue {
+    background: var(--blue);
+}
+.nb-label-green {
+    background: var(--green);
+}
+.nb-label-yellow {
+    background: var(--yellow);
+}
+.nb-label-cream {
+    background: var(--cream);
+}
+.nb-btn {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 14px 32px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.nb-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nb-heading-xl {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+.nb-heading-lg {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 64px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.nb-heading-md {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.5vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.nb-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.6;
+    font-weight: 500;
+}
+.nb-mono {
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+}
+/* Decorative elements */
+.deco-circle {
+    border-radius: 50%;
+    border: var(--border);
+}
+.deco-square {
+    border: var(--border);
+}
+.tilt-left {
+    transform: rotate(-8deg);
+}
+.tilt-right {
+    transform: rotate(8deg);
+}
+.corner-bracket {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--black);
+}
+.corner-bracket.tl {
+    border-right: none;
+    border-bottom: none;
+    top: 0;
+    left: 0;
+}
+.corner-bracket.tr {
+    border-left: none;
+    border-bottom: none;
+    top: 0;
+    right: 0;
+}
+.corner-bracket.bl {
+    border-right: none;
+    border-top: none;
+    bottom: 0;
+    left: 0;
+}
+.corner-bracket.br {
+    border-left: none;
+    border-top: none;
+    bottom: 0;
+    right: 0;
+}
+/* ============ SLIDE 1: TITLE HERO ============ */
+.slide-1 {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+}
+.slide-1 .hero-frame {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    border: var(--border);
+    background: var(--offwhite);
+    padding: 60px;
+    box-shadow: var(--shadow);
+}
+.slide-1 .hero-label {
+    margin-bottom: 24px;
+}
+.slide-1 .hero-title {
+    margin-bottom: 32px;
+}
+.slide-1 .hero-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 500px;
+}
+.slide-1 .deco-pink-rect {
+    position: absolute;
+    top: -30px;
+    right: 80px;
+    width: 100px;
+    height: 100px;
+    background: var(--pink);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(12deg);
+}
+.slide-1 .deco-green-circle {
+    position: absolute;
+    bottom: 60px;
+    right: 120px;
+    width: 60px;
+    height: 60px;
+    background: var(--green);
+    border: var(--border);
+    border-radius: 50%;
+}
+.slide-1 .deco-yellow-bar {
+    /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
+         the content area so it never collides with the subtitle. */
+    position: absolute;
+    bottom: -18px;
+    left: 80px;
+    width: 140px;
+    height: 36px;
+    background: var(--yellow);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-3deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 5;
+}
+.slide-1 .deco-dots {
+    position: absolute;
+    top: 60px;
+    left: 60px;
+    width: 120px;
+    height: 80px;
+    background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.4;
+}
+/* ============ SLIDE 2: TWO COLUMN INTRO ============ */
+.slide-2 {
+    background: var(--blue);
+    flex-direction: row;
+    gap: 48px;
+    align-items: center;
+}
+.slide-2 .col-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.slide-2 .col-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.slide-2 .intro-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+.slide-2 .intro-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+.slide-2 .intro-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-2 .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 3px solid var(--black);
+    padding: 10px 20px;
+    background: var(--yellow);
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* ============ SLIDE 3: THREE FEATURE CARDS ============ */
+.slide-3 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-3 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-3 .cards-row {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+}
+.slide-3 .feature-card {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+.slide-3 .feature-icon {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--black);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+.slide-3 .icon-pink {
+    background: var(--pink);
+}
+.slide-3 .icon-blue {
+    background: var(--blue);
+}
+.slide-3 .icon-green {
+    background: var(--green);
+}
+.slide-3 .feature-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+.slide-3 .feature-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-3 .card-deco {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+}
+/* ============ SLIDE 4: CHART / DATA ============ */
+.slide-4 {
+    background: var(--green);
+    flex-direction: column;
+    justify-content: center;
+    /* Reserve space for the shadow + the bottom-fixed nav chrome
+         so the chart-frame never butts up against the slide edge. */
+    padding-bottom: 110px;
+}
+.slide-4 .chart-frame {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    padding: 32px 40px;
+    width: calc(100% - 16px);
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Cap the frame so it always fits inside the slide content area
+         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+}
+.slide-4 .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.slide-4 .chart-legend {
+    display: flex;
+    gap: 16px;
+}
+.slide-4 .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+.slide-4 .legend-swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--black);
+}
+/* Chart body — chart on the left, stat boxes stacked on the right.
+       This is a flex row that fills the remaining space below the header. */
+.slide-4 .chart-body {
+    display: flex;
+    gap: 32px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    width: 100%;
+}
+/* SVG Chart — fills the left side of chart-body. Width auto-derives
+       from viewBox aspect; flex-1 lets it claim available width. */
+.chart-svg {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+}
+/* Data column — vertical stack of stat boxes on the right. */
+.slide-4 .data-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 0;
+}
+.slide-4 .data-box {
+    flex: 1 1 0;
+    min-height: 0;
+    border: 3px solid var(--black);
+    background: var(--cream);
+    padding: 18px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+.slide-4 .data-box .data-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+}
+.slide-4 .data-box .data-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+/* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
+.slide-5 {
+    background: var(--pink);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+.slide-5 .quote-frame {
+    border: var(--border);
+    background: var(--white);
+    padding: 60px 80px;
+    box-shadow: var(--shadow);
+    max-width: 1000px;
+    position: relative;
+}
+.slide-5 .quote-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 3.5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+.slide-5 .quote-author {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.slide-5 .deco-quote-marks {
+    position: absolute;
+    top: -30px;
+    left: 40px;
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--yellow);
+    -webkit-text-stroke: 3px var(--black);
+}
+.slide-5 .deco-stripes {
+    position: absolute;
+    bottom: 60px;
+    right: 60px;
+    width: 80px;
+    height: 80px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--black),
+        var(--black) 4px,
+        var(--green) 4px,
+        var(--green) 12px
+      );
+    border: 3px solid var(--black);
+}
+/* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
+.slide-6 {
+    background: var(--yellow);
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+}
+.slide-6 .split-visual {
+    flex: 1;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+}
+.slide-6 .split-visual .visual-box {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    border: 4px solid var(--white);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.slide-6 .split-visual .visual-box::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 100%;
+    height: 100%;
+    background: var(--blue);
+    border: 4px solid var(--white);
+    z-index: -1;
+}
+.slide-6 .split-visual .visual-label {
+    /* Top-right of the dark panel so it never collides with the
+         fixed slide-counter pill at bottom-left of the viewport. */
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    border: 3px solid var(--white);
+    background: var(--green);
+    color: var(--black);
+    padding: 8px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    transform: rotate(-4deg);
+}
+.slide-6 .split-content {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--offwhite);
+    border-left: var(--border);
+}
+.slide-6 .content-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.slide-6 .content-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-6 .content-list .list-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+}
+/* ============ SLIDE 7: TIMELINE / PROCESS ============ */
+.slide-7 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-7 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-7 .timeline {
+    display: flex;
+    gap: 0;
+    width: 100%;
+}
+.slide-7 .timeline-step {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    margin-right: -4px;
+}
+.slide-7 .timeline-step:first-child {
+    background: var(--blue);
+}
+.slide-7 .timeline-step:nth-child(2) {
+    background: var(--pink);
+}
+.slide-7 .timeline-step:nth-child(3) {
+    background: var(--green);
+}
+.slide-7 .timeline-step:nth-child(4) {
+    background: var(--yellow);
+    margin-right: 0;
+}
+.slide-7 .step-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.6;
+}
+.slide-7 .step-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.slide-7 .step-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-7 .step-connector {
+    position: absolute;
+    top: 50%;
+    right: -28px;
+    width: 28px;
+    height: 4px;
+    background: var(--black);
+    z-index: 10;
+    transform: translateY(-50%);
+}
+/* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
+.slide-8 {
+    background: var(--blue);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-8 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-8 .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+}
+.slide-8 .stat-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    position: relative;
+}
+.slide-8 .stat-card:nth-child(odd) {
+    transform: rotate(-2deg);
+}
+.slide-8 .stat-card:nth-child(even) {
+    transform: rotate(2deg);
+}
+.slide-8 .stat-number {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 64px);
+    line-height: 1;
+    margin-bottom: 12px;
+}
+.slide-8 .stat-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-8 .stat-deco {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--black);
+}
+/* ============ SLIDE 9: TEAM / GRID ============ */
+.slide-9 {
+    background: var(--cream);
+    flex-direction: column;
+    justify-content: center;
+    /* Extra bottom padding so the second card row clears the fixed
+         slide-counter (bottom-left) and nav-controls (bottom-right). */
+    padding-bottom: 110px;
+}
+.slide-9 .slide-header {
+    margin-bottom: 32px;
+}
+.slide-9 .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+.slide-9 .team-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.slide-9 .team-avatar {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--black);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+.slide-9 .team-card:nth-child(2) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-card:nth-child(3) .team-avatar {
+    background: var(--green);
+}
+.slide-9 .team-card:nth-child(4) .team-avatar {
+    background: var(--yellow);
+}
+.slide-9 .team-card:nth-child(5) .team-avatar {
+    background: var(--pink);
+}
+.slide-9 .team-card:nth-child(6) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+}
+.slide-9 .team-role {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-9 .team-bio {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+}
+/* ============ SLIDE 10: CLOSING ============ */
+.slide-10 {
+    background: var(--black);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+}
+.slide-10 .close-frame {
+    border: 4px solid var(--white);
+    background: var(--black);
+    padding: 60px 80px;
+    box-shadow: 12px 12px 0px var(--yellow);
+    position: relative;
+}
+.slide-10 .close-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 24px;
+}
+.slide-10 .close-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 40px;
+}
+.slide-10 .close-btn {
+    display: inline-block;
+    border: 3px solid var(--white);
+    padding: 16px 40px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: 6px 6px 0px var(--white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.slide-10 .close-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px var(--white);
+}
+.slide-10 .deco-star {
+    position: absolute;
+    top: -20px;
+    right: 60px;
+    width: 50px;
+    height: 50px;
+    background: var(--pink);
+    border: 3px solid var(--white);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-10 .deco-dots-bottom {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 100px;
+    height: 100px;
+    background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
+    background-size: 16px 16px;
+    opacity: 0.3;
+}
+/* Responsive adjustments */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    font-size: 20pt;
+}
+body {
+    font-family: var(--font), 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+}
+.deck-stage {
+    --slide-bg: var(--paper);
+}
+.slide {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    min-height: 0;
+    padding: 62px 88px 130px;
+    transform: none;
+    background: var(--paper);
+    display: block;
+    transition: opacity 1.2s ease, visibility 1.2s;
+    color: var(--ink);
+}
+.slide.active {
+    display: block;
+    transform: none;
+}
+.slide:not(.active) {
+    pointer-events: none;
+}
+button, select {
+    font-family: inherit;
+    font-size: 20pt;
+}
+button {
+    padding: 13px 22px;
+    border: 2px solid var(--ink);
+    background: var(--action);
+    color: var(--action-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+button:focus-visible, select:focus-visible {
+    outline: 5px solid var(--active);
+    outline-offset: 4px;
+}
+.chrome {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20pt;
+    align-items: center;
+}
+.course-tag {
+    padding: 8px 18px;
+    background: var(--soft);
+    font-weight: 700;
+}
+.lesson h2 {
+    font-size: 62px;
+    line-height: 1.2;
+    margin: 30px 0 38px;
+    color: var(--ink);
+}
+.lesson h3 {
+    font-size: 34px;
+    line-height: 1.4;
+    margin: 0 0 22px;
+}
+.lesson p, .lesson li {
+    font-size: 20pt;
+    color: var(--ink);
+    line-height: 1.7;
+}
+.layout-two {
+    display: grid;
+    grid-template-columns: 850px 840px;
+    gap: 54px;
+    align-items: start;
+}
+.panel {
+    padding: 32px;
+    background: var(--panel);
+    border: 3px solid var(--edge);
+}
+.code-list {
+    margin: 24px 0 0;
+}
+.code-row {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    border-left: 6px solid transparent;
+}
+.code-row strong {
+    width: 54px;
+    color: var(--muted);
+    font-size: 20pt;
+    font-weight: 400;
+    text-align: center;
+}
+.code-row code {
+    white-space: pre;
+    font-family: Consolas, monospace;
+    font-size: 38px;
+    line-height: 1.7;
+}
+.code-row.current {
+    background: var(--active);
+    color: var(--ink);
+    border-left-color: var(--ink);
+}
+.code-row.chosen {
+    background: var(--soft);
+    border-left-color: var(--edge);
+}
+.part-tabs {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+.part-tabs button {
+    flex: 1;
+    padding: 14px 10px;
+}
+.explanation {
+    margin-top: 20px;
+    padding: 22px 26px;
+    border: 2px solid var(--edge);
+    min-height: 130px;
+}
+.part-number {
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 12px 0 28px;
+}
+.part-focus h3 {
+    font-size: 44px;
+    margin-bottom: 24px;
+}
+.part-focus .syntax {
+    font: 40px/1.6 Consolas, monospace;
+    margin-bottom: 28px;
+}
+.part-focus .prompt {
+    font-size: 20pt;
+    margin: 30px 0;
+}
+.part-focus {
+    min-height: 590px;
+}
+.small-note {
+    margin-top: 28px;
+}
+.sim-controls {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+.simulation .panel {
+    min-height: 640px;
+}
+.sim-status {
+    min-height: 100px;
+    margin-top: 30px;
+}
+.state-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.state-box {
+    border: 2px solid var(--edge);
+    padding: 24px;
+    min-height: 170px;
+}
+.state-label {
+    font-size: 20pt;
+}
+.state-value {
+    display: block;
+    font: 700 68px/1.2 Consolas, monospace;
+    margin-top: 18px;
+}
+.output {
+    margin-top: 28px;
+    border: 2px solid var(--edge);
+    padding: 22px 24px;
+    min-height: 150px;
+}
+.output-values {
+    font: 38px/1.6 Consolas, monospace;
+    min-height: 65px;
+    padding-top: 12px;
+}
+.question {
+    margin-top: 24px;
+}
+.question button {
+    margin-top: 14px;
+}
+.answer {
+    visibility: hidden;
+    min-height: 65px;
+    padding-top: 16px;
+    font-size: 20pt;
+    line-height: 1.5;
+}
+.answer.open {
+    visibility: visible;
+}
+.nav {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    font-size: 20pt;
+}
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.nav button {
+    padding: 9px 20px;
+}
+.cover {
+    padding: 0;
+}
+.cover .cover-sub {
+    font-size: 20pt;
+    line-height: 1.8;
+}
+.concepts {
+    display: flex;
+    gap: 18px;
+    font-size: 20pt;
+    margin-top: 34px;
+}
+.concepts span {
+    padding: 10px 16px;
+    background: var(--soft);
+}
+.number-art {
+    position: absolute;
+    right: 105px;
+    top: 270px;
+    width: 620px;
+    text-align: center;
+}
+.number-art .range {
+    font: 800 144px/1.2 'Space Grotesk', Consolas, sans-serif;
+    letter-spacing: -7px;
+}
+.number-art .dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+}
+.number-art .dots span {
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    font: 40px Consolas;
+}
+.cover-footer {
+    position: absolute;
+    left: 110px;
+    bottom: 165px;
+    font-size: 20pt;
+    line-height: 1.7;
+}
+.cover .meta {
+    font-size: 20pt;
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide {
+        transition-duration: .2s;
+    }
+}
+@media print {
+    .nav {
+        display: none;
+    }
+    .answer {
+        visibility: visible;
+    }
+}
+:root {
+    --paper: #FFFDF5;
+    --ink: #000;
+    --panel: #fff;
+    --edge: #000;
+    --font: 'Inter';
+    --action: #F7CB46;
+    --action-ink: #000;
+    --active: #F7CB46;
+    --soft: #C0F7FE;
+    --accent: #000;
+    --muted: #555;
+}
+.slide-1 {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+}
+.slide-1.active {
+    display: flex;
+}
+.slide-1 .hero-frame {
+    width: 1700px;
+    max-width: none;
+    height: 730px;
+    padding: 76px;
+}
+.slide-1 .hero-label {
+    font-size: 20pt;
+    margin-bottom: 54px;
+}
+.slide-1 .hero-title {
+    font-size: 95px;
+    line-height: 1.35;
+    max-width: 1000px;
+    text-transform: none;
+}
+.slide-1 .hero-subtitle {
+    font-size: 20pt;
+    line-height: 1.8;
+    max-width: 910px;
+}
+.slide-1 .deco-yellow-bar {
+    width: 320px;
+    height: 56px;
+    font-size: 20pt;
+    bottom: -26px;
+}
+.slide-1 .deco-green-circle {
+    bottom: 50px;
+    right: 35px;
+}
+.number-art {
+    top: 350px;
+    right: 140px;
+    width: 550px;
+}
+.number-art .range {
+    font-size: 112px;
+    letter-spacing: -5px;
+}
+.number-art .dots span {
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+.number-art .cover-sub {
+    margin-top: 30px;
+    font-size: 20pt;
+}
+.panel, .state-box, .output {
+    box-shadow: 7px 7px #000;
+}
+.course-tag {
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+button {
+    box-shadow: 4px 4px #000;
+}
+.part-focus {
+    background: var(--green);
+}
+.nav button {
+    background: #fff;
+}
+/* 组件尺寸继续以预览舞台为基准，避免整套课件换页时视觉位置跳动。 */
+.lesson h2 {
+    font-size: 56px;
+}
+.lesson-content {
+    height: 720px;
+}
+.lesson-content .layout-two {
+    grid-template-columns: 850px 840px;
+}
+.tag {
+    display: inline-block;
+    padding: 8px 17px;
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+    font-size: 20pt;
+    font-weight: 700;
+}
+.blue {
+    background: var(--blue);
+}
+.pink {
+    background: var(--pink);
+}
+.green {
+    background: var(--green);
+}
+.yellow {
+    background: var(--yellow);
+}
+.three {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 30px;
+}
+.info-card h3 {
+    margin: 27px 0 20px;
+}
+.info-card {
+    min-height: 310px;
+}
+.info-card p {
+    line-height: 1.85;
+}
+.statement {
+    padding: 25px 30px;
+    border: 3px solid #000;
+    box-shadow: 6px 6px #000;
+    margin: 30px 0;
+    font-size: 30px;
+    line-height: 1.7;
+    font-weight: 700;
+}
+.prediction {
+    margin-top: 27px;
+    border-top: 3px dashed #000;
+    padding-top: 20px;
+}
+.prediction p {
+    margin: 0 0 16px;
+}
+.prediction .answer {
+    padding: 16px 20px;
+    background: var(--green);
+    border: 2px solid #000;
+    margin-top: 18px;
+    font-size: 20pt;
+    min-height: 76px;
+}
+.prediction.open .answer {
+    visibility: visible;
+}
+.number-track {
+    display: flex;
+    gap: 28px;
+    margin: 20px 0 44px;
+    justify-content: center;
+}
+.number-track span {
+    width: 125px;
+    height: 125px;
+    display: grid;
+    place-items: center;
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 5px 5px #000;
+    font: 700 65px Consolas,monospace;
+}
+.number-track.small {
+    gap: 18px;
+    margin: 44px 0;
+}
+.number-track.small span {
+    width: 122px;
+    height: 122px;
+}
+.large-code {
+    font: 60px/1.6 Consolas,monospace;
+    margin: 35px 0;
+    white-space: nowrap;
+}
+.lead {
+    margin: 30px 0;
+}
+.variable-vessel {
+    border: 4px solid #000;
+    background: var(--blue);
+    box-shadow: 9px 9px #000;
+    padding: 45px;
+    text-align: center;
+    min-height: 430px;
+}
+.variable-vessel>div {
+    font: 700 160px/1.3 Consolas,monospace;
+    margin: 24px 0;
+}
+.format-stack {
+    display: grid;
+    gap: 22px;
+}
+.format-stack .panel {
+    min-height: 0;
+    padding: 22px 28px;
+}
+.format-stack h3 {
+    font-size: 32px;
+    margin: 17px 0 10px;
+}
+.format-stack .tag {
+    padding: 5px 13px;
+}
+.choice-buttons {
+    display: flex;
+    gap: 17px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+.condition-result {
+    background: var(--pink);
+    min-height: 395px;
+}
+#condition-math {
+    font: 54px/1.7 Consolas,monospace;
+    margin: 30px 0;
+}
+#condition-outcome {
+    font-size: 34px;
+    line-height: 1.8;
+}
+.answers-row .answer {
+    min-height: 145px;
+}
+.update-chain {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+.update-chain span {
+    background: var(--blue);
+    border: 3px solid #000;
+    padding: 20px 15px;
+    font-size: 20pt;
+}
+.update-chain b {
+    font-size: 32px;
+}
+.caption {
+    font-size: 20pt;
+    line-height: 1.6;
+    margin-top: 24px;
+}
+.execution .panel {
+    min-height: 590px;
+}
+.execution .code-list {
+    margin: 0;
+}
+.execution .sim-status {
+    min-height: 120px;
+}
+.execution .output {
+    min-height: 175px;
+    background: #fff;
+}
+.output-values {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+.output-count {
+    font-size: 20pt;
+    margin: 10px 0 0;
+}
+.route {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 28px;
+}
+.route span {
+    padding: 12px 24px;
+    border: 3px solid #000;
+    background: var(--blue);
+    font-size: 20pt;
+    font-weight: 700;
+}
+.route b {
+    font-size: 32px;
+}
+.execution-tip {
+    margin-top: 23px;
+}
+.code-row.selected {
+    background: var(--blue);
+    border-left-color: #000;
+}
+.selectable .code-row {
+    cursor: pointer;
+}
+.code-list {
+    margin-top: 12px;
+}
+.task-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 65px;
+}
+.task-layout ul {
+    margin: 38px 0;
+    padding-left: 38px;
+}
+.lesson li {
+    margin-bottom: 22px;
+}
+.lesson ol {
+    padding-left: 38px;
+}
+.check-list {
+    display: grid;
+    gap: 30px;
+    margin: 32px 0;
+}
+.check-list label {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 20pt;
+}
+.check-list input {
+    width: 30px;
+    height: 30px;
+    accent-color: #000;
+}
+.nav {
+    border-top: 2px solid #000;
+    padding-top: 16px;
+    bottom: 30px;
+}
+.nav-left {
+    display: flex;
+    gap: 14px;
+}
+.nav button {
+    font-size: 20pt;
+}
+.overlay {
+    position: absolute;
+    inset: 75px 95px 110px;
+    background: var(--offwhite);
+    border: 4px solid #000;
+    box-shadow: 12px 12px #000;
+    padding: 44px;
+    z-index: 70;
+    visibility: hidden;
+    pointer-events: none;
+}
+.overlay.open {
+    visibility: visible;
+    pointer-events: auto;
+}
+.overlay h2 {
+    font-size: 44px;
+    margin: 0 0 28px;
+}
+.overlay .close {
+    position: absolute;
+    right: 30px;
+    top: 25px;
+}
+.notes-body {
+    white-space: pre-wrap;
+    font-size: 28px;
+    line-height: 1.8;
+    max-height: 590px;
+    overflow: auto;
+}
+.directory-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 20px;
+}
+.directory-grid button {
+    text-align: left;
+    box-shadow: none;
+    font-size: 20pt;
+    padding: 6px 13px;
+}
+.directory-grid button.current {
+    background: var(--green);
+}
+.notes-links {
+    display: flex;
+    gap: 35px;
+    margin-top: 25px;
+    font-size: 20pt;
+}
+.hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 70px;
+    height: 70px;
+    z-index: 100;
+}
+.editor-tools {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    gap: 12px;
+    z-index: 101;
+    visibility: hidden;
+}
+.editor-tools.show {
+    visibility: visible;
+}
+.editor-tools button {
+    font-size: 16px;
+    padding: 8px 12px;
+}
+[contenteditable=true] {
+    outline: 3px dashed #a24582;
+    outline-offset: 5px;
+}
+/* 答案占位保留在初态，揭晓时不会把后面的教学内容推到导航区。 */
+.lesson .panel {
+    padding: 28px;
+}
+.lesson .code-row {
+    min-height: 64px;
+}
+.lesson .code-row code {
+    line-height: 1.6;
+}
+.lesson .caption {
+    margin-top: 18px;
+}
+.prediction {
+    margin-top: 22px;
+    padding-top: 16px;
+}
+.prediction .answer {
+    padding: 14px 20px;
+    margin-top: 14px;
+}
+.format-stack .panel {
+    padding: 18px 28px;
+}
+.format-stack h3 {
+    margin: 13px 0 8px;
+}
+.variable-vessel {
+    padding: 36px;
+}
+.variable-vessel>div {
+    margin: 20px 0;
+}
+.statement {
+    padding: 20px 30px;
+    margin: 24px 0;
+}
+[data-page="6"] .prediction {
+    margin-top: 16px;
+    padding-top: 12px;
+}
+@media print {
+    .nav, .overlay, .hotzone, .editor-tools {
+        display: none !important;
+    }
+    .answer {
+        visibility: visible !important;
+        position: static;
+    }
+    .slide.cover {
+        display: flex;
+    }
+}
+</style>
+    </head>
+    <body>
+        <div class="deck-viewport">
+            <main class="deck-stage">
+            <!-- === 第1页：输出1～100作为引入 === -->
+            <section class="slide slide-1 active">
+            <div class="deco-dots"></div>
+            <div class="hero-frame">
+            <div class="corner-bracket tl"></div>
+            <div class="corner-bracket tr"></div>
+            <div class="corner-bracket bl"></div>
+            <div class="corner-bracket br"></div>
+            <div class="nb-label hero-label">PYTHON / 第19课</div>
+            <h1 data-edit class="nb-heading-xl hero-title">从1到100<br>认识 while 循环</h1>
+            <p data-edit class="hero-subtitle">怎样让电脑自动输出1～100？<br>从一个重复任务开始，读懂程序的执行规律。</p>
+            <div class="deco-pink-rect"></div>
+            <div class="deco-green-circle"></div>
+            <div class="deco-yellow-bar">观察 → 预测 → 验证</div>
+            </div>
+            <div class="number-art">
+            <div class="range">1 → 100</div>
+            <div class="dots">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>…</span></div>
+            <p class="cover-sub">一次写好，让程序重复执行。</p>
+            </div>
+            </section>
+            <!-- === 第2页：一条一条写，要写多少行？ === -->
+            <!-- === 一条一条写，要写多少行？ === -->
+            <section class="slide lesson " data-page="2" aria-label="一条一条写，要写多少行？">
+            <div class="chrome">
+            <span class="course-tag">发现重复</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>一条一条写，要写多少行？</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <h3 data-edit>先写到5</h3>
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>print(1)</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>print(2)</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>print(3)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>print(4)</code></div>
+            <div class="code-row" data-line="4"><strong>5</strong><code>print(5)</code></div>
+            </div>
+            </div>
+            <div>
+            <article class="panel info-card">
+            <span class="tag pink">观察</span>
+            <h3 data-edit>动作相同，数字不同</h3>
+            <p data-edit>每一行都在输出一个数。<br>下一个数字，比前一个多1。</p>
+            </article>
+            <div class="prediction">
+            <p data-edit>如果要写到100，怎样减少重复书写？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">把输出动作交给循环；用变量记录当前要输出的数。循环重复的是动作，不要求每次结果相同。</div>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第3页：把大任务缩小：先输出1～5 === -->
+            <!-- === 把大任务缩小：先输出1～5 === -->
+            <section class="slide lesson " data-page="3" aria-label="把大任务缩小：先输出1～5">
+            <div class="chrome">
+            <span class="course-tag">寻找规律</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>把大任务缩小：先输出1～5</h2>
+            <div class="lesson-content">
+            <div class="number-track">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>4</span>
+            <span>5</span></div>
+            <div class="three">
+            <article class="panel info-card">
+            <span class="tag blue">起点</span>
+            <h3 data-edit>从1开始</h3>
+            <p data-edit>先确定第一个要输出的数。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag pink">继续</span>
+            <h3 data-edit>不超过5</h3>
+            <p data-edit>输出前，先检查当前的数。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag green">变化</span>
+            <h3 data-edit>每次加1</h3>
+            <p data-edit>输出后，为下一轮准备新值。</p>
+            </article>
+            </div>
+            <div class="statement yellow" data-edit>先弄懂5个数的规律，再把同样的方法用到100。</div>
+            </div>
+            </section>
+            <!-- === 第4页：while 的基础格式：先看三个部分 === -->
+            <!-- === while 的基础格式：先看三个部分 === -->
+            <section class="slide lesson " data-page="4" aria-label="while 的基础格式：先看三个部分">
+            <div class="chrome">
+            <span class="course-tag">格式总览</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>while 的基础格式：先看三个部分</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>初始化变量</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while 比较表达式:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    要重复执行的任务</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    更新变量</code></div>
+            </div>
+            <p class="caption" data-edit>这是结构示意，不是直接运行的完整程序。</p>
+            </div>
+            <div class="format-stack">
+            <article class="panel info-card">
+            <span class="tag blue">① 初始化变量</span>
+            <h3 data-edit>从哪里开始？</h3>
+            <p data-edit>在循环开始前确定起点。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag pink">② 比较表达式</span>
+            <h3 data-edit>什么时候继续？</h3>
+            <p data-edit>每一轮开始前判断条件。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag green">③ 更新变量</span>
+            <h3 data-edit>每轮怎样变化？</h3>
+            <p data-edit>本例中，让计数变量逐步变化。</p>
+            </article>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第5页：① 初始化变量：从哪里开始？ === -->
+            <!-- === ① 初始化变量：从哪里开始？ === -->
+            <section class="slide lesson " data-page="5" aria-label="① 初始化变量：从哪里开始？">
+            <div class="chrome">
+            <span class="course-tag">第一部分 / 初始化变量</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>① 初始化变量：从哪里开始？</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="large-code">i = 1</div>
+            <p class="lead" data-edit>把开始值1，保存给变量 i。</p>
+            <button data-act="initialize">执行赋值</button></div>
+            <div class="variable-vessel">
+            <span class="tag blue">变量 i</span>
+            <div id="initial-value">?</div>
+            <p id="initial-note">尚未执行初始化</p>
+            </div>
+            </div>
+            <div class="prediction">
+            <p data-edit>如果想从3开始，应该修改哪里？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">把 i = 1 改成 i = 3。初始化决定本例从哪个数开始。</div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第6页：初始化放在哪里？ === -->
+            <!-- === 初始化放在哪里？ === -->
+            <section class="slide lesson " data-page="6" aria-label="初始化放在哪里？">
+            <div class="chrome">
+            <span class="course-tag">第一部分 / 执行位置</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>初始化放在哪里？</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <article class="panel">
+            <span class="tag green">放在循环前</span>
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <p class="caption" data-edit>进入循环之前，先确定开始值。</p>
+            </article>
+            <article class="panel">
+            <span class="tag pink">想一想：每轮都重设为1？</span>
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code># 假设进入循环后</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>    i = 1</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <p class="caption" data-edit>这段只是位置示意，不是完整程序。</p>
+            </article>
+            </div>
+            <div class="prediction">
+            <p data-edit>本题初始化应该执行几次？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">在循环前执行一次。若每轮又把 i 重设为1，就不能按预期持续输出下一个数。</div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第7页：② 比较表达式：什么时候继续？ === -->
+            <!-- === ② 比较表达式：什么时候继续？ === -->
+            <section class="slide lesson " data-page="7" aria-label="② 比较表达式：什么时候继续？">
+            <div class="chrome">
+            <span class="course-tag">第二部分 / 比较表达式</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>② 比较表达式：什么时候继续？</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="large-code">while i &lt;= 5:</div>
+            <p class="lead" data-edit>&lt;= 表示“小于或等于”。<br>先判断，成立才执行循环体。</p>
+            <div class="choice-buttons">
+            <button data-act="condition" data-value="1">代入 i = 1</button>
+            <button data-act="condition" data-value="5">代入 i = 5</button>
+            <button data-act="condition" data-value="6">代入 i = 6</button></div>
+            </div>
+            <div class="panel condition-result">
+            <div id="condition-math">先选一个值</div>
+            <div id="condition-outcome">先预测条件是否成立。</div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第8页：成立就执行，不成立就退出 === -->
+            <!-- === 成立就执行，不成立就退出 === -->
+            <section class="slide lesson " data-page="8" aria-label="成立就执行，不成立就退出">
+            <div class="chrome">
+            <span class="course-tag">第二部分 / 判断分支</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>成立就执行，不成立就退出</h2>
+            <div class="lesson-content">
+            <div class="three">
+            <article class="panel info-card">
+            <span class="tag blue">i = 1</span>
+            <h3 data-edit>1 <= 5</h3>
+            <p data-edit>刚刚开始，应该继续吗？</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag green">i = 5</span>
+            <h3 data-edit>5 <= 5</h3>
+            <p data-edit>走到终点，还应该输出吗？</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag pink">i = 6</span>
+            <h3 data-edit>6 <= 5</h3>
+            <p data-edit>超过终点，接下来去哪里？</p>
+            </article>
+            </div>
+            <div class="three answers-row">
+            <div class="prediction">
+            <p data-edit>判断 i = 1</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">True：条件成立，进入循环体。</div>
+            </div>
+            <div class="prediction">
+            <p data-edit>判断 i = 5</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">True：等于5也成立，仍会进入循环体。</div>
+            </div>
+            <div class="prediction">
+            <p data-edit>判断 i = 6</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">False：不成立，退出；这一轮不执行循环体。</div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第9页：③ 更新变量：下一轮怎样变化？ === -->
+            <!-- === ③ 更新变量：下一轮怎样变化？ === -->
+            <section class="slide lesson " data-page="9" aria-label="③ 更新变量：下一轮怎样变化？">
+            <div class="chrome">
+            <span class="course-tag">第三部分 / 更新变量</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>③ 更新变量：下一轮怎样变化？</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <span class="tag pink">如果变量一直是1</span>
+            <div class="number-track small">
+            <span>1</span>
+            <span>1</span>
+            <span>1</span>
+            <span>…</span></div>
+            <p class="lead" data-edit>重复输出，不会自动变成下一个数。</p>
+            </div>
+            <div class="panel">
+            <span class="tag green">我们希望看到</span>
+            <div class="number-track small">
+            <span>1</span>
+            <span>2</span>
+            <span>3</span>
+            <span>…</span></div>
+            <p class="lead" data-edit>每次输出后，让变量准备下一个数。</p>
+            </div>
+            </div>
+            <div class="prediction">
+            <p data-edit>怎样让 i 从1变成2，再从2变成3？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">每次输出后，执行 i = i + 1。</div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第10页：看懂 i = i + 1 === -->
+            <!-- === 看懂 i = i + 1 === -->
+            <section class="slide lesson " data-page="10" aria-label="看懂 i = i + 1">
+            <div class="chrome">
+            <span class="course-tag">第三部分 / 赋值过程</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>看懂 i = i + 1</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="large-code">i = i + 1</div>
+            <div class="update-chain">
+            <span id="update-read">旧值 ?</span><b>→</b>
+            <span id="update-calc">结果 ?</span><b>→</b>
+            <span id="update-write">保存 ?</span></div>
+            <button data-act="update-step">下一步</button>
+            <button data-act="update-reset">重置</button>
+            <p class="lead" id="update-status">先读取右边的旧值，再计算，最后保存。</p>
+            </div>
+            <div class="variable-vessel">
+            <span class="tag green">当前变量 i</span>
+            <div id="update-value">1</div>
+            <p data-edit>算出新值以后，才保存回 i。</p>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第11页：三个部分，拼成完整程序 === -->
+            <!-- === 三个部分，拼成完整程序 === -->
+            <section class="slide lesson " data-page="11" aria-label="三个部分，拼成完整程序">
+            <div class="chrome">
+            <span class="course-tag">格式与缩进</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>三个部分，拼成完整程序</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="choice-buttons">
+            <button data-act="mark" data-line="0">初始化</button>
+            <button data-act="mark" data-line="1">比较</button>
+            <button data-act="mark" data-line="3">更新</button></div>
+            </div>
+            <div class="format-stack">
+            <article class="panel info-card">
+            <span class="tag pink">格式检查①</span>
+            <h3 data-edit>英文冒号 :</h3>
+            <p data-edit>while这一行末尾使用英文冒号。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag blue">格式检查②</span>
+            <h3 data-edit>循环体统一缩进</h3>
+            <p data-edit>print(i) 和更新语句都缩进4个空格。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag green">任务</span>
+            <h3 data-edit>print(i)</h3>
+            <p data-edit>输出当前值，是本例要重复做的事情。</p>
+            </article>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第12页：第一轮：先判断，再输出，再更新 === -->
+            <!-- === 第一轮：先判断，再输出，再更新 === -->
+            <section class="slide lesson " data-page="12" aria-label="第一轮：先判断，再输出，再更新">
+            <div class="chrome">
+            <span class="course-tag">逐行执行</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>第一轮：先判断，再输出，再更新</h2>
+            <div class="lesson-content">
+            <div class="execution" data-config="{&quot;start&quot;: 1, &quot;end&quot;: 5, &quot;step&quot;: 1, &quot;compare&quot;: &quot;&lt;=&quot;, &quot;update&quot;: true, &quot;seed&quot;: [], &quot;cap&quot;: 0}">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="sim-controls">
+            <button data-act="step">下一步</button>
+            <button data-act="round">执行一轮</button>
+            <button data-act="reset-sim">重置</button></div>
+            <p class="sim-status" aria-live="polite">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-right">
+            <div class="state-grid">
+            <div class="state-box">
+            <span class="state-label">当前变量 i</span><strong class="state-value variable">—</strong></div>
+            <div class="state-box">
+            <span class="state-label">最近一次判断</span><strong class="state-value condition">—</strong></div>
+            </div>
+            <div class="output">
+            <span class="state-label">已经输出的内容</span>
+            <div class="output-values">尚无输出</div>
+            <p class="output-count">输出0次</p>
+            </div>
+            <div class="route">
+            <span>判断</span><b>→</b>
+            <span>输出</span><b>→</b>
+            <span>更新</span><b>↩</b></div>
+            <p class="execution-tip" data-edit>变量更新后，还要回到 while 重新判断。</p>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第13页：更新之后，程序回到哪里？ === -->
+            <!-- === 更新之后，程序回到哪里？ === -->
+            <section class="slide lesson " data-page="13" aria-label="更新之后，程序回到哪里？">
+            <div class="chrome">
+            <span class="course-tag">多轮执行</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>更新之后，程序回到哪里？</h2>
+            <div class="lesson-content">
+            <div class="execution" data-config="{&quot;start&quot;: 1, &quot;end&quot;: 5, &quot;step&quot;: 1, &quot;compare&quot;: &quot;&lt;=&quot;, &quot;update&quot;: true, &quot;seed&quot;: [], &quot;cap&quot;: 3}">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="sim-controls">
+            <button data-act="step">下一步</button>
+            <button data-act="round">执行一轮</button>
+            <button data-act="reset-sim">重置</button></div>
+            <p class="sim-status" aria-live="polite">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-right">
+            <div class="state-grid">
+            <div class="state-box">
+            <span class="state-label">当前变量 i</span><strong class="state-value variable">—</strong></div>
+            <div class="state-box">
+            <span class="state-label">最近一次判断</span><strong class="state-value condition">—</strong></div>
+            </div>
+            <div class="output">
+            <span class="state-label">已经输出的内容</span>
+            <div class="output-values">尚无输出</div>
+            <p class="output-count">输出0次</p>
+            </div>
+            <div class="route">
+            <span>判断</span><b>→</b>
+            <span>输出</span><b>→</b>
+            <span>更新</span><b>↩</b></div>
+            <p class="execution-tip" data-edit>变量更新后，还要回到 while 重新判断。</p>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第14页：输出5以后发生什么？ === -->
+            <!-- === 输出5以后发生什么？ === -->
+            <section class="slide lesson " data-page="14" aria-label="输出5以后发生什么？">
+            <div class="chrome">
+            <span class="course-tag">退出循环</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>输出5以后发生什么？</h2>
+            <div class="lesson-content">
+            <div class="execution" data-config="{&quot;start&quot;: 4, &quot;end&quot;: 5, &quot;step&quot;: 1, &quot;compare&quot;: &quot;&lt;=&quot;, &quot;update&quot;: true, &quot;seed&quot;: [1, 2, 3], &quot;cap&quot;: 0}">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="sim-controls">
+            <button data-act="step">下一步</button>
+            <button data-act="round">执行一轮</button>
+            <button data-act="reset-sim">重置</button></div>
+            <p class="sim-status" aria-live="polite">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-right">
+            <div class="state-grid">
+            <div class="state-box">
+            <span class="state-label">当前变量 i</span><strong class="state-value variable">—</strong></div>
+            <div class="state-box">
+            <span class="state-label">最近一次判断</span><strong class="state-value condition">—</strong></div>
+            </div>
+            <div class="output">
+            <span class="state-label">已经输出的内容</span>
+            <div class="output-values">尚无输出</div>
+            <p class="output-count">输出0次</p>
+            </div>
+            <div class="route">
+            <span>判断</span><b>→</b>
+            <span>输出</span><b>→</b>
+            <span>更新</span><b>↩</b></div>
+            <p class="execution-tip" data-edit>变量更新后，还要回到 while 重新判断。</p>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第15页：回到大任务：输出1～100 === -->
+            <!-- === 回到大任务：输出1～100 === -->
+            <section class="slide lesson " data-page="15" aria-label="回到大任务：输出1～100">
+            <div class="chrome">
+            <span class="course-tag">迁移到100</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>回到大任务：输出1～100</h2>
+            <div class="lesson-content">
+            <div class="execution" data-config="{&quot;start&quot;: 1, &quot;end&quot;: 100, &quot;step&quot;: 1, &quot;compare&quot;: &quot;&lt;=&quot;, &quot;update&quot;: true, &quot;seed&quot;: [], &quot;cap&quot;: 0}">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 100:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="sim-controls">
+            <button data-act="step">下一步</button>
+            <button data-act="round">执行一轮</button>
+            <button data-act="reset-sim">重置</button>
+            <button data-act="boundary">跳到结束前</button></div>
+            <p class="sim-status" aria-live="polite">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-right">
+            <div class="state-grid">
+            <div class="state-box">
+            <span class="state-label">当前变量 i</span><strong class="state-value variable">—</strong></div>
+            <div class="state-box">
+            <span class="state-label">最近一次判断</span><strong class="state-value condition">—</strong></div>
+            </div>
+            <div class="output">
+            <span class="state-label">已经输出的内容</span>
+            <div class="output-values">尚无输出</div>
+            <p class="output-count">输出0次</p>
+            </div>
+            <div class="route">
+            <span>判断</span><b>→</b>
+            <span>输出</span><b>→</b>
+            <span>更新</span><b>↩</b></div>
+            <p class="execution-tip" data-edit>变量更新后，还要回到 while 重新判断。</p>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第16页：补充①：边界决定最后输出谁 === -->
+            <!-- === 补充①：边界决定最后输出谁 === -->
+            <section class="slide lesson " data-page="16" aria-label="补充①：边界决定最后输出谁">
+            <div class="chrome">
+            <span class="course-tag">边界比较</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>补充①：边界决定最后输出谁</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <article class="panel">
+            <span class="tag pink">条件一</span>
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt; 100:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="prediction">
+            <p data-edit>最后会输出99，还是100？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">最后输出99。更新到100后，100 < 100 不成立，退出。</div></div>
+            </article>
+            <article class="panel">
+            <span class="tag green">条件二</span>
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 100:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <div class="prediction">
+            <p data-edit>100会被包含吗？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">会。100 <= 100 成立，输出100；更新到101后再判断并退出。</div></div>
+            </article>
+            </div>
+            </div>
+            </section>
+            <!-- === 第17页：补充②：最后输出值 ≠ 退出时变量值 === -->
+            <!-- === 补充②：最后输出值 ≠ 退出时变量值 === -->
+            <section class="slide lesson " data-page="17" aria-label="补充②：最后输出值 ≠ 退出时变量值">
+            <div class="chrome">
+            <span class="course-tag">边界与缩进</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>补充②：最后输出值 ≠ 退出时变量值</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 100:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            <div class="code-row" data-line="4"><strong>5</strong><code>print(&quot;结束时&quot;, i)</code></div>
+            </div>
+            <p class="caption" data-edit>最后一行没有缩进，位于循环外。</p>
+            </div>
+            <div>
+            <div class="prediction">
+            <p data-edit>最后一次 print(i) 输出什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">100。输出发生在本轮更新之前。</div>
+            </div>
+            <div class="prediction">
+            <p data-edit>循环外显示的“结束时”变量值是多少？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">101。输出100后还会更新一次；101使比较结果为False，然后执行循环外语句。</div>
+            </div>
+            <div class="statement blue" data-edit>看清边界，也要看清语句属于循环内还是循环外。</div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第18页：找 Bug 01：忘记更新变量 === -->
+            <!-- === 找 Bug 01：忘记更新变量 === -->
+            <section class="slide lesson " data-page="18" aria-label="找 Bug 01：忘记更新变量">
+            <div class="chrome">
+            <span class="course-tag">练习第一段 / 口头纠错</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>找 Bug 01：忘记更新变量</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel selectable">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            </div>
+            <p class="caption" data-edit>可以点击标记可疑行；缺少代码时，口头说出补充位置。</p>
+            </div>
+            <div class="panel">
+            <span class="tag pink">先不开电脑</span>
+            <h3 data-edit>请说清三件事</h3>
+            <ol>
+            <li>错误在哪一处？</li>
+            <li>应该怎样修改？</li>
+            <li>修改后为什么能达到目标？</li>
+            </ol>
+            <div class="prediction">
+            <p data-edit>目标：输出1～5。缺少了哪个部分？补在哪一行之后？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">在 print(i) 后补上缩进4空格的 i = i + 1。缺少更新时，i一直为1，条件始终成立，会反复输出1。</div>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第19页：找 Bug 02：漏掉100 === -->
+            <!-- === 找 Bug 02：漏掉100 === -->
+            <section class="slide lesson " data-page="19" aria-label="找 Bug 02：漏掉100">
+            <div class="chrome">
+            <span class="course-tag">练习第一段 / 口头纠错</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>找 Bug 02：漏掉100</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel selectable">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt; 100:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+            </div>
+            <p class="caption" data-edit>可以点击标记可疑行；缺少代码时，口头说出补充位置。</p>
+            </div>
+            <div class="panel">
+            <span class="tag pink">先不开电脑</span>
+            <h3 data-edit>请说清三件事</h3>
+            <ol>
+            <li>错误在哪一处？</li>
+            <li>应该怎样修改？</li>
+            <li>修改后为什么能达到目标？</li>
+            </ol>
+            <div class="prediction">
+            <p data-edit>目标：输出1～100。当i变成100，原条件还成立吗？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">把 while i < 100: 改为 while i <= 100:。原条件在i等于100时就不成立，因此最后输出99。</div></div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第20页：找 Bug 03：更新没有缩进 === -->
+            <!-- === 找 Bug 03：更新没有缩进 === -->
+            <section class="slide lesson " data-page="20" aria-label="找 Bug 03：更新没有缩进">
+            <div class="chrome">
+            <span class="course-tag">练习第一段 / 口头纠错</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>找 Bug 03：更新没有缩进</h2>
+            <div class="lesson-content">
+            <div class="layout-two">
+            <div class="panel selectable">
+            <div class="code-list">
+            <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+            <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+            <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+            <div class="code-row" data-line="3"><strong>4</strong><code>i = i + 1</code></div>
+            </div>
+            <p class="caption" data-edit>可以点击标记可疑行；缺少代码时，口头说出补充位置。</p>
+            </div>
+            <div class="panel">
+            <span class="tag pink">先不开电脑</span>
+            <h3 data-edit>请说清三件事</h3>
+            <ol>
+            <li>错误在哪一处？</li>
+            <li>应该怎样修改？</li>
+            <li>修改后为什么能达到目标？</li>
+            </ol>
+            <div class="prediction">
+            <p data-edit>目标：输出1～5。更新语句现在属于循环体吗？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">把最后一行向右缩进4个空格，与print(i)对齐。原程序一直停留在循环里，执行不到循环外的更新。</div>
+            </div>
+            </div>
+            </div>
+            </div>
+            </section>
+            <!-- === 第21页：编程实战·基础：独立输出1～100 === -->
+            <!-- === 编程实战·基础：独立输出1～100 === -->
+            <section class="slide lesson " data-page="21" aria-label="编程实战·基础：独立输出1～100">
+            <div class="chrome">
+            <span class="course-tag">练习第二段 / 独立编程</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>编程实战·基础：独立输出1～100</h2>
+            <div class="lesson-content">
+            <div class="task-layout">
+            <div>
+            <span class="tag green">打开电脑，独立完成</span>
+            <ul>
+            <li data-edit>每行输出一个数。</li>
+            <li data-edit>使用while，自己写出三个部分。</li>
+            <li data-edit>检查程序能正常停止。</li>
+            </ul>
+            <div class="prediction">
+            <p data-edit>卡住时，再查看提示。</p>
+            <button data-act="reveal" aria-expanded="false">查看提示</button>
+            <div class="answer" aria-hidden="true">先写起点，再写继续条件，最后安排每轮更新。</div>
+            </div>
+            </div>
+            <article class="panel">
+            <h3 data-edit>完成后自查</h3>
+            <div class="check-list">
+            <label><input type="checkbox">第一个数是1</label>
+            <label><input type="checkbox">最后一个数是100</label>
+            <label><input type="checkbox">每轮增加1</label>
+            <label><input type="checkbox">输出100后正常停止</label></div>
+            <p class="caption" data-edit>能运行以后，还要能解释三个部分。</p>
+            </article>
+            </div>
+            </div>
+            </section>
+            <!-- === 第22页：编程实战·进阶：独立输出2、4、6……100 === -->
+            <!-- === 编程实战·进阶：独立输出2、4、6……100 === -->
+            <section class="slide lesson " data-page="22" aria-label="编程实战·进阶：独立输出2、4、6……100">
+            <div class="chrome">
+            <span class="course-tag">练习第二段 / 独立编程</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>编程实战·进阶：独立输出2、4、6……100</h2>
+            <div class="lesson-content">
+            <div class="task-layout">
+            <div>
+            <span class="tag green">打开电脑，独立完成</span>
+            <ul>
+            <li data-edit>每行输出一个偶数。</li>
+            <li data-edit>思考每轮应该增加多少。</li>
+            <li data-edit>保留100，检查终点条件。</li>
+            </ul>
+            <div class="prediction">
+            <p data-edit>卡住时，再查看提示。</p>
+            <button data-act="reveal" aria-expanded="false">查看提示</button>
+            <div class="answer" aria-hidden="true">相邻两个目标数相差2；本题不需要额外判断奇偶。</div>
+            </div>
+            </div>
+            <article class="panel">
+            <h3 data-edit>完成后自查</h3>
+            <div class="check-list">
+            <label><input type="checkbox">从2开始</label>
+            <label><input type="checkbox">相邻两个数相差2</label>
+            <label><input type="checkbox">最后输出100</label>
+            <label><input type="checkbox">程序正常结束</label></div>
+            <p class="caption" data-edit>能运行以后，还要能解释三个部分。</p>
+            </article>
+            </div>
+            </div>
+            </section>
+            <!-- === 第23页：编程实战·挑战：独立倒序输出100～1 === -->
+            <!-- === 编程实战·挑战：独立倒序输出100～1 === -->
+            <section class="slide lesson " data-page="23" aria-label="编程实战·挑战：独立倒序输出100～1">
+            <div class="chrome">
+            <span class="course-tag">练习第二段 / 独立编程</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>编程实战·挑战：独立倒序输出100～1</h2>
+            <div class="lesson-content">
+            <div class="task-layout">
+            <div>
+            <span class="tag green">打开电脑，独立完成</span>
+            <ul>
+            <li data-edit>每行输出一个数。</li>
+            <li data-edit>重新确定起点和比较方向。</li>
+            <li data-edit>让变量向终点逐步靠近。</li>
+            </ul>
+            <div class="prediction">
+            <p data-edit>卡住时，再查看提示。</p>
+            <button data-act="reveal" aria-expanded="false">查看提示</button>
+            <div class="answer" aria-hidden="true">变量需要逐渐减小；想一想99应不应该继续，0应不应该继续。</div>
+            </div>
+            </div>
+            <article class="panel">
+            <h3 data-edit>完成后自查</h3>
+            <div class="check-list">
+            <label><input type="checkbox">第一个数是100</label>
+            <label><input type="checkbox">最后一个数是1</label>
+            <label><input type="checkbox">每轮减少1</label>
+            <label><input type="checkbox">没有输出0</label></div>
+            <p class="caption" data-edit>能运行以后，还要能解释三个部分。</p>
+            </article>
+            </div>
+            </div>
+            </section>
+            <!-- === 第24页：课堂总结：三个部分，一条执行路线 === -->
+            <!-- === 课堂总结：三个部分，一条执行路线 === -->
+            <section class="slide lesson " data-page="24" aria-label="课堂总结：三个部分，一条执行路线">
+            <div class="chrome">
+            <span class="course-tag">本课笔记</span>
+            <span>PYTHON / 第19课</span></div>
+            <h2 data-edit>课堂总结：三个部分，一条执行路线</h2>
+            <div class="lesson-content">
+            <div class="three">
+            <article class="panel info-card">
+            <span class="tag blue">① 初始化变量</span>
+            <h3 data-edit>从哪里开始？</h3>
+            <p data-edit><code>i = 1</code><br>本例中，在循环前执行一次。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag pink">② 比较表达式</span>
+            <h3 data-edit>什么时候继续？</h3>
+            <p data-edit><code>i &lt;= 100</code><br>每轮开始前重新判断。</p>
+            </article>
+            <article class="panel info-card">
+            <span class="tag green">③ 更新变量</span>
+            <h3 data-edit>每轮怎样变化？</h3>
+            <p data-edit><code>i = i + 1</code><br>让变量为下一轮做好准备。</p>
+            </article>
+            </div>
+            <div class="statement yellow" data-edit>初始化 → 判断 → 输出 → 更新 → 回去再判断</div>
+            <div class="prediction">
+            <p data-edit>退出循环的关键是什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">比较表达式的结果不成立。初始化和更新决定本题的变量怎样变化；边界与缩进也必须正确。</div>
+            </div>
+            </div>
+            </section>
+            <nav class="nav" aria-label="翻页导航">
+            <div class="nav-left">
+            <button data-act="directory">目录</button>
+            <button data-act="notes">教师备注 N</button>
+            <button data-act="fullscreen">全屏 F</button></div>
+            <div class="nav-buttons">
+            <button data-act="prev">← 上一页</button>
+            <span id="page-count">1 / 24</span>
+            <button data-act="next">下一页 →</button></div>
+            </nav>
+            <aside class="overlay" id="notes-panel" aria-label="教师备注">
+            <button class="close" data-act="close">关闭 ×</button>
+            <h2 id="notes-title"></h2>
+            <div class="notes-body" id="notes-body"></div>
+            <div class="notes-links"><a href="教师授课指南.md" download>下载教师指南</a><a href="课堂代码/02_输出1到100.py" download>输出1～100代码</a></div>
+            </aside>
+            <aside class="overlay" id="directory-panel" aria-label="课件目录">
+            <button class="close" data-act="close">关闭 ×</button>
+            <h2>初识 while 循环</h2>
+            <div class="directory-grid" id="directory-grid"></div>
+            </aside>
+            </main>
+            </div>
+            <div class="hotzone" title="编辑文字 E"></div>
+            <div class="editor-tools">
+            <button data-edit-act="toggle">编辑文字 E</button>
+            <button data-edit-act="save">保存 HTML</button></div>
+            <script>
+const data = [
+  {
+    "title": "从1到100，认识 while 循环",
+    "section": "任务引入",
+    "note": "开场只提出任务：怎样让电脑从1输出到100，每行一个数？让学生先口头说做法。不再采用校园小店情境，本课只围绕计数型while。核心路线是初始化变量、比较表达式、更新变量。"
+  },
+  {
+    "title": "一条一条写，要写多少行？",
+    "section": "发现重复",
+    "note": "先让学生数需要写几条print，再问最容易漏掉哪一项。话术：“我们希望程序重复做输出，而不是让你重复写一百行。”"
+  },
+  {
+    "title": "把大任务缩小：先输出1～5",
+    "section": "寻找规律",
+    "note": "不是另换任务，而是缩小观察范围。让学生按“从1开始—还没超过5就继续—每次加1”口述规则，给三个部分搭桥。"
+  },
+  {
+    "title": "while 的基础格式：先看三个部分",
+    "section": "格式总览",
+    "note": "只建立整体框架，不急着逐行追踪。强调本课讨论计数型while，三个部分是教学拆解，不是所有while必须采用的固定模板。初始化和更新是赋值语句，比较部分才是条件表达式。"
+  },
+  {
+    "title": "① 初始化变量：从哪里开始？",
+    "section": "第一部分 / 初始化变量",
+    "note": "先问“i里准备放什么”，再点击执行。变量不必真的有一个盒子，图形只是帮助理解。i的名字在本课保持一致，避免额外语法负担。"
+  },
+  {
+    "title": "初始化放在哪里？",
+    "section": "第一部分 / 执行位置",
+    "note": "右侧不运行，只讨论每次重置的后果。不要给第一次学循环的孩子引入未赋值异常或更复杂的嵌套。强调初始化在本例中只执行一次。"
+  },
+  {
+    "title": "② 比较表达式：什么时候继续？",
+    "section": "第二部分 / 比较表达式",
+    "note": "按1、5、6的顺序请学生判断。尤其问“等于5还算不算成立”。每次重新代入当前变量值，而不是第一次为真以后一直执行。"
+  },
+  {
+    "title": "成立就执行，不成立就退出",
+    "section": "第二部分 / 判断分支",
+    "note": "先口头预测三项，再分别揭晓。可追问如果一开始i就是6会怎样，答案是循环体一次也不执行。作为口头理解即可，不新增上机任务。"
+  },
+  {
+    "title": "③ 更新变量：下一轮怎样变化？",
+    "section": "第三部分 / 更新变量",
+    "note": "先发现需求，再给更新语句。话术：“print只负责显示现在的值，不负责给变量加一。”这里不运行缺更新的真实程序。"
+  },
+  {
+    "title": "看懂 i = i + 1",
+    "section": "第三部分 / 赋值过程",
+    "note": "三次点击依次读取、计算、保存。前两步i仍是旧值，第三步才改变。完整做完一次后可继续做第二次，验证2变3。强调这是赋值，不是数学等式。"
+  },
+  {
+    "title": "三个部分，拼成完整程序",
+    "section": "格式与缩进",
+    "note": "先点击三个按钮对应三部分，再指出print的作用。代码中只突出当前部分。让孩子用手指找同级缩进，暂不增加第二个输出或额外变量。"
+  },
+  {
+    "title": "第一轮：先判断，再输出，再更新",
+    "section": "逐行执行",
+    "note": "按下一步：初始化1、判断True、输出1、更新2。每一步请孩子先说将发生什么。输出之后变量仍是1，更新之后屏幕上已经输出的1不会被改成2。"
+  },
+  {
+    "title": "更新之后，程序回到哪里？",
+    "section": "多轮执行",
+    "note": "使用执行一轮，观察三轮：1变2、2变3、3变4。每次都回到条件处。此页只追踪前三轮，不把演示暂停当成循环结束；后续在下一页继续。"
+  },
+  {
+    "title": "输出5以后发生什么？",
+    "section": "退出循环",
+    "note": "本页接着前三轮，从i=4和已有输出1、2、3继续，左侧仍显示完整程序从1初始化。输出4更新5，输出5更新6，最后再判断False才退出。要求孩子指出最后一次判断。"
+  },
+  {
+    "title": "回到大任务：输出1～100",
+    "section": "迁移到100",
+    "note": "先问从1～5迁移到1～100，哪一行要改。点击几轮后可跳到结束前，带着完整执行得到的输出状态从99继续。重点追踪99、100、101，不要求机械点击一百轮。"
+  },
+  {
+    "title": "补充①：边界决定最后输出谁",
+    "section": "边界比较",
+    "note": "两份程序只改变比较符号，开始值和更新方式相同。先用终点100代入比较，再检查101；不单靠背诵小于少一个。"
+  },
+  {
+    "title": "补充②：最后输出值 ≠ 退出时变量值",
+    "section": "边界与缩进",
+    "note": "先分别预测100与101，不一次给答案。最后一行print只在循环结束后执行一次。借此再检查更新语句仍在循环体内，为下一阶段纠错做准备。"
+  },
+  {
+    "title": "找 Bug 01：忘记更新变量",
+    "section": "练习第一段 / 口头纠错",
+    "note": "学生先口头判断，教师点击后才核对答案。不要在课堂真实执行可能无法退出的错误程序。参考解析：在 print(i) 后补上缩进4空格的 i = i + 1。缺少更新时，i一直为1，条件始终成立，会反复输出1。"
+  },
+  {
+    "title": "找 Bug 02：漏掉100",
+    "section": "练习第一段 / 口头纠错",
+    "note": "学生先口头判断，教师点击后才核对答案。不要在课堂真实执行可能无法退出的错误程序。参考解析：把 while i < 100: 改为 while i <= 100:。原条件在i等于100时就不成立，因此最后输出99。"
+  },
+  {
+    "title": "找 Bug 03：更新没有缩进",
+    "section": "练习第一段 / 口头纠错",
+    "note": "学生先口头判断，教师点击后才核对答案。不要在课堂真实执行可能无法退出的错误程序。参考解析：把最后一行向右缩进4个空格，与print(i)对齐。原程序一直停留在循环里，执行不到循环外的更新。"
+  },
+  {
+    "title": "编程实战·基础：独立输出1～100",
+    "section": "练习第二段 / 独立编程",
+    "note": "学生独立编程，投影页不展示完整答案。教师参考：\ni = 1\nwhile i <= 100:\n    print(i)\n    i = i + 1"
+  },
+  {
+    "title": "编程实战·进阶：独立输出2、4、6……100",
+    "section": "练习第二段 / 独立编程",
+    "note": "学生独立编程，投影页不展示完整答案。教师参考：\ni = 2\nwhile i <= 100:\n    print(i)\n    i = i + 2"
+  },
+  {
+    "title": "编程实战·挑战：独立倒序输出100～1",
+    "section": "练习第二段 / 独立编程",
+    "note": "学生独立编程，投影页不展示完整答案。教师参考：\ni = 100\nwhile i >= 1:\n    print(i)\n    i = i - 1"
+  },
+  {
+    "title": "课堂总结：三个部分，一条执行路线",
+    "section": "本课笔记",
+    "note": "出口问答：让学生不看代码说出三个部分，再说实际执行顺序。不要把三个部分的列举顺序误当成省略输出的运行顺序。可以追问最后输出100时i是多少、退出时i是多少。"
+  }
+];
+// 翻页不重建页面，保证教师返回上一页时仍能看到刚才的执行状态。
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const stage = $('.deck-stage');
+const pages = $$('.slide');
+let current = 0;
+let editing = false;
+
+function fitStage() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const left = (innerWidth - 1920 * scale) / 2;
+    const top = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+}
+addEventListener('resize', fitStage);
+fitStage();
+
+function closePanels() {
+    $$('.overlay').forEach(panel => panel.classList.remove('open'));
+}
+
+function go(index) {
+    current = Math.min(pages.length - 1, Math.max(0, index));
+    pages.forEach((page, i) => page.classList.toggle('active', i === current));
+    $('#page-count').textContent = `${String(current + 1).padStart(2, '0')} / ${pages.length}`;
+    $('[data-act="prev"]').disabled = current === 0;
+    $('[data-act="next"]').disabled = current === pages.length - 1;
+    $$('#directory-grid button').forEach((button, i) => button.classList.toggle('current', i === current));
+    $('#notes-title').textContent = `${current + 1} / ${data[current].title}`;
+    $('#notes-body').textContent = data[current].note;
+    closePanels();
+    try {
+        history.replaceState(null, '', `#slide=${current + 1}`);
+    } catch (error) {
+        // 某些本地文件浏览器限制修改历史，课件翻页本身不依赖地址栏。
+    }
+}
+
+function togglePanel(id) {
+    const panel = $(id);
+    const open = !panel.classList.contains('open');
+    closePanels();
+    if (open) panel.classList.add('open');
+}
+
+$('#directory-grid').innerHTML = data.map((item, i) => (
+    `<button data-act="goto" data-index="${i}">${String(i + 1).padStart(2, '0')} · ${item.title}</button>`
+)).join('');
+
+// 只模拟本课允许的计数循环，永远不执行学生输入的任意Python或无法退出的循环。
+class WhileSimulation {
+    constructor(element) {
+        this.element = element;
+        this.config = JSON.parse(element.dataset.config);
+        this.reset();
+    }
+
+    reset() {
+        const seed = this.config.seed || [];
+        this.value = seed.length ? this.config.start : null;
+        this.output = [...seed];
+        this.phase = seed.length ? 'check' : 'init';
+        this.check = null;
+        this.lastLine = -1;
+        this.rounds = 0;
+        this.status = seed.length
+            ? `接着前三轮：当前i = ${this.value}，已有输出1、2、3。先预测下一步。`
+            : '尚未执行。先预测初始化会保存什么值。';
+        this.render();
+    }
+
+    compare() {
+        if (this.config.compare === '<') return this.value < this.config.end;
+        if (this.config.compare === '>=') return this.value >= this.config.end;
+        return this.value <= this.config.end;
+    }
+
+    step() {
+        if (['done', 'paused'].includes(this.phase)) return;
+        if (this.phase === 'init') {
+            this.value = this.config.start;
+            this.lastLine = 0;
+            this.phase = 'check';
+            this.status = `初始化：把${this.value}保存给i。本例在循环前只执行一次。`;
+        } else if (this.phase === 'check') {
+            this.lastLine = 1;
+            this.check = this.compare();
+            this.phase = this.check ? 'print' : 'done';
+            const expression = `${this.value} ${this.config.compare} ${this.config.end}`;
+            this.status = this.check
+            ? `判断：${expression}成立。接下来进入循环体。`
+            : `判断：${expression}不成立。退出循环，不再输出和更新。`;
+        } else if (this.phase === 'print') {
+            this.lastLine = 2;
+            this.output.push(this.value);
+            this.phase = 'update';
+            this.status = `输出${this.value}。print只显示当前值，还没有改变变量。`;
+        } else {
+            this.lastLine = 3;
+            const old = this.value;
+            this.value += this.config.step;
+            this.rounds += 1;
+            this.phase = 'check';
+            this.status = `更新：i从${old}变为${this.value}。接着回到while重新判断。`;
+            if (this.config.cap && this.rounds >= this.config.cap) {
+            this.phase = 'paused';
+            this.status = `本页追踪了${this.rounds}轮，i已变为${this.value}。循环尚未结束，下一页继续。`;
+            }
+        }
+        this.render();
+    }
+
+    round() {
+        // 停在下一次判断之前，让“更新”和“判断退出”在课堂上可分别观察。
+        if (this.phase === 'init') this.step();
+        if (this.phase === 'check') this.step();
+        if (this.phase === 'print') this.step();
+        if (this.phase === 'update') this.step();
+    }
+
+    boundary() {
+        // 跳转状态等价于原程序完整执行到99之前，输出历史没有被改成另一个程序。
+        this.value = 99;
+        this.output = Array.from({ length: 98 }, (_, i) => i + 1);
+        this.check = true;
+        this.phase = 'check';
+        this.rounds = 98;
+        this.lastLine = 3;
+        this.status = '前98轮已完成，i更新到99。现在继续判断99、100和101。';
+        this.render();
+    }
+
+    render() {
+        $('.variable', this.element).textContent = this.value === null ? '—' : this.value;
+        $('.condition', this.element).textContent = this.check === null ? '—' : (this.check ? 'True' : 'False');
+        let shown = this.output;
+        if (shown.length > 10) shown = [...shown.slice(0, 3), '…', ...shown.slice(-3)];
+        $('.output-values', this.element).textContent = shown.length ? shown.join('  ') : '尚无输出';
+        $('.output-count', this.element).textContent = `已输出${this.output.length}个数`;
+        $('.sim-status', this.element).textContent = this.status;
+        $$('.code-row', this.element).forEach((row, i) => {
+            row.classList.toggle('current', i === this.lastLine);
+        });
+        $$('[data-act="step"], [data-act="round"]', this.element).forEach(button => {
+            button.disabled = ['done', 'paused'].includes(this.phase);
+        });
+    }
+
+    get state() {
+        return {
+            value: this.value, output: [...this.output], phase: this.phase,
+            check: this.check, rounds: this.rounds, lastLine: this.lastLine
+        };
+    }
+}
+
+const simulations = $$('.execution').map(element => new WhileSimulation(element));
+let updateValue = 1;
+let updatePhase = 0;
+let updateResult = null;
+
+function updateStep() {
+    if (updatePhase === 0) {
+        $('#update-read').textContent = `旧值 ${updateValue}`;
+        $('#update-calc').textContent = '结果 ?';
+        $('#update-write').textContent = '保存 ?';
+        $('#update-status').textContent = `读取右边i的旧值${updateValue}；变量还没有变化。`;
+        updatePhase = 1;
+    } else if (updatePhase === 1) {
+        updateResult = updateValue + 1;
+        $('#update-calc').textContent = `${updateValue} + 1 = ${updateResult}`;
+        $('#update-status').textContent = `算出结果${updateResult}，但还没保存；当前i仍是${updateValue}。`;
+        updatePhase = 2;
+    } else {
+        updateValue = updateResult;
+        $('#update-value').textContent = updateValue;
+        $('#update-write').textContent = `保存 ${updateValue}`;
+        $('#update-status').textContent = `把结果保存回i。现在i = ${updateValue}。再点击可观察下一次更新。`;
+        updatePhase = 0;
+    }
+}
+
+function resetUpdate() {
+    updateValue = 1;
+    updatePhase = 0;
+    updateResult = null;
+    $('#update-value').textContent = '1';
+    $('#update-read').textContent = '旧值 ?';
+    $('#update-calc').textContent = '结果 ?';
+    $('#update-write').textContent = '保存 ?';
+    $('#update-status').textContent = '先读取右边的旧值，再计算，最后保存。';
+}
+
+async function fullscreen() {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch (error) {
+        // 受嵌入浏览器限制时，仍可通过浏览器自己的全屏菜单授课。
+    }
+}
+
+stage.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled) {
+        const row = event.target.closest('.selectable .code-row');
+        if (row) {
+            $$('.code-row', row.closest('.selectable')).forEach(item => {
+            item.classList.toggle('selected', item === row);
+            });
+        }
+        return;
+    }
+    const action = button.dataset.act;
+    const simulation = simulations.find(item => item.element === button.closest('.execution'));
+    if (action === 'next') go(current + 1);
+    else if (action === 'prev') go(current - 1);
+    else if (action === 'goto') go(Number(button.dataset.index));
+    else if (action === 'directory') togglePanel('#directory-panel');
+    else if (action === 'notes') togglePanel('#notes-panel');
+    else if (action === 'close') closePanels();
+    else if (action === 'fullscreen') fullscreen();
+    else if (action === 'step') simulation.step();
+    else if (action === 'round') simulation.round();
+    else if (action === 'reset-sim') simulation.reset();
+    else if (action === 'boundary') simulation.boundary();
+    else if (action === 'reveal') {
+        const prediction = button.closest('.prediction');
+        const open = prediction.classList.toggle('open');
+        $('.answer', prediction).setAttribute('aria-hidden', String(!open));
+        button.dataset.originalLabel ||= button.textContent;
+        button.textContent = open ? '收起' : button.dataset.originalLabel;
+        button.setAttribute('aria-expanded', String(open));
+    } else if (action === 'initialize') {
+        $('#initial-value').textContent = '1';
+        $('#initial-note').textContent = '初始化完成：i中保存了开始值1。';
+    } else if (action === 'condition') {
+        const value = Number(button.dataset.value);
+        $('#condition-math').textContent = `${value} <= 5`;
+        $('#condition-outcome').textContent = value <= 5
+            ? 'True：成立，进入循环体。' : 'False：不成立，退出循环。';
+    } else if (action === 'update-step') updateStep();
+    else if (action === 'update-reset') resetUpdate();
+    else if (action === 'mark') {
+        $$('.code-row', button.closest('.panel')).forEach((row, i) => {
+            row.classList.toggle('selected', i === Number(button.dataset.line));
+        });
+    }
+});
+
+// 不把BUTTON排除，避免点击教学按钮后，方向键因焦点停留而失去翻页功能。
+addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editing) {
+        event.preventDefault();
+        saveHTML();
+        return;
+    }
+    if (event.key === 'Escape') {
+        closePanels();
+        return;
+    }
+    if (event.target.closest('input,select,textarea,[contenteditable=true]')) return;
+    if (event.key.toLowerCase() === 'e') {
+        event.preventDefault();
+        toggleEdit();
+        return;
+    }
+    if (editing) return;
+    if (event.key.toLowerCase() === 'n') return togglePanel('#notes-panel');
+    if (event.key.toLowerCase() === 'f') return fullscreen();
+    if ($('.overlay.open')) return;
+    if (event.key === ' ' && event.target.closest('button,a')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        go(current + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        go(current - 1);
+    } else if (event.key === 'Home') go(0);
+    else if (event.key === 'End') go(pages.length - 1);
+});
+
+let wheelTime = 0;
+addEventListener('wheel', event => {
+    if (editing || event.target.closest('.overlay,select,input')) return;
+    if (Math.abs(event.deltaY) < 45 || Date.now() - wheelTime < 1400) return;
+    event.preventDefault();
+    wheelTime = Date.now();
+    go(current + Math.sign(event.deltaY));
+}, { passive: false });
+
+let touchStart = null;
+stage.addEventListener('touchstart', event => {
+    if (editing || event.target.closest('button,input,select,a')) return;
+    touchStart = [event.touches[0].clientX, event.touches[0].clientY];
+}, { passive: true });
+stage.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart[0];
+    const dy = event.changedTouches[0].clientY - touchStart[1];
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+    touchStart = null;
+}, { passive: true });
+
+// 只开放正文编辑，防止可见代码被修改后与课堂模拟的执行规则不一致。
+const editable = $$('[data-edit]');
+const storageKey = 'python19-while-blockframe-v1';
+editable.forEach((element, i) => element.dataset.editId = String(i));
+try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    editable.forEach((element, i) => {
+        if (typeof saved[i] === 'string') element.innerText = saved[i];
+    });
+} catch (error) {
+    // 无本地存储的浏览器仍可通过导出HTML保存改动。
+}
+
+function persist() {
+    try {
+        const saved = {};
+        editable.forEach((element, i) => saved[i] = element.innerText);
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch (error) {
+        // 编辑操作保留在当前页面，导出功能不依赖本地存储。
+    }
+}
+
+function toggleEdit() {
+    editing = !editing;
+    editable.forEach(element => element.setAttribute('contenteditable', String(editing)));
+    $('.editor-tools').classList.add('show');
+    $('[data-edit-act="toggle"]').textContent = editing ? '结束编辑 E' : '编辑文字 E';
+    if (!editing) persist();
+}
+
+function saveHTML() {
+    persist();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(element => element.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.prediction.open').forEach(element => element.classList.remove('open'));
+    clone.querySelectorAll('.answer').forEach(element => element.setAttribute('aria-hidden', 'true'));
+    clone.querySelectorAll('[data-act="reveal"]').forEach(button => {
+        button.textContent = button.dataset.originalLabel || button.textContent;
+        button.setAttribute('aria-expanded', 'false');
+    });
+    clone.querySelectorAll('.overlay').forEach(element => element.classList.remove('open'));
+    clone.querySelectorAll('.slide').forEach((element, i) => element.classList.toggle('active', i === 0));
+    clone.querySelector('.editor-tools').classList.remove('show');
+    const blob = new Blob(['<!doctype html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = '第19课_初识while循环_修改版.html';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+$('.editor-tools').addEventListener('click', event => {
+    const button = event.target.closest('[data-edit-act]');
+    if (!button) return;
+    if (button.dataset.editAct === 'toggle') toggleEdit();
+    else saveHTML();
+});
+editable.forEach(element => element.addEventListener('input', persist));
+let hideEditor;
+for (const element of [$('.hotzone'), $('.editor-tools')]) {
+    element.addEventListener('mouseenter', () => {
+        clearTimeout(hideEditor);
+        $('.editor-tools').classList.add('show');
+    });
+    element.addEventListener('mouseleave', () => {
+        hideEditor = setTimeout(() => {
+            if (!editing) $('.editor-tools').classList.remove('show');
+        }, 400);
+    });
+}
+$('.hotzone').addEventListener('click', toggleEdit);
+
+window.courseAPI = {
+    go, simulations, resetUpdate,
+    get current() { return current; },
+    get updateState() { return { value: updateValue, phase: updatePhase, result: updateResult }; }
+};
+go(Number((location.hash.match(/slide=(\d+)/) || [])[1] || 1) - 1);
+
+</script>
+            </body>
+            </html>

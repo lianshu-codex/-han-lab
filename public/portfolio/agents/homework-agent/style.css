@@ -30,6 +30,8 @@ button:disabled {
   cursor:wait;
   opacity:.55
 }
+body[data-preview="true"] button:disabled { cursor:not-allowed }
+.preview-notice { margin:0; padding:12px 24px; border-bottom:1px solid var(--line); background:var(--accent-light); color:var(--ink); font-size:13px; line-height:1.7; flex-shrink:0 }
 button,input,textarea {
   -webkit-tap-highlight-color:transparent
 }

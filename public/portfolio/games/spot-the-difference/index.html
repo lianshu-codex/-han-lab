@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dcebf2">
+  <title>蓝色漫游｜找茬小游戏</title>
+  <style>
+    :root{--blue:#2f6384;--blue-dark:#244c68;--blue-mid:#6e9fbb;--sky:#dcebf2;--sky-light:#f1f7f8;--paper:#fffdf9;--cream:#fbf5eb;--ink:#29465a;--muted:#708a99;--line:#c7dce7;--orange:#efaa76;--shadow:0 18px 45px rgba(45,91,119,.11)}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;min-width:320px;background:var(--sky-light);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.5}
+    body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(circle at 8% 15%,#fff9ee 0 12%,transparent 30%),radial-gradient(circle at 90% 16%,#d4e8f0 0 15%,transparent 39%),linear-gradient(180deg,#eef6f8,#e8f2f5 65%,#f7f8f5)}
+    body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:radial-gradient(#7199ae .55px,transparent .55px);background-size:8px 8px}
+    button{font:inherit}
+    .shell{max-width:1490px;margin:0 auto;padding:26px clamp(18px,3.8vw,58px) 52px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:22px;border-bottom:1px solid rgba(69,121,150,.17)}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--blue-dark)}
+    .brand-mark{width:43px;height:43px;border:1.5px solid var(--blue);border-radius:50%;display:grid;place-items:center;background:#f8fbfa;box-shadow:0 4px 0 #cbdfe9;flex:none}
+    .brand-mark svg{width:26px;height:26px}
+    .brand-text{font-weight:800;letter-spacing:.15em;font-size:17px}
+    .brand-sub{font-size:9px;letter-spacing:.22em;color:var(--blue-mid);font-weight:700}
+    .top-note{font-size:12px;letter-spacing:.18em;color:var(--muted);font-weight:700;text-transform:uppercase}
+    .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:28px;padding:31px 0 25px}
+    .eyebrow{display:flex;align-items:center;gap:12px;color:var(--blue-mid);font-size:12px;letter-spacing:.24em;font-weight:800;text-transform:uppercase}
+    .eyebrow::before{content:"";width:29px;height:1px;background:var(--blue-mid)}
+    h1{font-family:"STSong","Songti SC","Noto Serif CJK SC",serif;font-size:clamp(33px,3.5vw,55px);line-height:1.25;letter-spacing:.035em;margin:11px 0 10px;color:var(--blue-dark);font-weight:700}
+    .hero p{margin:0;max-width:690px;color:#648092;font-size:14px;letter-spacing:.045em}
+    .hero-aside{text-align:right;padding-bottom:5px;white-space:nowrap}
+    .tiny-label{font-size:10px;letter-spacing:.22em;color:#819cac;font-weight:800;text-transform:uppercase}
+    .found-number{font-family:Georgia,serif;font-size:44px;line-height:1;color:var(--blue-dark);margin-top:5px}
+    .found-number small{font-family:inherit;font-size:20px;color:#91a9b7}
+    .stagebar{display:flex;align-items:center;gap:7px;overflow:auto;padding:3px 0 21px;scrollbar-width:none}
+    .stagebar::-webkit-scrollbar{display:none}
+    .stage-tab{border:1px solid #c9dce5;background:rgba(255,255,255,.55);color:#6b899c;border-radius:999px;padding:9px 17px;display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer;transition:.2s ease;font-size:12px;font-weight:700}
+    .stage-tab:hover{border-color:#77a8c0;background:#fff}
+    .stage-tab.active{background:var(--blue);color:white;border-color:var(--blue);box-shadow:0 4px 12px rgba(48,99,133,.18)}
+    .stage-tab .num{font-family:Georgia,serif;font-size:14px}
+    .stage-tab .done{color:#ebbe8d;font-size:13px}
+    .stage-tab.active .done{color:#fff1d9}
+    .stage-note{margin-left:auto;padding-right:2px;color:#91aab8;white-space:nowrap;font-size:11px;letter-spacing:.08em}
+    .stage-tab:disabled{opacity:.46;cursor:not-allowed}
+    .mobile-switch{display:none}
+    .game{background:rgba(255,253,249,.77);border:1px solid rgba(255,255,255,.9);border-radius:20px;padding:clamp(13px,1.7vw,24px);box-shadow:var(--shadow)}
+    .game-head{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:2px 5px 18px}
+    .chapter{display:flex;align-items:baseline;gap:12px;min-width:0}
+    .chapter-number{font:italic 21px Georgia,serif;color:#9bb7c5}
+    .chapter h2{font-family:"STSong","Songti SC",serif;font-size:clamp(21px,2vw,27px);margin:0;color:var(--blue-dark);letter-spacing:.05em}
+    .chapter-caption{color:#7891a0;font-size:12px;letter-spacing:.07em;margin:3px 0 0}
+    .game-meta{display:flex;align-items:center;gap:20px;color:#7b97a7;font-size:12px;white-space:nowrap}
+    .game-meta strong{font-weight:700;color:var(--blue-dark)}
+    .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.8vw,25px)}
+    .image-panel{min-width:0}
+    .image-label{display:flex;justify-content:space-between;align-items:center;padding:0 3px 9px;color:#64869a;font-size:11px;font-weight:800;letter-spacing:.14em}
+    .image-label span:last-child{font-weight:500;letter-spacing:.04em;color:#a0b3bc}
+    .art-frame{position:relative;aspect-ratio:3/2;overflow:hidden;background:#cfe3e8;border:5px solid white;box-shadow:0 8px 25px rgba(58,94,116,.13);border-radius:11px;cursor:crosshair;touch-action:manipulation;isolation:isolate}
+    .art-frame:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+    .art-frame img,.art-frame canvas{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+    .asset-status{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:rgba(36,76,104,.88);color:#fff;font-size:11px;letter-spacing:.05em;white-space:nowrap;pointer-events:none;box-shadow:0 5px 15px rgba(31,68,92,.15)}
+    .asset-status[hidden]{display:none}
+    .spot-marker{position:absolute;width:7%;aspect-ratio:1;border:2px solid #fff;background:rgba(238,169,107,.13);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #e69169,0 3px 10px rgba(41,68,86,.2);pointer-events:none;animation:pop .27s ease both;display:grid;place-items:center;color:#fff;font-size:clamp(12px,1.6vw,19px);font-weight:900;text-shadow:0 1px 2px #bd7151}
+    .spot-marker::after{content:"✓"}
+    .tap-ring{position:absolute;width:38px;height:38px;border:2px solid rgba(224,119,95,.8);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:tapFade .5s ease-out forwards}
+    .game-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;padding:19px 5px 2px}
+    .progress-area{display:flex;align-items:center;gap:17px;min-width:0}
+    .progress-text{white-space:nowrap;font-size:12px;color:#68899c;font-weight:700}
+    .dots{display:flex;gap:7px}
+    .dot{width:12px;height:12px;border-radius:50%;border:1.5px solid #8fb5c8;background:#f7fbfb;transition:.2s ease}
+    .dot.active{background:#f0ab79;border-color:#f0ab79;box-shadow:0 0 0 3px #fce8d9}
+    .actions{display:flex;align-items:center;gap:10px}
+    .btn{border:1px solid #bad3df;background:#fff;color:var(--blue);border-radius:999px;padding:10px 17px;cursor:pointer;font-size:12px;font-weight:800;letter-spacing:.04em;transition:transform .17s,background .17s,box-shadow .17s;white-space:nowrap}
+    .btn:hover:not(:disabled){transform:translateY(-2px);background:#f3f9fb;box-shadow:0 5px 13px rgba(57,101,130,.1)}
+    .btn:focus-visible,.stage-tab:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+    .btn:disabled{opacity:.48;cursor:not-allowed}
+    .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;min-width:118px}
+    .btn.primary:hover:not(:disabled){background:#275777}
+    .btn.primary:disabled{background:#8eaab9;border-color:#8eaab9;color:#fff;opacity:.7}
+    .footer-note{display:flex;justify-content:space-between;gap:15px;color:#91aab8;font-size:11px;letter-spacing:.08em;padding:18px 6px 0}
+    .toast{position:fixed;z-index:20;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--blue-dark);color:#fff;border-radius:999px;padding:10px 18px;box-shadow:0 8px 25px rgba(25,65,91,.24);font-size:12px;letter-spacing:.04em;opacity:0;pointer-events:none;transition:.25s ease;max-width:min(90vw,450px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .dialog-backdrop{position:fixed;inset:0;z-index:30;background:rgba(34,69,88,.36);display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+    .dialog-backdrop.show{display:flex}
+    .dialog{width:min(430px,100%);position:relative;text-align:center;background:#fffdf8;border-radius:22px;padding:42px 32px 31px;box-shadow:0 24px 75px rgba(28,65,86,.26);border:1px solid #fff}
+    .dialog::before{content:"";position:absolute;inset:9px;border:1px solid #d9e8ee;border-radius:15px;pointer-events:none}
+    .dialog-illustration{font-size:34px;width:74px;height:74px;margin:0 auto 13px;border-radius:50%;background:#e9f4f5;display:grid;place-items:center;color:var(--blue)}
+    .dialog-illustration svg{width:48px;height:48px}
+    .dialog-kicker{color:#8da9b7;font-size:10px;letter-spacing:.22em;font-weight:800}
+    .dialog h2{font-family:"STSong","Songti SC",serif;color:var(--blue-dark);font-size:28px;margin:11px 0}
+    .dialog p{font-size:13px;color:#6f8b9b;line-height:1.8;margin:0 0 21px}
+    .dialog .btn{width:100%;padding:13px}
+    .dialog-close{position:absolute;right:18px;top:14px;border:0;background:transparent;color:#8da7b4;font-size:23px;cursor:pointer;line-height:1}
+    @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.5)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+    @keyframes tapFade{to{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
+    @media(max-width:950px){.hero{padding-top:25px}.hero-aside{display:none}.stage-note{display:none}.game-meta{gap:10px}}
+    @media(max-width:720px){.shell{padding:18px 14px 35px}.top-note{display:none}.topbar{padding-bottom:17px}.hero{padding:24px 2px 20px}.hero p{font-size:12px;line-height:1.75}.boards{display:block}.image-panel{display:none}.image-panel.mobile-active{display:block}.mobile-switch{display:flex;gap:8px;margin:0 3px 14px}.mobile-switch button{flex:1;border:1px solid #bad3df;color:#6d8d9f;background:#fff;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer}.mobile-switch button.active{background:var(--blue);border-color:var(--blue);color:#fff}.game{padding:13px}.game-head{padding:2px 3px 15px}.game-meta{display:none}.game-bottom{grid-template-columns:1fr;gap:16px;padding:18px 3px 2px}.progress-area{justify-content:space-between}.actions{display:grid;grid-template-columns:1fr 1fr 1.15fr}.btn{padding:10px 8px}.footer-note{flex-direction:column;gap:3px;font-size:10px}.spot-marker{width:8%}}
+    @media(max-width:390px){.brand-text{font-size:15px}.stage-tab{padding:8px 13px;font-size:11px}.chapter-caption{font-size:11px}.actions{gap:6px}.btn{font-size:11px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" aria-label="蓝色漫游找茬小游戏">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="11" cy="13" r="6" stroke="currentColor" stroke-width="1.7"/><circle cx="21" cy="19" r="6" stroke="currentColor" stroke-width="1.7"/><path d="m7 21 4 4m10-18 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        <span><span class="brand-text">蓝色漫游</span><br><span class="brand-sub">A LITTLE LOOK CLOSER</span></span>
+      </div>
+      <span class="top-note">THE LITTLE DIFFERENCES · 3 STORIES</span>
+    </header>
+
+    <section class="hero" aria-labelledby="main-title">
+      <div><div class="eyebrow">FIND THE DIFFERENCE</div><h1 id="main-title">把两幅画，<br>看得再仔细一点。</h1><p>三段轻轻展开的旅程，每幅画里藏着 6 处不一样。点一点你发现的地方，慢慢找，不着急。</p></div>
+      <div class="hero-aside"><div class="tiny-label">DISCOVERED IN THIS STORY</div><div class="found-number"><span id="hero-found">0</span><small> / 06</small></div></div>
+    </section>
+
+    <nav class="stagebar" id="stagebar" aria-label="选择关卡"></nav>
+
+    <section class="game" aria-label="找茬游戏区域">
+      <div class="game-head"><div class="chapter"><span class="chapter-number" id="chapter-number">01</span><div><h2 id="chapter-title">海边来信</h2><p class="chapter-caption" id="chapter-caption">在风吹过的小镇，寻找悄悄改变的细节。</p></div></div><div class="game-meta"><span>已用时间 <strong id="timer">00:00</strong></span><span>·</span><span>每关 <strong>6</strong> 处不同</span></div></div>
+      <div class="mobile-switch" id="mobile-switch" aria-label="切换对照图片"><button type="button" data-side="0" class="active" aria-pressed="true">原来的画面</button><button type="button" data-side="1" aria-pressed="false">有变化的画面</button></div>
+      <div class="boards">
+        <div class="image-panel mobile-active"><div class="image-label"><span>原来的画面</span><span>ORIGINAL</span></div><div class="art-frame" id="frame-left" role="button" tabindex="0" aria-label="原图，点击发现的不同之处"><img id="image-left" src="assets/level-1.png" alt="手绘动画风景原图" draggable="false"><div class="markers" aria-hidden="true"></div></div></div>
+        <div class="image-panel"><div class="image-label"><span>有变化的画面</span><span>LOOK CLOSER</span></div><div class="art-frame" id="frame-right" role="button" tabindex="0" aria-label="变化图，点击发现的不同之处"><canvas id="image-right" width="1536" height="1024" role="img" aria-label="藏有六处不同的手绘动画风景"></canvas><div class="markers" aria-hidden="true"></div><span class="asset-status" id="asset-status">画面准备中…</span></div></div>
+      </div>
+      <div class="game-bottom"><div class="progress-area"><span class="progress-text">发现进度 <strong id="found-count">0 / 6</strong></span><div class="dots" id="progress-dots" aria-hidden="true"></div></div><div class="actions"><button class="btn" id="hint-button" type="button">给我提示</button><button class="btn" id="restart-button" type="button">重新开始</button><button class="btn primary" id="next-button" type="button" disabled>下一关 →</button></div></div>
+    </section>
+    <footer class="footer-note"><span>轻点画面圈出不同；手机上可以点上方标签，原图与变化图会在同一位置切换。</span><span>BLUE WANDER · A QUIET LITTLE GAME</span></footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="dialog-backdrop" id="dialog-backdrop" role="presentation"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><button class="dialog-close" id="dialog-close" type="button" aria-label="关闭">×</button><div class="dialog-illustration" aria-hidden="true"><svg viewBox="0 0 60 60" fill="none"><path d="M6 42c7-12 15-13 24 0 9-13 17-12 24 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="27" r="10" fill="#eeb684"/><path d="M14 16c2-4 5-6 9-6M41 11c3 1 5 3 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div class="dialog-kicker" id="dialog-kicker">STORY COMPLETE</div><h2 id="dialog-title">这一页找齐啦</h2><p id="dialog-text">六处小小的变化，都被你看见了。</p><button class="btn primary" id="dialog-action" type="button">继续漫游 →</button></div></div>
+
+  <script>
+    const W = 1536, H = 1024;
+    // The right canvas starts with the original painting and blends in six small,
+    // style-matched edits. Nothing outside those regions can change.
+    const levels = [
+      {title:'面包店的午后',caption:'蓝色小镇的街角，有六处细节悄悄变了样。',image:'assets/level-1.png',edited:'assets/level-1-edited.png',spots:[
+        {x:410,y:199,rx:70,ry:98,patch:[410,199,93,135],clue:'留意遮阳棚上的颜色。'},
+        {x:430,y:540,rx:42,ry:32,patch:[430,540,58,43],clue:'橱窗里的点心，还是原来的模样吗？'},
+        {x:700,y:586,rx:32,ry:40,patch:[700,586,46,60],clue:'看看蓝色店门的五金细节。'},
+        {x:725,y:810,rx:28,ry:24,patch:[725,810,40,31],clue:'门前的小猫藏着一点变化。'},
+        {x:1043,y:402,rx:52,ry:55,patch:[1043,402,75,75],clue:'抬头看看右侧的花篮。'},
+        {x:961,y:782,rx:39,ry:50,patch:[961,782,54,63],clue:'台阶旁的浇水壶值得再看一眼。'}]},
+      {title:'海边的候车时光',caption:'海风吹过站台，出发前再看看身边的风景。',image:'assets/level-2.png',edited:'assets/level-2-edited.png',spots:[
+        {x:288,y:223,rx:55,ry:55,patch:[288,223,75,75],clue:'车站时钟上的时间不太一样。'},
+        {x:211,y:721,rx:65,ry:38,patch:[211,721,94,46],clue:'长椅上的草帽有个细节变了。'},
+        {x:301,y:823,rx:32,ry:38,patch:[301,823,52,55],clue:'旅行箱上有个小零件。'},
+        {x:730,y:487,rx:35,ry:45,patch:[730,487,60,76],clue:'远处海面上的帆船，请仔细看。'},
+        {x:1175,y:454,rx:52,ry:85,patch:[1175,454,70,125],clue:'列车的一扇窗，和刚才不同。'},
+        {x:1482,y:751,rx:44,ry:48,patch:[1482,751,54,68],clue:'右边的花丛里也有线索。'}]},
+      {title:'雨后的玻璃花房',caption:'雨停了，花园里的小秘密正慢慢发芽。',image:'assets/level-3.png',edited:'assets/level-3-edited.png',spots:[
+        {x:99,y:616,rx:45,ry:45,patch:[99,616,65,66],clue:'水盆旁的小鸟有点不一样。'},
+        {x:351,y:508,rx:34,ry:43,patch:[351,508,53,70],clue:'木栅栏的开合处，藏着线索。'},
+        {x:689,y:479,rx:37,ry:48,patch:[689,479,61,85],clue:'留意花房门上的把手。'},
+        {x:867,y:466,rx:48,ry:55,patch:[867,466,75,98],clue:'木桌上那只白色花瓶，似乎换了模样。'},
+        {x:1344,y:466,rx:45,ry:55,patch:[1344,466,75,96],clue:'右侧浇水壶的一端有变化。'},
+        {x:1216,y:791,rx:100,ry:105,patch:[1216,791,143,145],clue:'雨靴上的花纹请再看仔细些。'}]}
+    ];
+
+
+    const $ = id => document.getElementById(id);
+    const state = {level:0,found:levels.map(()=>new Set()),elapsed:levels.map(()=>0),started:levels.map(()=>false),hintUsed:levels.map(()=>false),timer:null,toastTimer:null,dialogOpen:false,mobileSide:0,artReady:false,loadToken:0};
+    const frames = [$('frame-left'),$('frame-right')];
+    function activeLevel(){return levels[state.level]}
+    function formatTime(n){return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`}
+    function startTimer(){if(state.timer)return;state.started[state.level]=true;state.timer=setInterval(()=>{if(!state.dialogOpen && state.found[state.level].size<6){state.elapsed[state.level]++;$('timer').textContent=formatTime(state.elapsed[state.level])}},1000)}
+    function stopTimer(){clearInterval(state.timer);state.timer=null}
+    function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+    function loadImage(src){return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error(src));image.src=src})}
+    function blendEditedRegion(ctx,edited,spot){
+      const [cx,cy,rx,ry]=spot.patch;
+      const left=Math.max(0,Math.floor(cx-rx)),top=Math.max(0,Math.floor(cy-ry));
+      const right=Math.min(W,Math.ceil(cx+rx)),bottom=Math.min(H,Math.ceil(cy+ry));
+      const patch=document.createElement('canvas');patch.width=right-left;patch.height=bottom-top;
+      const pctx=patch.getContext('2d');
+      pctx.drawImage(edited,left*edited.width/W,top*edited.height/H,patch.width*edited.width/W,patch.height*edited.height/H,0,0,patch.width,patch.height);
+      pctx.globalCompositeOperation='destination-in';
+      pctx.translate(cx-left,cy-top);pctx.scale(rx,ry);
+      const fade=pctx.createRadialGradient(0,0,.67,0,0,1);
+      fade.addColorStop(0,'rgba(0,0,0,1)');fade.addColorStop(1,'rgba(0,0,0,0)');
+      pctx.fillStyle=fade;pctx.fillRect(-1,-1,2,2);
+      ctx.drawImage(patch,left,top);
+    }
+    async function paintRightImage(){
+      const token=++state.loadToken,level=activeLevel(),status=$('asset-status');
+      state.artReady=false;status.hidden=false;status.textContent='画面准备中…';
+      const canvas=$('image-right'),ctx=canvas.getContext('2d');
+      ctx.clearRect(0,0,W,H);
+      try{
+        const [original,edited]=await Promise.all([loadImage(level.image),loadImage(level.edited)]);
+        if(token!==state.loadToken)return;
+        ctx.drawImage(original,0,0,W,H);
+        level.spots.forEach(spot=>blendEditedRegion(ctx,edited,spot));
+        state.artReady=true;status.hidden=true;renderHud();
+        if(state.started[state.level]&&state.found[state.level].size<6)startTimer();
+      }catch(error){
+        if(token!==state.loadToken)return;
+        status.textContent='图片未能加载，请刷新页面重试';renderHud();
+        console.error('找茬图片加载失败',error);
+      }
+    }
+    function renderMarkers(){frames.forEach(frame=>{const container=frame.querySelector('.markers');container.innerHTML='';activeLevel().spots.forEach((spot,index)=>{if(!state.found[state.level].has(index))return;const mark=document.createElement('span');mark.className='spot-marker';mark.style.left=`${spot.x/W*100}%`;mark.style.top=`${spot.y/H*100}%`;container.appendChild(mark)})})}
+    function isUnlocked(index){return state.found.slice(0,index).every(set=>set.size===6)}
+    function renderTabs(){const nav=$('stagebar');nav.innerHTML=levels.map((level,i)=>`<button class="stage-tab ${i===state.level?'active':''}" type="button" data-level="${i}" aria-current="${i===state.level?'step':'false'}" ${!isUnlocked(i)?'disabled aria-label="尚未解锁"':''}><span class="num">0${i+1}</span><span>${level.title}</span>${state.found[i].size===6?'<span class="done" aria-label="已完成">✦</span>':''}</button>`).join('')+'<span class="stage-note">完成当前关卡，解锁下一段故事</span>'}
+    function renderMobileSide(){document.querySelectorAll('.image-panel').forEach((panel,i)=>panel.classList.toggle('mobile-active',i===state.mobileSide));$('mobile-switch').querySelectorAll('button').forEach((button,i)=>{button.classList.toggle('active',i===state.mobileSide);button.setAttribute('aria-pressed',String(i===state.mobileSide))})}
+    function renderHud(){const found=state.found[state.level].size;$('found-count').textContent=`${found} / 6`;$('hero-found').textContent=found;$('timer').textContent=formatTime(state.elapsed[state.level]);$('progress-dots').innerHTML=Array.from({length:6},(_,i)=>`<span class="dot ${i<found?'active':''}"></span>`).join('');$('hint-button').disabled=!state.artReady||state.hintUsed[state.level]||found===6;$('hint-button').textContent=state.hintUsed[state.level]?'提示已用':'给我提示';$('next-button').disabled=found!==6;$('next-button').textContent=state.level===2?'查看结局 →':'下一关 →'}
+    function renderLevel(){stopTimer();const level=activeLevel();$('chapter-number').textContent=`0${state.level+1}`;$('chapter-title').textContent=level.title;$('chapter-caption').textContent=level.caption;$('image-left').src=level.image;$('image-left').alt=`${level.title}的手绘动画风景原图`;$('image-right').setAttribute('aria-label',`${level.title}的手绘动画风景，藏有六处不同`);paintRightImage();renderMarkers();renderTabs();renderHud();renderMobileSide()}
+    function switchLevel(index){if(index===state.level)return;if(index<0||index>=levels.length||!isUnlocked(index))return;state.level=index;state.mobileSide=0;renderLevel();toast(`来到第 ${index+1} 关 · ${activeLevel().title}`)}
+    function clickArt(event){if(state.dialogOpen||!state.artReady||state.found[state.level].size===6)return;startTimer();const frame=event.currentTarget;const rect=frame.querySelector('img,canvas').getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width*W;const y=(event.clientY-rect.top)/rect.height*H;const spots=activeLevel().spots;let closest=-1,closestDistance=Infinity;spots.forEach((spot,index)=>{if(state.found[state.level].has(index))return;const rx=Math.max(spot.rx,window.innerWidth<720?75:0),ry=Math.max(spot.ry,window.innerWidth<720?75:0);const d=((x-spot.x)/rx)**2+((y-spot.y)/ry)**2;if(d<=1&&d<closestDistance){closest=index;closestDistance=d}});if(closest<0){const ring=document.createElement('span');ring.className='tap-ring';ring.style.left=`${(x/W)*100}%`;ring.style.top=`${(y/H)*100}%`;frame.appendChild(ring);setTimeout(()=>ring.remove(),550);toast('这里暂时没有不同，再仔细看看～');return}state.found[state.level].add(closest);renderMarkers();renderHud();renderTabs();if(state.found[state.level].size===6){const completedLevel=state.level;stopTimer();setTimeout(()=>{if(state.level===completedLevel&&state.found[completedLevel].size===6)showLevelComplete()},650)}else toast(`找到啦！还剩 ${6-state.found[state.level].size} 处不同`)}
+    function showHint(){if(!state.artReady||state.hintUsed[state.level]||state.found[state.level].size===6)return;startTimer();const index=activeLevel().spots.findIndex((_,i)=>!state.found[state.level].has(i));if(index<0)return;state.hintUsed[state.level]=true;renderHud();toast(`提示：${activeLevel().spots[index].clue}`)}
+    function restart(){state.found[state.level].clear();state.elapsed[state.level]=0;state.started[state.level]=false;state.hintUsed[state.level]=false;renderLevel();toast('这一关重新开始啦')}
+    function showDialog({kicker,title,text,button,onAction}){state.dialogOpen=true;$('dialog-kicker').textContent=kicker;$('dialog-title').textContent=title;$('dialog-text').textContent=text;$('dialog-action').textContent=button;$('dialog-action').onclick=()=>{closeDialog();onAction()};$('dialog-backdrop').classList.add('show');$('dialog-action').focus()}
+    function closeDialog(){state.dialogOpen=false;$('dialog-backdrop').classList.remove('show')}
+    function showLevelComplete(){if(state.found[state.level].size!==6)return;if(state.found.every(set=>set.size===6)){showDialog({kicker:'ALL STORIES COMPLETE',title:'三段旅程，都被你看见了',text:'你找到了全部 18 处小小的不同。愿你一直保有发现细节的眼睛。',button:'从第一关再玩一次',onAction:()=>{state.level=0;state.found=levels.map(()=>new Set());state.elapsed=levels.map(()=>0);state.started=levels.map(()=>false);state.hintUsed=levels.map(()=>false);renderLevel()}})}else{const next=state.level===2?state.found.findIndex(set=>set.size<6):state.level+1;showDialog({kicker:'STORY COMPLETE',title:'这一页找齐啦',text:`第 ${state.level+1} 关的 6 处不同全部找到了，用时 ${formatTime(state.elapsed[state.level])}。下一段故事正在等你。`,button:'继续漫游 →',onAction:()=>switchLevel(next)})}}
+    frames.forEach(frame=>{frame.addEventListener('click',clickArt);frame.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toast('请在图片中点击你发现的不同之处')}})});
+    $('stagebar').addEventListener('click',e=>{const tab=e.target.closest('[data-level]');if(tab)switchLevel(Number(tab.dataset.level))});
+    $('mobile-switch').addEventListener('click',e=>{const button=e.target.closest('[data-side]');if(!button)return;state.mobileSide=Number(button.dataset.side);renderMobileSide()});
+    $('hint-button').addEventListener('click',showHint);
+    $('restart-button').addEventListener('click',restart);
+    $('next-button').addEventListener('click',()=>{if(state.found[state.level].size===6){if(state.level===2)showLevelComplete();else switchLevel(state.level+1)}});
+    $('dialog-close').addEventListener('click',closeDialog);
+    $('dialog-backdrop').addEventListener('click',e=>{if(e.target===$('dialog-backdrop'))closeDialog()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.dialogOpen)closeDialog()});
+    renderLevel();
+  </script>
+</body>
+</html>

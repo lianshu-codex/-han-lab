@@ -1,10 +1,9 @@
 import { SectionPage } from '../../components/SectionPage';
+import { notes } from '../lab-content';
 
 export default function BlogPage() {
-  return <SectionPage path="/blog" eyebrow="NOTES & WRITING" title="博客" intro="关于学习、制作与复盘的手记。">
-    <article className="section-entry">
-      <div className="entry-meta"><time>2026</time><span>最新手记</span></div>
-      <div><h2 className="title-aberration" data-text="把一个好问题做成一件学习作品">把一个好问题做成一件学习作品</h2><p>内容正在整理中。这里会保留思考的过程，而不只展示最后的答案。</p></div>
-    </article>
+  return <SectionPage path="/blog" eyebrow="NOTES & WRITING" title="学习手记" intro="把课堂里的观察、代码的执行过程和制作中的思考，写成可以反复使用的方法。">
+    <nav className="reading-index" aria-label="文章目录">{notes.map((note) => <a key={note.id} href={`#${note.id}`}>{note.title}</a>)}</nav>
+    {notes.map((note) => <article className="lab-article" id={note.id} key={note.id}><header><span>{note.category}</span><h2>{note.title}</h2><p className="article-summary">{note.summary}</p></header>{note.sections.map(([heading, body]) => <section key={heading}><h3>{heading}</h3><p>{body}</p></section>)}<a href={note.link}>{note.linkLabel}</a></article>)}
   </SectionPage>;
 }

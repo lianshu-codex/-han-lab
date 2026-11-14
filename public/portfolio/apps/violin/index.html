@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>小提琴练习室</title>
+  <style>
+    :root { --ink:#1e2832; --muted:#66717d; --cream:#fff9ee; --paper:#fffdf8; --red:#a64334; --wood1:#b76d3e; --wood2:#70391f; --gold:#cf963d; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--ink); font-family:"Microsoft YaHei", "PingFang SC", sans-serif; background:radial-gradient(circle at 10% 0%, #fff6df, transparent 34%), #f2ede3; display:grid; place-items:center; padding:28px; }
+    .app { width:min(960px, 100%); min-height:640px; overflow:hidden; border-radius:28px; background:var(--paper); box-shadow:0 24px 70px #463b2b31; position:relative; }
+    header { display:flex; justify-content:space-between; align-items:center; padding:25px 34px 17px; border-bottom:1px solid #eee6d8; }
+    h1 { margin:0; font-size:24px; letter-spacing:.08em; } .sub { margin:5px 0 0; color:var(--muted); font-size:13px; }
+    .pill { color:#7b4b17; background:#fff0cc; padding:8px 12px; border-radius:20px; font-size:12px; font-weight:bold; }
+    main { display:grid; grid-template-columns:1.4fr .85fr; min-height:530px; }
+    .stage { position:relative; overflow:hidden; background:linear-gradient(150deg, #fffdf8 0%, #fff7e9 100%); }
+    .stage::after { content:""; position:absolute; width:500px; height:500px; border:1px solid #ecdabe; border-radius:50%; left:-215px; bottom:-290px; pointer-events:none; }
+    .violin-wrap { position:absolute; inset:21px 13px 8px; display:grid; place-items:center; }
+    .violin { width:min(500px, 92%); height:430px; position:relative; transform:rotate(-4deg); filter:drop-shadow(11px 16px 10px #4d2d1b2e); }
+    .body { position:absolute; left:118px; top:85px; width:266px; height:270px; background:linear-gradient(105deg, #71391e, #cb8050 19%, #e3a56e 48%, #9d4f29 80%, #60301c); border:6px solid #65351e; border-radius:48% 46% 43% 45% / 37% 39% 49% 50%; }
+    .body:before, .body:after { content:""; position:absolute; width:106px; height:118px; background:var(--paper); top:75px; border-radius:46%; }
+    .body:before { left:-44px; } .body:after { right:-44px; }
+    .body-shine { position:absolute; width:46px; height:175px; left:69px; top:38px; border-left:2px solid #ffd5a4a6; border-radius:50%; opacity:.65; }
+    .neck { position:absolute; left:226px; top:12px; width:70px; height:230px; background:linear-gradient(90deg, #211817, #423026 52%, #16100f); border-radius:25px 25px 6px 6px; z-index:2; }
+    .scroll { position:absolute; left:218px; top:-2px; width:87px; height:63px; border-radius:45% 48% 36% 36%; background:linear-gradient(130deg,#452113,#aa6034); border:5px solid #5e311d; z-index:1; }
+    .pegs { position:absolute; top:35px; left:190px; width:130px; height:72px; z-index:3; }
+    .pegs i { position:absolute; width:36px; height:13px; background:#34251f; border-radius:45%; } .pegs i:nth-child(1){left:0;top:9px}.pegs i:nth-child(2){right:0;top:18px}.pegs i:nth-child(3){left:0;bottom:7px}.pegs i:nth-child(4){right:0;bottom:0}
+    .bridge { position:absolute; left:220px; top:253px; width:77px; height:51px; border-top:8px solid #c99553; border-left:5px solid transparent; border-right:5px solid transparent; z-index:5; }
+    .tailpiece { position:absolute; left:210px; top:311px; width:97px; height:58px; background:linear-gradient(90deg,#171311,#4b3730,#171311); clip-path:polygon(18% 0,82% 0,100% 100%,0 100%); z-index:4; }
+    .f-hole { position:absolute; top:215px; z-index:3; width:13px; height:70px; border-left:6px solid #4b281d; border-radius:50%; } .f1{left:170px;transform:rotate(15deg)}.f2{right:169px;transform:scaleX(-1) rotate(15deg)}
+    .string-zone { position:absolute; left:225px; top:25px; width:72px; height:340px; z-index:6; display:flex; justify-content:space-around; }
+    .string { width:14px; height:100%; cursor:pointer; position:relative; display:flex; justify-content:center; touch-action:none; }
+    .string:after { content:""; display:block; height:100%; width:2px; background:#e8e0d3; box-shadow:0 0 1px #000; }
+    .string.active:after { background:#ffce62; box-shadow:0 0 14px #e99b16; width:3px; }
+    .note-tag { position:absolute; z-index:20; background:#293847; color:white; font-size:12px; padding:5px 7px; border-radius:8px; opacity:0; transform:translateY(7px); transition:.15s; pointer-events:none; }
+    .string:hover .note-tag, .string.active .note-tag { opacity:1; transform:translateY(0); }
+    .bow { position:absolute; left:70px; top:258px; height:25px; width:360px; z-index:12; transform:rotate(-12deg); pointer-events:none; transition:transform .18s ease; }
+    .bow.stroking { transform:rotate(-12deg) translateX(40px); } .bow:before { content:""; position:absolute; top:10px; left:19px; right:18px; height:4px; background:#ead6af; border:1px solid #806044; } .bow:after { content:""; position:absolute; width:30px; height:23px; right:0; background:#59321f; border-radius:3px 14px 14px 3px; }
+    .panel { padding:33px 31px; background:#23313d; color:#f9f4ea; }
+    .now { font-family:Georgia,serif; font-size:50px; line-height:1; color:#f4c668; margin:19px 0 4px; } .note-name { color:#bfcbd1; font-size:13px; }
+    .control-label { color:#aebec4; font-size:12px; margin-top:35px; display:block; } input[type=range] { width:100%; accent-color:#e4a93d; margin:10px 0 4px; }
+    .toggle { margin-top:29px; display:flex; gap:9px; align-items:center; font-size:13px; color:#d7e1e2; cursor:pointer; user-select:none; } .toggle input { accent-color:#e4a93d; }
+    .scale { margin-top:24px; } .scale p { margin:0 0 10px; color:#bdc9cd; font-size:12px; } .scale-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; } .scale-btn { cursor:pointer; border:1px solid #70808a; border-bottom:3px solid #101c24; border-radius:5px; padding:8px 2px; background:#f8e9c3; color:#23313d; font-family:Georgia,"Microsoft YaHei",serif; font-weight:bold; font-size:14px; transition:transform .08s, background .08s; } .scale-btn:hover,.scale-btn:active { background:#f4c668; transform:translateY(1px); } .scale-btn small { display:block; font:9px Arial; color:#617079; margin-top:2px; }
+    .keys { margin-top:23px; border-top:1px solid #51616c; padding-top:19px; } .keys p { margin:0 0 12px; color:#bdc9cd; font-size:12px; } .key-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; } kbd { text-align:center; padding:8px 2px; background:#334653; border-bottom:2px solid #132029; border-radius:5px; color:#f3c868; font:11px Arial; }
+    .hint { margin:23px 0 0; color:#95a8af; font-size:12px; line-height:1.6; }
+    @media (max-width:700px) { body{padding:0}.app{border-radius:0;min-height:100vh} main{grid-template-columns:1fr}.stage{min-height:470px}.panel{padding:24px 28px}.now{margin-top:10px}.control-label{margin-top:16px}.keys{margin-top:20px}.hint{margin-top:16px} }
+  </style>
+</head>
+<body>
+  <section class="app">
+    <header><div><h1>小提琴练习室</h1><p class="sub">轻触琴弦，听见属于你的旋律</p></div><span class="pill" id="status">准备演奏</span></header>
+    <main>
+      <div class="stage"><div class="violin-wrap"><div class="violin" aria-label="交互小提琴">
+        <div class="scroll"></div><div class="pegs"><i></i><i></i><i></i><i></i></div><div class="neck"></div><div class="body"><div class="body-shine"></div></div><div class="f-hole f1"></div><div class="f-hole f2"></div><div class="bridge"></div><div class="tailpiece"></div>
+        <div class="string-zone" id="strings"></div><div class="bow" id="bow"></div>
+      </div></div></div>
+      <aside class="panel"><div class="note-name">正在演奏</div><div class="now" id="noteDisplay">—</div><div class="note-name" id="noteInfo">点击琴弦开始</div>
+        <label class="control-label" for="volume">音量 <span id="volumeValue">90%</span></label><input id="volume" type="range" min="10" max="100" value="90" />
+        <label class="toggle"><input type="checkbox" id="sustain" checked /> 连奏模式（按住琴弦）</label>
+        <div class="scale"><p>七声音阶 · 可直接点击</p><div class="scale-grid" id="scaleButtons"></div></div>
+        <div class="keys"><p>键盘快捷键</p><div class="key-grid"><kbd>D · do</kbd><kbd>R · re</kbd><kbd>M · mi</kbd><kbd>F · fa</kbd><kbd>S · sol</kbd><kbd>L · la</kbd><kbd>X · xi</kbd><kbd>1–4 · 空弦</kbd></div></div>
+        <p class="hint">提示：点击任意琴弦演奏空弦音；在弦上上下拖动，可以换到对应的高音。也可以用 D R M F S L X 演奏七声音阶。</p>
+      </aside>
+    </main>
+  </section>
+  <script>
+    const strings = [
+      { open:'G3', freqs:[196,220,246.94,261.63,293.66], keys:['1','q'] },
+      { open:'D4', freqs:[293.66,329.63,369.99,392,440], keys:['2','w'] },
+      { open:'A4', freqs:[440,493.88,554.37,587.33,659.25], keys:['3','e'] },
+      { open:'E5', freqs:[659.25,739.99,830.61,880,987.77], keys:['4','r'] }
+    ];
+    const scale = [
+      { label:'do', key:'D', si:0, pos:3 }, { label:'re', key:'R', si:1, pos:0 }, { label:'mi', key:'M', si:1, pos:1 },
+      { label:'fa', key:'F', si:1, pos:2 }, { label:'sol', key:'S', si:1, pos:3 }, { label:'la', key:'L', si:1, pos:4 }, { label:'xi', key:'X', si:2, pos:1 }
+    ];
+    const keyMap = {}; strings.forEach((s, si) => s.keys.forEach((k, ki) => keyMap[k] = {si, pos: ki ? 2 : 0})); scale.forEach(n => keyMap[n.key.toLowerCase()] = n);
+    const stringArea = document.querySelector('#strings'); const noteDisplay = document.querySelector('#noteDisplay'); const noteInfo = document.querySelector('#noteInfo'); const status = document.querySelector('#status'); const bow = document.querySelector('#bow');
+    let ctx, master, current = null, volume = .9;
+    function setupAudio(){ if(ctx) return; ctx = new (window.AudioContext || window.webkitAudioContext)(); master=ctx.createGain(); master.gain.value=volume; master.connect(ctx.destination); }
+    function noteName(freq){ const names=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B']; return names[Math.round(12*Math.log2(freq/440)+69)%12] + (Math.floor(Math.round(12*Math.log2(freq/440)+69)/12)-1); }
+    function stop(){ if(!current) return; const t=ctx.currentTime; current.gain.gain.cancelScheduledValues(t); current.gain.gain.setTargetAtTime(.0001,t,.04); current.oscs.forEach(o=>o.stop(t+.22)); current.el.classList.remove('active'); current=null; status.textContent='准备演奏'; }
+    function play(si, pos, el, hold=false){ setupAudio(); if(ctx.state==='suspended') ctx.resume(); stop(); const freq=strings[si].freqs[Math.max(0, Math.min(4,pos))]; const t=ctx.currentTime; const gain=ctx.createGain(); const filter=ctx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=2800; gain.gain.setValueAtTime(.0001,t); gain.gain.exponentialRampToValueAtTime(volume*.38,t+.05); filter.connect(gain); gain.connect(master);
+      const oscs=[1,2,3].map((n,i)=>{const o=ctx.createOscillator();o.type=i===0?'sawtooth':'triangle';o.frequency.value=freq*n; o.detune.value=i?i*4:0; const g=ctx.createGain();g.gain.value=i===0?1:.17/n; o.connect(g);g.connect(filter);o.start(t);return o;});
+      current={oscs,gain,el}; el.classList.add('active'); bow.classList.add('stroking'); setTimeout(()=>bow.classList.remove('stroking'),170); noteDisplay.textContent=noteName(freq); noteInfo.textContent=`${strings[si].open} 弦 · 第 ${pos} 指位`; status.textContent='演奏中'; if(!hold || !document.querySelector('#sustain').checked) setTimeout(stop,520); }
+    strings.forEach((s,si)=>{ const el=document.createElement('div'); el.className='string'; el.innerHTML=`<span class="note-tag">${s.open} 弦</span>`; stringArea.appendChild(el); let down=false; function getPos(e){const r=el.getBoundingClientRect(); return Math.min(4,Math.max(0,Math.floor((e.clientY-r.top)/r.height*5)));} el.addEventListener('pointerdown',e=>{down=true;el.setPointerCapture(e.pointerId);play(si,getPos(e),el,true)}); el.addEventListener('pointermove',e=>{if(down && current){const p=getPos(e); const f=strings[si].freqs[p]; if(Math.abs(current.oscs[0].frequency.value-f)>1) play(si,p,el,true);}}); ['pointerup','pointercancel','pointerleave'].forEach(x=>el.addEventListener(x,()=>{down=false;if(document.querySelector('#sustain').checked)stop()})); });
+    scale.forEach(n => { const b=document.createElement('button'); b.className='scale-btn'; b.innerHTML=`${n.label}<small>${n.key}</small>`; b.addEventListener('click',()=>play(n.si,n.pos,stringArea.children[n.si])); document.querySelector('#scaleButtons').appendChild(b); });
+    document.querySelector('#volume').addEventListener('input', e=>{volume=e.target.value/100; document.querySelector('#volumeValue').textContent=e.target.value+'%'; if(master) master.gain.setTargetAtTime(volume,ctx.currentTime,.03);});
+    document.addEventListener('keydown',e=>{if(e.repeat||!keyMap[e.key.toLowerCase()])return; const k=keyMap[e.key.toLowerCase()]; play(k.si,k.pos,stringArea.children[k.si],true);}); document.addEventListener('keyup',e=>{if(keyMap[e.key.toLowerCase()] && document.querySelector('#sustain').checked)stop();});
+  </script>
+</body>
+</html>

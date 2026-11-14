@@ -140,7 +140,7 @@
 
     .hud {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 8px;
     }
@@ -174,6 +174,21 @@
     .hud-card:nth-child(2)::after {
       background: var(--pink);
       box-shadow: 0 0 8px var(--pink);
+    }
+
+    .hud-card:nth-child(4) {
+      border-color: rgba(255,211,79,.34);
+      background: linear-gradient(135deg, rgba(255,211,79,.09), var(--panel));
+    }
+
+    .hud-card:nth-child(4)::after {
+      background: #ffd34f;
+      box-shadow: 0 0 8px #ffd34f;
+    }
+
+    .shield-status.ready {
+      color: #ffd34f;
+      text-shadow: 0 0 10px rgba(255,211,79,.55);
     }
 
     .label {
@@ -347,6 +362,7 @@
       body { place-items: start center; padding: 14px 10px 20px; }
       .app { width: min(100%, 600px); }
       .status { display: none; }
+      .hud { grid-template-columns: repeat(2, 1fr); }
       .hud-card { min-height: 55px; padding: 9px 10px 7px; }
       .value { font-size: 20px; }
       .controls { display: grid; }
@@ -383,6 +399,7 @@
       <div class="hud-card"><span class="label">SCORE // 得分</span><span class="value" id="score">0000</span></div>
       <div class="hud-card"><span class="label">HIGH // 最高</span><span class="value" id="high-score">0000</span></div>
       <div class="hud-card"><span class="label">LEVEL // 等级</span><span class="value" id="level">01</span></div>
+      <div class="hud-card"><span class="label">SHIELD // 护盾</span><span class="value shield-status" id="shield-status">--</span></div>
     </section>
 
     <section class="game-shell">
@@ -391,7 +408,7 @@
         <div class="overlay-content">
           <p class="eyebrow" id="overlay-tag">NIGHT CITY ARCADE</p>
           <h2 id="overlay-title">SYSTEM<br>READY</h2>
-          <p id="overlay-copy">入侵数据网格，吞噬能量核心。使用方向键或 WASD 控制，按空格键暂停。</p>
+          <p id="overlay-copy">躲开红色敌蛇：你撞到它会死亡；它撞你会变成可拾取果实。金色盾牌果实能挡一次敌蛇。方向键或 WASD 控制。</p>
           <button class="button" id="start-button" type="button">进军</button>
         </div>
       </div>
@@ -419,6 +436,7 @@
       const scoreNode = document.querySelector("#score");
       const highNode = document.querySelector("#high-score");
       const levelNode = document.querySelector("#level");
+      const shieldStatusNode = document.querySelector("#shield-status");
       const overlay = document.querySelector("#overlay");
       const overlayTag = document.querySelector("#overlay-tag");
       const overlayTitle = document.querySelector("#overlay-title");
@@ -433,9 +451,23 @@
       const CYAN = "#00f6ff";
       const PINK = "#ff2bd6";
       const LIME = "#b6ff35";
+      const ORANGE = "#ff9f1c";
+      const GOLD = "#ffd34f";
+      const ENEMY_LENGTH = 6;
+      const ENEMY_MOVE_INTERVAL = 2;
+      const ENEMY_RESPAWN_DELAY = 18;
+      const SHIELD_SPAWN_INTERVAL = 20;
 
       let snake = [];
       let food = { x: 17, y: 12 };
+      let bonusFruits = [];
+      let shieldFruit = null;
+      let hasShield = false;
+      let shieldSpawnTimer = 0;
+      let enemy = [];
+      let enemyDirection = { x: -1, y: 0 };
+      let enemyStepCounter = 0;
+      let enemyRespawnSteps = 0;
       let direction = { x: 1, y: 0 };
       let nextDirection = { x: 1, y: 0 };
       let score = 0;
@@ -466,6 +498,8 @@
         scoreNode.textContent = padded(score);
         highNode.textContent = padded(highScore);
         levelNode.textContent = String(level).padStart(2, "0");
+        shieldStatusNode.textContent = hasShield ? "READY" : "--";
+        shieldStatusNode.classList.toggle("ready", hasShield);
       }
 
       function reset() {
@@ -481,6 +515,15 @@
         level = 1;
         particles = [];
         shake = 0;
+        bonusFruits = [];
+        shieldFruit = null;
+        hasShield = false;
+        shieldSpawnTimer = 0;
+        enemy = [];
+        enemyStepCounter = 0;
+        enemyRespawnSteps = 0;
+        food = { x: -1, y: -1 };
+        spawnEnemy();
         placeFood();
         updateHud();
       }
@@ -516,27 +559,168 @@
         }
       }
 
-      function endGame() {
+      function endGame(reason = "神经链路已断开。", impact = snake[0]) {
         state = "over";
         shake = 14;
-        burst(snake[0].x, snake[0].y, PINK, 38);
+        hasShield = false;
+        shieldFruit = null;
+        updateHud();
+        burst(impact.x, impact.y, PINK, 38);
         tone(150, 48, .34, "sawtooth", .055);
         showOverlay(
           "SIGNAL TERMINATED",
           "FLATLINED",
-          `最终得分 ${padded(score)}。神经链路已断开，重新启动协议再来一次。`,
+          `最终得分 ${padded(score)}。${reason} 重新启动协议再来一次。`,
           "重新连接"
         );
+      }
+
+      const sameCell = (a, b) => a.x === b.x && a.y === b.y;
+      const isOn = (parts, cell) => parts.some(part => sameCell(part, cell));
+      const wrapCell = cell => ({
+        x: (cell.x + CELLS) % CELLS,
+        y: (cell.y + CELLS) % CELLS
+      });
+      const wrappedDistance = (a, b) => {
+        const dx = Math.abs(a.x - b.x);
+        const dy = Math.abs(a.y - b.y);
+        return Math.min(dx, CELLS - dx) + Math.min(dy, CELLS - dy);
+      };
+
+      function spawnEnemy() {
+        const moves = [
+          { x: 1, y: 0 }, { x: -1, y: 0 },
+          { x: 0, y: 1 }, { x: 0, y: -1 }
+        ];
+
+        for (let attempt = 0; attempt < 240; attempt += 1) {
+          const move = moves[Math.floor(Math.random() * moves.length)];
+          const head = {
+            x: Math.floor(Math.random() * CELLS),
+            y: Math.floor(Math.random() * CELLS)
+          };
+          const body = Array.from({ length: ENEMY_LENGTH }, (_, index) => ({
+            x: head.x - move.x * index,
+            y: head.y - move.y * index
+          }));
+          const tooClose = wrappedDistance(head, snake[0]) < 9;
+          const blocked = body.some(part =>
+            part.x < 0 || part.y < 0 || part.x >= CELLS || part.y >= CELLS ||
+            isOn(snake, part) || isOn(bonusFruits, part) || sameCell(food, part) ||
+            (shieldFruit && sameCell(shieldFruit, part))
+          );
+
+          if (!tooClose && !blocked) {
+            enemy = body;
+            enemyDirection = move;
+            enemyStepCounter = 0;
+            return true;
+          }
+        }
+
+        enemy = [];
+        enemyRespawnSteps = 6;
+        return false;
       }
 
       function placeFood() {
         const open = [];
         for (let y = 0; y < CELLS; y += 1) {
           for (let x = 0; x < CELLS; x += 1) {
-            if (!snake.some(part => part.x === x && part.y === y)) open.push({ x, y });
+            const cell = { x, y };
+            if (!isOn(snake, cell) && !isOn(enemy, cell) && !isOn(bonusFruits, cell) &&
+                (!shieldFruit || !sameCell(shieldFruit, cell))) open.push(cell);
           }
         }
         if (open.length) food = open[Math.floor(Math.random() * open.length)];
+      }
+
+      function spawnShieldFruit() {
+        if (shieldFruit || hasShield) return false;
+        const open = [];
+        for (let y = 0; y < CELLS; y += 1) {
+          for (let x = 0; x < CELLS; x += 1) {
+            const cell = { x, y };
+            if (!isOn(snake, cell) && !isOn(enemy, cell) && !isOn(bonusFruits, cell) && !sameCell(food, cell)) {
+              open.push(cell);
+            }
+          }
+        }
+        if (!open.length) return false;
+        shieldFruit = open[Math.floor(Math.random() * open.length)];
+        shieldSpawnTimer = 0;
+        return true;
+      }
+
+      function updateShieldSpawner(seconds) {
+        if (shieldFruit || hasShield) return;
+        shieldSpawnTimer += seconds;
+        if (shieldSpawnTimer >= SHIELD_SPAWN_INTERVAL) spawnShieldFruit();
+      }
+
+      function enemyToFruits(body) {
+        const coveredNormalFood = body.some(part => sameCell(part, food));
+        const coveredShieldFruit = shieldFruit && body.some(part => sameCell(part, shieldFruit));
+        enemy = [];
+        enemyStepCounter = 0;
+        enemyRespawnSteps = ENEMY_RESPAWN_DELAY;
+        bonusFruits.push(...body.map(part => ({ x: part.x, y: part.y })));
+        body.forEach(part => burst(part.x, part.y, ORANGE, 7));
+        shake = Math.max(shake, 6);
+        tone(760, 240, .18, "square", .04);
+        if (coveredNormalFood) placeFood();
+        if (coveredShieldFruit) {
+          shieldFruit = null;
+          spawnShieldFruit();
+        }
+      }
+
+      function chooseEnemyDirection() {
+        const moves = [
+          { x: 1, y: 0 }, { x: -1, y: 0 },
+          { x: 0, y: 1 }, { x: 0, y: -1 }
+        ];
+        const isSafeMove = move => {
+          if (move.x + enemyDirection.x === 0 && move.y + enemyDirection.y === 0) return false;
+          const next = wrapCell({ x: enemy[0].x + move.x, y: enemy[0].y + move.y });
+          if (isOn(enemy.slice(0, -1), next)) return false;
+          if (sameCell(next, food) || isOn(bonusFruits, next) || (shieldFruit && sameCell(next, shieldFruit))) return false;
+          return true;
+        };
+
+        const choices = moves.filter(isSafeMove);
+        if (!choices.length) return null;
+
+        choices.sort((a, b) => {
+          const aNext = wrapCell({ x: enemy[0].x + a.x, y: enemy[0].y + a.y });
+          const bNext = wrapCell({ x: enemy[0].x + b.x, y: enemy[0].y + b.y });
+          return wrappedDistance(aNext, snake[0]) - wrappedDistance(bNext, snake[0]);
+        });
+        return Math.random() < .72 ? choices[0] : choices[Math.floor(Math.random() * choices.length)];
+      }
+
+      function moveEnemy() {
+        if (!enemy.length) {
+          if (enemyRespawnSteps > 0) enemyRespawnSteps -= 1;
+          else spawnEnemy();
+          return;
+        }
+
+        enemyStepCounter += 1;
+        if (enemyStepCounter < ENEMY_MOVE_INTERVAL) return;
+        enemyStepCounter = 0;
+
+        const move = chooseEnemyDirection();
+        if (!move) return;
+        enemyDirection = move;
+        const newHead = wrapCell({ x: enemy[0].x + move.x, y: enemy[0].y + move.y });
+        const movedEnemy = [newHead, ...enemy.slice(0, -1)];
+
+        if (isOn(snake, newHead)) {
+          enemyToFruits(movedEnemy);
+          return;
+        }
+        enemy = movedEnemy;
       }
 
       function setDirection(x, y) {
@@ -547,15 +731,29 @@
 
       function step() {
         direction = nextDirection;
-        const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
-        const outside = head.x < 0 || head.y < 0 || head.x >= CELLS || head.y >= CELLS;
-        const eating = head.x === food.x && head.y === food.y;
+        const head = wrapCell({ x: snake[0].x + direction.x, y: snake[0].y + direction.y });
+        const eatingNormal = sameCell(head, food);
+        const bonusIndex = bonusFruits.findIndex(fruit => sameCell(head, fruit));
+        const eatingBonus = bonusIndex >= 0;
+        const eatingShield = Boolean(shieldFruit && sameCell(head, shieldFruit));
+        const eating = eatingNormal || eatingBonus || eatingShield;
         const collisionBody = eating ? snake : snake.slice(0, -1);
         const hitSelf = collisionBody.some(part => part.x === head.x && part.y === head.y);
+        const hitEnemy = isOn(enemy, head);
 
-        if (outside || hitSelf) {
-          endGame();
+        if (hitSelf) {
+          endGame("神经链路已断开。", head);
           return;
+        }
+        if (hitEnemy) {
+          if (!hasShield) {
+            endGame("你撞上了红色敌蛇，任务失败。", head);
+            return;
+          }
+          hasShield = false;
+          shieldSpawnTimer = 0;
+          updateHud();
+          enemyToFruits(enemy);
         }
 
         snake.unshift(head);
@@ -566,13 +764,21 @@
             highScore = score;
             saveHighScore();
           }
-          burst(food.x, food.y, PINK, 20);
+          const fruitColor = eatingShield ? GOLD : eatingBonus ? ORANGE : PINK;
+          burst(head.x, head.y, fruitColor, 20);
           tone(480 + level * 20, 720 + level * 30, .07, "square", .035);
-          placeFood();
+          if (eatingBonus) bonusFruits.splice(bonusIndex, 1);
+          else if (eatingNormal) placeFood();
+          if (eatingShield) {
+            shieldFruit = null;
+            hasShield = true;
+            shieldSpawnTimer = 0;
+          }
           updateHud();
         } else {
           snake.pop();
         }
+        moveEnemy();
       }
 
       function burst(cellX, cellY, color, amount) {
@@ -667,16 +873,86 @@
         ctx.restore();
       }
 
-      function drawEyes(x, y, size, now) {
-        const fx = direction.x * size * .13;
-        const fy = direction.y * size * .13;
+      function drawShieldFruit(cell, now) {
+        if (!shieldFruit) return;
+        const x = (shieldFruit.x + .5) * cell;
+        const y = (shieldFruit.y + .5) * cell;
+        const pulse = .92 + Math.sin(now * 5) * .08;
+        const size = cell * .7 * pulse;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.shadowColor = GOLD;
+        ctx.shadowBlur = cell * .55;
+        ctx.fillStyle = GOLD;
+        ctx.strokeStyle = "#fff3bd";
+        ctx.lineWidth = Math.max(1, cell * .055);
+        ctx.beginPath();
+        ctx.moveTo(0, -size * .48);
+        ctx.lineTo(size * .38, -size * .31);
+        ctx.lineTo(size * .34, size * .12);
+        ctx.quadraticCurveTo(size * .26, size * .37, 0, size * .5);
+        ctx.quadraticCurveTo(-size * .26, size * .37, -size * .34, size * .12);
+        ctx.lineTo(-size * .38, -size * .31);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+        ctx.fillStyle = "#614500";
+        ctx.beginPath();
+        ctx.moveTo(0, -size * .29);
+        ctx.lineTo(size * .2, -size * .19);
+        ctx.lineTo(size * .17, size * .08);
+        ctx.quadraticCurveTo(size * .12, size * .23, 0, size * .3);
+        ctx.quadraticCurveTo(-size * .12, size * .23, -size * .17, size * .08);
+        ctx.lineTo(-size * .2, -size * .19);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBonusFruits(cell, now) {
+        bonusFruits.forEach((fruit, index) => {
+          const x = (fruit.x + .5) * cell;
+          const y = (fruit.y + .5) * cell;
+          const pulse = .88 + Math.sin(now * 7 + index * .8) * .1;
+          const radius = cell * .23 * pulse;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.shadowColor = ORANGE;
+          ctx.shadowBlur = cell * .48;
+          ctx.fillStyle = ORANGE;
+          ctx.beginPath();
+          ctx.arc(-radius * .42, 0, radius * .72, 0, Math.PI * 2);
+          ctx.arc(radius * .42, 0, radius * .72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-radius, radius * .15);
+          ctx.lineTo(0, radius * 1.18);
+          ctx.lineTo(radius, radius * .15);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = LIME;
+          ctx.rotate(-.45);
+          ctx.fillRect(-cell * .025, -radius * 1.25, cell * .12, cell * .055);
+          ctx.fillStyle = "rgba(255,255,255,.85)";
+          ctx.fillRect(-radius * .55, -radius * .42, radius * .28, radius * .18);
+          ctx.restore();
+        });
+      }
+
+      function drawEyes(x, y, size, now, facing = direction, color = PINK) {
+        const fx = facing.x * size * .13;
+        const fy = facing.y * size * .13;
         const flicker = Math.sin(now * 18) > .93 ? .25 : 1;
-        const eyes = direction.x !== 0
+        const eyes = facing.x !== 0
           ? [{ x: .52, y: .27 }, { x: .52, y: .73 }]
           : [{ x: .27, y: .52 }, { x: .73, y: .52 }];
 
-        ctx.fillStyle = PINK;
-        ctx.shadowColor = PINK;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
         ctx.shadowBlur = size * .22;
         eyes.forEach(eye => ctx.fillRect(
           x + eye.x * size - size * .06 + fx,
@@ -715,10 +991,57 @@
           roundRect(x, y, size, size, cell * .13);
           ctx.stroke();
 
+          if (head && hasShield) {
+            ctx.strokeStyle = GOLD;
+            ctx.lineWidth = Math.max(1.5, cell * .055);
+            ctx.shadowColor = GOLD;
+            ctx.shadowBlur = cell * .32;
+            roundRect(x - cell * .045, y - cell * .045, size + cell * .09, size + cell * .09, cell * .17);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+
           if (head) drawEyes(x, y, size, now);
           else {
             ctx.fillStyle = `rgba(2,19,27,${.28 + (1 - ratio) * .34})`;
             ctx.fillRect(x + size * .34, y + size * .34, size * .32, size * .32);
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawEnemy(cell, now) {
+        enemy.forEach((part, index) => {
+          const head = index === 0;
+          const margin = cell * (head ? .08 : .15);
+          const x = part.x * cell + margin;
+          const y = part.y * cell + margin;
+          const size = cell - margin * 2;
+
+          ctx.save();
+          ctx.shadowColor = head ? ORANGE : PINK;
+          ctx.shadowBlur = head ? cell * .5 : cell * .2;
+          if (head) {
+            const fill = ctx.createLinearGradient(x, y, x + size, y + size);
+            fill.addColorStop(0, "#fff2cc");
+            fill.addColorStop(.3, ORANGE);
+            fill.addColorStop(1, PINK);
+            ctx.fillStyle = fill;
+          } else {
+            ctx.fillStyle = index % 2 === 0 ? "#ff3864" : "#c51c62";
+          }
+          roundRect(x, y, size, size, cell * .12);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = head ? "rgba(255,255,255,.9)" : "rgba(255,183,207,.38)";
+          ctx.lineWidth = Math.max(1, cell * .035);
+          roundRect(x, y, size, size, cell * .12);
+          ctx.stroke();
+
+          if (head) drawEyes(x, y, size, now, enemyDirection, "#ffffff");
+          else {
+            ctx.fillStyle = "rgba(45,3,27,.42)";
+            ctx.fillRect(x + size * .35, y + size * .35, size * .3, size * .3);
           }
           ctx.restore();
         });
@@ -755,6 +1078,9 @@
         ctx.fillRect(-20, -20, width + 40, width + 40);
         drawGrid(width, cell, now);
         drawFood(cell, now);
+        drawBonusFruits(cell, now);
+        drawShieldFruit(cell, now);
+        drawEnemy(cell, now);
         drawSnake(cell, now);
         drawParticles();
 
@@ -797,6 +1123,7 @@
         lastTime = time;
 
         if (state === "playing") {
+          updateShieldSpawner(seconds);
           accumulator += seconds * 1000;
           const delay = Math.max(MIN_DELAY, BASE_DELAY - (level - 1) * 8);
           while (accumulator >= delay && state === "playing") {

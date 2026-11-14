@@ -1,0 +1,1785 @@
+<!doctype html>
+<!-- 万年历完整交互课件。浏览器打开即可离线使用。请保持固定舞台与翻页索引对应。 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>万年历</title>
+    <style>
+:root {
+    --paper:    #F0EBDE;   /* warm cream / ivory paper canvas */
+    --paper-2:  #E6E0CE;
+    --ink:      #1F2BE0;   /* electric cobalt / royal blue */
+    --ink-soft: #5560E5;   /* lighter cobalt for secondary marks */
+    --grid:     rgba(31, 43, 224, 0.10);  /* very faint blue grid */
+    --rule:     #1F2BE0;
+  }
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+* { box-sizing: border-box; }
+body {
+    font: 20pt/1.55 var(--body);
+    color: var(--fg-color);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible {
+    outline: 4px solid var(--accent);
+    outline-offset: 5px;
+}
+code, .number, .date { font-family: var(--mono); }
+.slide {
+    padding: 65px 98px 118px;
+    color: var(--fg-color);
+    transition: opacity 1.2s ease, visibility 1.2s;
+}
+.slide:not(.active) { pointer-events: none; }
+.eyebrow {
+    display: inline-block;
+    margin: 0;
+    padding: 8px 20px;
+    border: 2px solid var(--line);
+    border-radius: var(--button-radius);
+    background: var(--tag);
+    font-weight: 700;
+}
+h1, h2 { font-family: var(--display); line-height: 1.12; }
+h1 { margin: 0; font-size: 148px; font-weight: 750; }
+h2 { margin: 24px 0 12px; font-size: 74px; }
+h3 { margin: 0 0 14px; font-size: 34px; }
+p { margin: 0; }
+.intro { margin-bottom: 35px; }
+.cover-main {
+    display: grid;
+    grid-template-columns: .92fr 1.08fr;
+    gap: 80px;
+    align-items: center;
+    min-height: 690px;
+}
+.cover-question { margin: 32px 0 0; }
+.timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 32px;
+    margin: 0;
+    padding: 65px 38px;
+    border: 2px solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--tile);
+}
+.calendar {
+    overflow: hidden;
+    position: relative;
+    border: 2px solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--card);
+    text-align: center;
+}
+.calendar header {
+    padding: 13px 0;
+    border-bottom: 2px solid var(--line);
+    background: var(--calendar-head);
+    color: var(--calendar-ink);
+    font-weight: 700;
+}
+.calendar .number {
+    display: block;
+    padding: 24px 0 22px;
+    font-size: 105px;
+    line-height: 1.15;
+    font-weight: 700;
+}
+.calendar .date { display: block; padding: 0 12px 25px; }
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, var(--left-width)) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+.panel {
+    padding: 27px 30px;
+    border: 2px solid var(--line);
+    border-radius: var(--panel-radius);
+    background: var(--card);
+}
+.problem, .guess { min-height: 490px; }
+.io {
+    margin: 14px 0 18px;
+    padding: 12px 0 16px;
+    border-bottom: 2px solid var(--line);
+}
+.io p + p { margin-top: 9px; }
+.rules { margin: 8px 0 0; padding-left: 35px; }
+.rules li + li { margin-top: 8px; }
+.years, .actions { display: flex; gap: 14px; }
+.years { margin: 18px 0; }
+.action {
+    padding: 8px 20px;
+    background: var(--button);
+    border: 2px solid var(--line);
+    border-radius: var(--button-radius);
+    color: var(--button-ink);
+    font-weight: 700;
+}
+.action[aria-pressed="true"], .primary {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+.prediction, .status { min-height: 86px; margin: 13px 0; }
+.condition {
+    margin: 14px 0 0;
+    padding: 12px 16px;
+    background: var(--tile);
+    font-size: 23pt;
+    line-height: 1.45;
+}
+pre { margin: 0; }
+.editor { overflow: hidden; padding: 0 0 22px; }
+.editor h3 {
+    margin: 0 0 18px;
+    padding: 15px 26px;
+    border-bottom: 2px solid var(--line);
+    background: var(--calendar-head);
+    color: var(--calendar-ink);
+}
+.code-list {
+    padding: 0 18px;
+    font: 34px/1.51 var(--mono);
+}
+.code-line {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 14px;
+    padding: 0 8px;
+    border-left: 5px solid transparent;
+}
+.code-line code { white-space: pre; }
+.code-line.current {
+    border-left-color: var(--accent);
+    background: var(--focus);
+}
+.line-number { opacity: .66; text-align: center; }
+.states {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 0;
+}
+.states div {
+    padding: 12px 16px;
+    border: 2px solid var(--line);
+    border-radius: var(--button-radius);
+    background: var(--tile);
+}
+.states dt { margin: 0; }
+.states dd {
+    margin: 0;
+    font: 700 53px/1.18 var(--mono);
+}
+.nav {
+    position: absolute;
+    z-index: 4;
+    left: 98px;
+    right: 98px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 2px solid var(--line);
+    color: var(--fg-color);
+}
+.nav .actions { align-items: center; }
+.page-count { min-width: 95px; text-align: center; }
+@media print {
+    @page { size: 20in 11.25in; margin: 0; }
+    .nav, button { display: none !important; }
+    .slide[aria-hidden="true"] { visibility: visible !important; }
+}
+
+
+:root {
+    --slide-bg: var(--paper);
+    --stage-bg: #171935;
+    --fg-color: #222560;
+    --accent: var(--ink);
+    --on-accent: #fff;
+    --line: var(--rule);
+    --tile: var(--paper-2);
+    --tag: var(--paper-2);
+    --card: #faf7ed;
+    --calendar-head: var(--ink);
+    --calendar-ink: #fff;
+    --button: var(--paper);
+    --button-ink: var(--ink);
+    --focus: #e1e4ff;
+    --panel-radius: 0px;
+    --button-radius: 0px;
+    --left-width: 960px;
+    --display: Newsreader, 'Noto Serif CJK SC', 'SimSun', serif;
+    --body: 'Hanken Grotesk', 'Microsoft YaHei', sans-serif;
+    --mono: 'DM Mono', Consolas, monospace;
+}
+h1, h2 { color: var(--accent); }
+.cover .timeline { border-width: 2px 0; padding-inline: 28px; }
+.cover .calendar:first-child { transform: translateY(-28px); }
+.cover .calendar:last-child { transform: translateY(28px); }
+.cover .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px dashed var(--line);
+}
+.cover::after {
+    content: '';
+    position: absolute;
+    top: 130px;
+    right: 98px;
+    width: 110px;
+    height: 56px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 34% 0, 34% 34%, 67% 34%, 67% 67%, 100% 67%, 100% 100%, 0 100%);
+}
+
+
+.summary-strip {
+    padding: 18px 24px;
+    margin-top: 28px;
+    border-left: 5px solid var(--accent);
+    background: var(--tile);
+}
+.diagram {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.diagram.three { grid-template-columns: repeat(3, 1fr); }
+.diagram .panel { min-height: 235px; }
+.figure-value {
+    display: block;
+    margin: 10px 0 16px;
+    font: 700 55px/1.2 var(--mono);
+    color: var(--accent);
+}
+.reveal { margin-top: 24px; }
+.reveal .answer { margin-top: 14px; }
+.answer[hidden] { display: none; }
+.answer {
+    background: var(--focus);
+    padding: 16px 24px;
+    border-left: 5px solid var(--accent);
+}
+.answer p + p, .panel p + p { margin-top: 12px; }
+.answer .number { font-size: 37px; font-weight: 700; }
+.output {
+    margin: 16px 0;
+    padding: 16px 22px;
+    min-height: 78px;
+    background: var(--tile);
+    font: 32px/1.45 var(--mono), 'Microsoft YaHei';
+    overflow-wrap: anywhere;
+}
+.ledger {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 12px;
+    margin: 30px 0;
+}
+.month {
+    padding: 10px 4px;
+    min-height: 118px;
+    text-align: center;
+}
+.month strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: 38px;
+}
+.action[aria-pressed="true"]:not(:disabled) { opacity: 1; }
+.logic-table { width: 100%; border-collapse: collapse; }
+.logic-table th, .logic-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 9px 12px;
+    text-align: left;
+}
+.logic-table th { background: var(--tile); }
+.form-row { display: flex; gap: 18px; margin-bottom: 18px; }
+.form-row label { display: grid; gap: 5px; min-width: 0; }
+.form-row input {
+    font: 700 33px/1.4 var(--mono);
+    padding: 6px 12px;
+    width: 160px;
+    border: 2px solid var(--line);
+    color: var(--fg-color);
+    background: var(--card);
+}
+.choice-list { display: grid; gap: 12px; }
+.choice-list button { text-align: left; }
+.practice-list { padding-left: 32px; margin: 12px 0; }
+.practice-list li + li { margin-top: 10px; }
+.answer.editor { padding: 16px 20px; }
+.action:disabled { box-shadow: none; }
+.nav .center { display: flex; align-items: center; gap: 12px; }
+.nav .jump {
+    width: 92px;
+    padding: 5px 7px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    color: var(--fg-color);
+    font: inherit;
+}
+
+.practice { --left-width: 680px; }
+
+.practice > .reveal { margin-top: 0; }
+.practice .code-list { line-height: 1.36; }
+.practice .editor h3 { margin-bottom: 12px; padding-block: 9px; }
+.practice .editor { padding-bottom: 16px; }
+.practice .answer {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+@media print {
+    html, body, .deck-stage { overflow: visible; }
+    .slide, .panel, .answer, .editor { print-color-adjust: exact; }
+}
+
+
+/* 第 2 页使用三列等高卡片，让三项目标在投影上可以逐列对照。 */
+.learning-goals h2 {
+    margin: 64px 0 76px;
+}
+.learning-goals .goal-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.learning-goals .goal-list > .panel {
+    min-height: 366px;
+    padding: 32px 36px;
+    border-top: 7px solid var(--accent);
+}
+.learning-goals .goal-number {
+    display: block;
+    margin-bottom: 28px;
+    color: var(--accent);
+    font: 700 62px/1 var(--mono);
+}
+.learning-goals h3 {
+    margin-bottom: 18px;
+    font-size: 42px;
+}
+.learning-goals h3 code {
+    color: var(--accent);
+}
+    </style>
+</head>
+<body>
+    <div class="deck-viewport">
+        <main class="deck-stage">
+
+
+<!-- === 第 1 页：万年历 === -->
+<section class="slide cover active" aria-labelledby="cover-title">
+    <p class="eyebrow">第 29 课 · Python</p>
+    <div class="cover-main">
+        <div>
+            <h1 id="cover-title">万年历</h1>
+            <p class="cover-question">从 1900 年 1 月 1 日数到 2050 年 1 月 1 日，一共有多少天？</p>
+        </div>
+        <figure class="timeline" aria-label="起始日期与目标日期">
+            <div class="calendar">
+                <header>起始日期</header>
+                <span class="number">01</span>
+                <span class="date">1900 年 1 月</span>
+            </div>
+            <div class="calendar">
+                <header>目标日期</header>
+                <span class="number">01</span>
+                <span class="date">2050 年 1 月</span>
+            </div>
+        </figure>
+    </div>
+</section>
+
+<!-- === 第 2 页：本节课的学习目标 === -->
+<section class="slide learning-goals" aria-labelledby="title-2">
+    <h2 id="title-2">本节课的学习目标</h2>
+    <ol class="diagram three goal-list">
+        <li class="panel">
+            <span class="goal-number" aria-hidden="true">01</span>
+            <h3>判断闰年</h3>
+            <p>说出闰年的两个条件，并用 Python 判断给定年份是不是闰年。</p>
+        </li>
+        <li class="panel">
+            <span class="goal-number" aria-hidden="true">02</span>
+            <h3>用循环计算天数</h3>
+            <p>用循环逐年、逐月累加，算出从起始日期到结束日期的总天数。</p>
+        </li>
+        <li class="panel">
+            <span class="goal-number" aria-hidden="true">03</span>
+            <h3>使用 <code>datetime</code></h3>
+            <p>计算两个日期相差几天，并输出当前的日期和时间。</p>
+        </li>
+    </ol>
+</section>
+
+<!-- === 第 3 页：1646 闰年判断 === -->
+<section class="slide" aria-labelledby="leap-title">
+    <p class="eyebrow">闰年练习 · 1646</p>
+    <h2 id="leap-title">闰年判断</h2>
+    <p class="intro">输入一个年份。它是闰年吗？</p>
+    <div class="split">
+        <div class="panel problem">
+            <h3>题目要求</h3>
+            <div class="io">
+                <p><strong>输入</strong>　一个四位整数，表示年份。</p>
+                <p><strong>输出</strong>　闰年输出 <code>yes</code>，否则输出 <code>no</code>。</p>
+            </div>
+            <h3>满足其中一个条件就是闰年</h3>
+            <ol class="rules">
+                <li>能被 4 整除，而且不能被 100 整除。</li>
+                <li>能被 400 整除。</li>
+            </ol>
+        </div>
+        <div class="panel guess">
+            <h3>先猜输出，再检查</h3>
+            <div class="years" aria-label="选择年份">
+                <button class="action" data-act="year" data-year="1900" aria-pressed="true">1900</button>
+                <button class="action" data-act="year" data-year="2000" aria-pressed="false">2000</button>
+                <button class="action" data-act="year" data-year="2024" aria-pressed="false">2024</button>
+                <button class="action" data-act="year" data-year="2050" aria-pressed="false">2050</button>
+            </div>
+            <div class="actions">
+                <button class="action primary" data-act="predict">检查输出</button>
+                <button class="action" data-act="condition" aria-expanded="false">显示条件</button>
+            </div>
+            <p id="prediction" class="prediction" aria-live="polite">1900 能被 4 整除。它是闰年吗？</p>
+            <pre id="condition" class="condition" hidden><code>((y % 4 == 0 and y % 100 != 0)
+ or y % 400 == 0)</code></pre>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 4 页：这些年份会输出什么？ === -->
+<section class="slide" aria-labelledby="title-4">
+    <p class="eyebrow">闰年练习 · 1646</p>
+    <h2 id="title-4">这些年份会输出什么？</h2>
+    <p class="intro">先看整除结果，说出每个年份的输出，再说明理由。</p>
+    <table class="logic-table">
+        <thead><tr><th>输入年份</th><th>能被 4 整除</th><th>能被 100 整除</th><th>能被 400 整除</th></tr></thead>
+        <tbody>
+            <tr><th>1900</th><td>能</td><td>能</td><td>不能</td></tr>
+            <tr><th>2000</th><td>能</td><td>能</td><td>能</td></tr>
+            <tr><th>2024</th><td>能</td><td>不能</td><td>不能</td></tr>
+            <tr><th>2050</th><td>不能</td><td>不能</td><td>不能</td></tr>
+        </tbody>
+    </table>
+    <div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">查看答案</button>
+        <div class="answer" hidden>
+            <p>1900 → <code>no</code>　　2000 → <code>yes</code>　　2024 → <code>yes</code>　　2050 → <code>no</code></p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 5 页：把闰年规则写成 if === -->
+<section class="slide" aria-labelledby="title-5">
+    <p class="eyebrow">闰年练习 · 1646</p>
+    <h2 id="title-5">把闰年规则写成 if</h2>
+    <p class="intro">先口述条件，再读第 2、3 行。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>y = int(input())</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>if ((y % 4 == 0 and y % 100 != 0)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>        or y % 400 == 0):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>    print(&quot;yes&quot;)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>else:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>    print(&quot;no&quot;)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>说说两种条件怎样连接</h3>
+            <p>第一种情况同时满足两项，用 <code>and</code>。</p>
+            <p>两种情况满足任意一项，用 <code>or</code>。</p>
+            <div class="summary-strip">用 <code>y % 4 == 0</code> 判断能否被 4 整除。</div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 6 页：从 1900 数到哪一年？ === -->
+<section class="slide" aria-labelledby="title-6">
+    <p class="eyebrow">任务一 · 确定循环范围</p>
+    <h2 id="title-6">从 1900 数到哪一年？</h2>
+    <p class="intro">数到 2050 年 1 月 1 日，最后一个完整年份是哪一年？</p>
+    <div class="diagram three">
+        <div class="panel ">
+            <h3>起始日期</h3>
+            <strong class="figure-value">1900-01-01</strong>
+            <p>从这一年开始累加</p>
+        </div>
+        <div class="panel ">
+            <h3>最后一个完整年份</h3>
+            <strong class="figure-value">？</strong>
+            <p>先找最后一次循环的 y</p>
+        </div>
+        <div class="panel ">
+            <h3>目标日期</h3>
+            <strong class="figure-value">2050-01-01</strong>
+            <p>结束日期在 2050 年第一天</p>
+        </div>
+    </div><div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">查看答案</button>
+        <div class="answer" hidden>
+            <p><code>range(1900, 2050)</code> 取到 2049，共 150 个完整年份。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 7 页：用循环和计数累加整年 === -->
+<section class="slide" aria-labelledby="title-7">
+    <p class="eyebrow">任务一 · 逐年累加</p>
+    <h2 id="title-7">用循环和计数累加整年</h2>
+    <p class="intro">读出循环每次处理的年份，以及计数变量保存的内容。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>days = 0</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>for y in range(1900, 2050):</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>    if ((y % 4 == 0 and y % 100 != 0)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>            or y % 400 == 0):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>        days += 366</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>    else:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">7</span>
+                    <code>        days += 365</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">8</span>
+                    <code>print(days + 1)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>每轮做两件事</h3>
+            <ol class="practice-list">
+                <li>判断当前年份 <code>y</code> 是平年还是闰年。</li>
+                <li>把这一年的 365 天或 366 天加进 <code>days</code>。</li>
+            </ol>
+            <div class="summary-strip">循环结束后，加上 2050 年 1 月 1 日当天。</div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 8 页：逐年演示 === -->
+<section class="slide" aria-labelledby="loop-title">
+    <p class="eyebrow">任务一 · 逐年累加</p>
+    <h2 id="loop-title">跟着循环数到 1904 年</h2>
+    <p class="intro">循环遍历 1900～2049 年，每轮先判断这一年是不是闰年。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list" aria-label="逐年累加的 Python 代码">
+                <div class="code-line current"><span class="line-number">1</span><code>days = 0</code></div>
+                <div class="code-line"><span class="line-number">2</span><code>for y in range(1900, 2050):</code></div>
+                <div class="code-line"><span class="line-number">3</span><code>    if (y % 4 == 0 and y % 100 != 0</code></div>
+                <div class="code-line"><span class="line-number">4</span><code>        or y % 400 == 0):</code></div>
+                <div class="code-line"><span class="line-number">5</span><code>        days += 366</code></div>
+                <div class="code-line"><span class="line-number">6</span><code>    else:</code></div>
+                <div class="code-line"><span class="line-number">7</span><code>        days += 365</code></div>
+                <div class="code-line"><span class="line-number">8</span><code>print(days + 1)</code></div>
+            </div>
+        </div>
+        <div class="panel">
+            <h3>跟着程序数一数</h3>
+            <dl class="states" aria-live="polite">
+                <div><dt>当前年份</dt><dd id="loop-year">—</dd></div>
+                <div><dt>累计天数</dt><dd id="loop-days">0</dd></div>
+            </dl>
+            <p id="loop-status" class="status" aria-live="polite">先预测 1900 年该加几天。每年分两步执行。</p>
+            <div class="actions">
+                <button class="action primary" data-act="step">下一步</button>
+                <button class="action" data-act="reset">重置</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 9 页：到 2050 年 1 月 1 日，共多少天？ === -->
+<section class="slide" aria-labelledby="title-9">
+    <p class="eyebrow">任务一 · 核对结果</p>
+    <h2 id="title-9">到 2050 年 1 月 1 日，共多少天？</h2>
+    <p class="intro">先解释最后为什么加 1。</p>
+    <div class="diagram">
+        <div class="panel ">
+            <h3>先算完整年份</h3>
+            <p>1900～2049 年的总天数记录在 <code>days</code> 里。</p>
+        </div>
+        <div class="panel ">
+            <h3>再加终点当天</h3>
+            <p>程序最后执行 <code>print(days + 1)</code>。</p>
+        </div>
+    </div><div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">核对任务一结果</button>
+        <div class="answer" hidden>
+            <p>完整年份合计 <code>54,787</code> 天。</p>
+            <p>包含起止两天，共 <strong class="number">54,787 + 1 = 54,788</strong> 天。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 10 页：到 10 月 1 日，还要累加什么？ === -->
+<section class="slide" aria-labelledby="title-10">
+    <p class="eyebrow">任务二 · 拆分日期</p>
+    <h2 id="title-10">到 10 月 1 日，还要累加什么？</h2>
+    <p class="intro">从 1900 年 1 月 1 日数到 2050 年 10 月 1 日。</p>
+    <div class="diagram">
+        <div class="panel ">
+            <h3>完整年份</h3>
+            <strong class="figure-value">1900～2049</strong><p>复用任务一的累计值。</p>
+        </div>
+        <div class="panel ">
+            <h3>2050 年内的完整月份</h3>
+            <strong class="figure-value">？</strong><p>想一想，10 月有没有过完？</p>
+        </div>
+    </div><div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">核对拆分</button>
+        <div class="answer" hidden>
+            <p>在 54,787 天的基础上，再加 2050 年 <strong>1～9 月</strong>的天数。</p>
+            <p>总天数在最后加上 10 月 1 日当天。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 11 页：2050 年的 2 月有几天？ === -->
+<section class="slide" aria-labelledby="title-11">
+    <p class="eyebrow">任务二 · 填每月天数</p>
+    <h2 id="title-11">2050 年的 2 月有几天？</h2>
+    
+    <div class="diagram three">
+        <div class="panel ">
+            <h3>2 月</h3>
+            <strong class="figure-value">28 / 29</strong><p>先判断 2050 年是否为闰年。</p>
+        </div>
+        <div class="panel ">
+            <h3>4、6、9、11 月</h3>
+            <strong class="figure-value">30</strong><p>小月有 30 天。</p>
+        </div>
+        <div class="panel ">
+            <h3>其他月份</h3>
+            <strong class="figure-value">31</strong><p>大月有 31 天。</p>
+        </div>
+    </div>
+    <div class="ledger" aria-label="2050 年 1 至 9 月">
+        <button class="action month" data-act="month" data-month="1" aria-pressed="false">
+            1 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="2" aria-pressed="false">
+            2 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="3" aria-pressed="false">
+            3 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="4" aria-pressed="false">
+            4 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="5" aria-pressed="false">
+            5 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="6" aria-pressed="false">
+            6 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="7" aria-pressed="false">
+            7 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="8" aria-pressed="false">
+            8 月 <strong>？</strong>
+        </button>
+        <button class="action month" data-act="month" data-month="9" aria-pressed="false">
+            9 月 <strong>？</strong>
+        </button>
+    </div>
+    <p class="status" id="month-note" aria-live="polite">先口头填数，再点击月份核对。</p>
+</section>
+
+<!-- === 第 12 页：把 1～9 月一项项加进去 === -->
+<section class="slide" aria-labelledby="title-12">
+    <p class="eyebrow">任务二 · 逐月累加</p>
+    <h2 id="title-12">把 1～9 月一项项加进去</h2>
+    <p class="intro">2050 年是平年，2 月固定加 28 天。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div id="month-code" class="code-list">
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>for m in range(1, 10):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>    if m == 2:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>        days += 28</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>    elif m in (4, 6, 9, 11):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>        days += 30</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>    else:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">7</span>
+                    <code>        days += 31</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>接着任务一继续数</h3>
+            <dl class="states">
+                <div><dt>当前月份</dt><dd id="month-current">—</dd></div>
+                <div><dt>累计天数</dt><dd id="month-total">54,787</dd></div>
+            </dl>
+            <p id="month-status" class="status" aria-live="polite">先预测 1 月会加多少天。</p>
+            <div class="actions">
+                <button class="action primary" data-act="month-step">累加下个月</button>
+                <button class="action" data-act="month-reset">重置</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 13 页：到 2050 年 10 月 1 日，共多少天？ === -->
+<section class="slide" aria-labelledby="title-13">
+    <p class="eyebrow">任务二 · 核对结果</p>
+    <h2 id="title-13">到 2050 年 10 月 1 日，共多少天？</h2>
+    
+    <div class="diagram">
+        <div class="panel ">
+            <h3>年份循环</h3>
+            <strong class="figure-value">54,787</strong><p>1900～2049 年的天数</p>
+        </div>
+        <div class="panel ">
+            <h3>月份循环</h3>
+            <strong class="figure-value">？</strong><p>2050 年 1～9 月的天数</p>
+        </div>
+    </div><div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">核对任务二结果</button>
+        <div class="answer" hidden>
+            <p>前 9 个月共 <code>273</code> 天。</p>
+            <p>包含起止两天，共 <strong class="number">54,787 + 273 + 1 = 55,061</strong> 天。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 14 页：让用户决定数到哪一天 === -->
+<section class="slide" aria-labelledby="title-14">
+    <p class="eyebrow">任务三 · 输入与目标</p>
+    <h2 id="title-14">让用户决定数到哪一天</h2>
+    <p class="intro">用户输入 2024 年、3 月，结束日期是哪一天？</p>
+    <div class="diagram three">
+        <div class="panel ">
+            <h3>固定起点</h3>
+            <strong class="figure-value">1900-01-01</strong>
+            <p>从这个日期开始数</p>
+        </div>
+        <div class="panel ">
+            <h3>输入示例</h3>
+            <strong class="figure-value">2024 / 3</strong>
+            <p>用户分别输入年份和月份</p>
+        </div>
+        <div class="panel ">
+            <h3>构造终点</h3>
+            <strong class="figure-value">2024-03-01</strong>
+            <p>取输入月份的 1 日</p>
+        </div>
+    </div><div class="summary-strip">用 Python 的 <code>datetime</code> 模块构造日期，再计算天数。</div>
+</section>
+
+<!-- === 第 15 页：把年、月、日变成一个日期 === -->
+<section class="slide" aria-labelledby="title-15">
+    <p class="eyebrow">任务三 · datetime.date()</p>
+    <h2 id="title-15">把年、月、日变成一个日期</h2>
+    <p class="intro">先找出代码中哪个数字表示月份，哪个表示日。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>import datetime</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>start = datetime.date(1900, 1, 1)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>end = datetime.date(2024, 3, 1)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>print(end)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>参数按什么顺序写？</h3>
+            <p><code>datetime.date(年, 月, 日)</code></p><div class="reveal">
+                <button class="action" data-act="reveal" aria-expanded="false">查看输出</button>
+                <div class="answer" hidden>
+                    <p>输出 <code>2024-03-01</code>。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 16 页：日期相减，再用 .days 取天数 === -->
+<section class="slide" aria-labelledby="title-16">
+    <p class="eyebrow">任务三 · 日期相减</p>
+    <h2 id="title-16">日期相减，再用 .days 取天数</h2>
+    <p class="intro">结束日期减起始日期，得到时间间隔。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>import datetime</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>start = datetime.date(2024, 1, 1)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>end = datetime.date(2024, 3, 1)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>gap = end - start</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>print(gap.days)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>print(gap.days + 1)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>跨过闰年的 2 月</h3>
+            <p>1 月有 31 天，2 月有 29 天。</p>
+            <p>从 1 月 1 日到 3 月 1 日，两次 <code>print()</code> 各输出什么？</p>
+            <div class="reveal">
+                <button class="action" data-act="reveal" aria-expanded="false">查看输出</button>
+                <div class="answer" hidden>
+                    <p>先输出 <code>60</code>，再输出 <code>61</code>。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 17 页：输入年月，算到该月 1 日 === -->
+<section class="slide" aria-labelledby="title-17">
+    <p class="eyebrow">任务三 · 完整程序</p>
+    <h2 id="title-17">输入年月，算到该月 1 日</h2>
+    <p class="intro">本题约定年份为 1900～9999，月份为 1～12，输入均为整数。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>import datetime</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>year = int(input())</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>month = int(input())</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>start = datetime.date(1900, 1, 1)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>end = datetime.date(year, month, 1)</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>print((end - start).days + 1)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>改一改输入，再核对</h3>
+            <div class="form-row">
+                <label>年份<input id="target-year" type="number" min="1900" max="9999" step="1" value="2024"></label>
+                <label>月份<input id="target-month" type="number" min="1" max="12" step="1" value="3"></label>
+            </div>
+            <button class="action primary" data-act="date-run">计算总天数</button>
+            <p id="date-result" class="output" aria-live="polite">—</p>
+            <p>试一试输入 1900 年、1 月，先猜输出。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 18 页：输出现在的日期和时间 === -->
+<section class="slide" aria-labelledby="title-18">
+    <p class="eyebrow">datetime · 当前时间</p>
+    <h2 id="title-18">输出现在的日期和时间</h2>
+    <p class="intro"><code>now()</code> 读取程序运行那一刻的本地日期和时间。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>import datetime</code>
+                </div>
+                <div class="code-line current">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>now = datetime.datetime.now()</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>print(now)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>隔几秒再点一次</h3>
+            <p>观察日期和时间里哪一部分变了。</p>
+            <p>网页演示读取当前设备的本地时间。</p>
+            <button class="action primary" data-act="now">读取当前时间</button>
+            <p id="clock-result" class="output" aria-live="polite">—</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 19 页：2000 年为什么只加了 365 天？ === -->
+<section class="slide" aria-labelledby="title-19">
+    <p class="eyebrow">代码纠错 · 1 / 3</p>
+    <h2 id="title-19">2000 年为什么只加了 365 天？</h2>
+    <p class="intro">先口头指出错误位置和改法。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>y = 2000</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>if ((y % 4 == 0 and y % 100 != 0)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>        and y % 400 == 0):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>    days = 366</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>else:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>    days = 365</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">7</span>
+                    <code>print(days)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>哪一处需要修改？</h3>
+            <div class="choice-list" aria-label="选择修改位置">
+                <button class="action" data-act="choice" data-choice="inner" aria-pressed="false">第 2 行的 and</button>
+                <button class="action" data-act="choice" data-choice="outer" aria-pressed="false">第 3 行的 and</button>
+                <button class="action" data-act="choice" data-choice="days" aria-pressed="false">第 4 行的 366</button>
+            </div>
+            <p class="status" id="choice-result" aria-live="polite">先说出修改理由，再点选。</p>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 20 页：为什么多算了一个月？ === -->
+<section class="slide" aria-labelledby="title-20">
+    <p class="eyebrow">代码纠错 · 2 / 3</p>
+    <h2 id="title-20">为什么多算了一个月？</h2>
+    <p class="intro">先口头指出错误位置和改法。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>month = 10</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>days = 54787</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>for m in range(1, month + 1):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>    if m == 2:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>        days += 28</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">6</span>
+                    <code>    elif m in (4, 6, 9, 11):</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">7</span>
+                    <code>        days += 30</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">8</span>
+                    <code>    else:</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">9</span>
+                    <code>        days += 31</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">10</span>
+                    <code>print(days + 1)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>先说出循环最后取到几</h3>
+            <p>这段代码要从 1900 年 1 月 1 日算到 2050 年 10 月 1 日。</p>
+            <div class="reveal">
+                <button class="action" data-act="reveal" aria-expanded="false">查看答案</button>
+                <div class="answer" hidden>
+                    <p>第 3 行改成 <code>range(1, month)</code>。</p>
+                    <p>完整月份只累加到 9 月。10 月 1 日在输出时加上。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 21 页：日期差取 .day 还是 .days？ === -->
+<section class="slide" aria-labelledby="title-21">
+    <p class="eyebrow">代码纠错 · 3 / 3</p>
+    <h2 id="title-21">日期差取 .day 还是 .days？</h2>
+    <p class="intro">先口头指出错误位置和改法。</p>
+    <div class="split">
+        <div class="panel editor">
+            <h3>Python</h3>
+            <div class="code-list">
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">1</span>
+                    <code>import datetime</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">2</span>
+                    <code>start = datetime.date(2024, 1, 1)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">3</span>
+                    <code>end = datetime.date(2024, 3, 1)</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">4</span>
+                    <code>total = (end - start).day + 1</code>
+                </div>
+                <div class="code-line">
+                    <span class="line-number" aria-hidden="true">5</span>
+                    <code>print(total)</code>
+                </div>
+            </div>
+        </div>
+        <div class="panel ">
+            <h3>end - start 得到什么？</h3>
+            <div class="reveal">
+                <button class="action" data-act="reveal" aria-expanded="false">查看答案</button>
+                <div class="answer" hidden>
+                    <p>第 4 行改成 <code>(end - start).days + 1</code>。</p><p>修正后输出 <code>61</code>。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 22 页：用循环算到输入年份的 1 月 1 日 === -->
+<section class="slide" aria-labelledby="title-22">
+    <p class="eyebrow">编程实战 · 基础</p>
+    <h2 id="title-22">用循环算到输入年份的 1 月 1 日</h2>
+    <p class="intro">打开电脑独立编程。用循环和闰年判断完成计算。</p>
+    <div class="split practice">
+        <div class="panel ">
+            <h3>输入与输出</h3>
+            <p>输入一个不小于 1900 的四位整数，表示年份。</p><p>输出从 1900 年 1 月 1 日算到该年 1 月 1 日的总天数，包含首尾两天。</p><div class="summary-strip">样例输入 <code>1904</code><br>样例输出 <code>1461</code></div>
+        </div>
+        <div class="reveal">
+            <button class="action" data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" hidden>
+                <div class="panel editor">
+                    <h3>参考代码</h3>
+                    <div class="code-list">
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">1</span>
+                            <code>target = int(input())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">2</span>
+                            <code>days = 0</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">3</span>
+                            <code>for y in range(1900, target):</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">4</span>
+                            <code>    if ((y % 4 == 0 and y % 100 != 0)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">5</span>
+                            <code>            or y % 400 == 0):</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">6</span>
+                            <code>        days += 366</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">7</span>
+                            <code>    else:</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">8</span>
+                            <code>        days += 365</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">9</span>
+                            <code>print(days + 1)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 23 页：用 datetime 算到指定年月日 === -->
+<section class="slide" aria-labelledby="title-23">
+    <p class="eyebrow">编程实战 · 进阶</p>
+    <h2 id="title-23">用 datetime 算到指定年月日</h2>
+    <p class="intro">在任务三的程序上增加日号输入。</p>
+    <div class="split practice">
+        <div class="panel ">
+            <h3>输入与输出</h3>
+            <p>分三行输入年、月、日。日期有效，且不早于 1900 年 1 月 1 日。</p><p>输出从 1900 年 1 月 1 日到指定日期的总天数，包含首尾两天。</p><div class="summary-strip">样例输入 <code>1900</code>、<code>1</code>、<code>2</code><br>样例输出 <code>2</code></div>
+        </div>
+        <div class="reveal">
+            <button class="action" data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" hidden>
+                <div class="panel editor">
+                    <h3>参考代码</h3>
+                    <div class="code-list">
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">1</span>
+                            <code>import datetime</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">2</span>
+                            <code>year = int(input())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">3</span>
+                            <code>month = int(input())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">4</span>
+                            <code>day = int(input())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">5</span>
+                            <code>start = datetime.date(1900, 1, 1)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">6</span>
+                            <code>end = datetime.date(year, month, day)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">7</span>
+                            <code>print((end - start).days + 1)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 24 页：输入两个日期，输出两种天数 === -->
+<section class="slide" aria-labelledby="title-24">
+    <p class="eyebrow">编程实战 · 挑战</p>
+    <h2 id="title-24">输入两个日期，输出两种天数</h2>
+    <p class="intro">用跨过 2 月 29 日的样例，检查两个输出。</p>
+    <div class="split practice">
+        <div class="panel ">
+            <h3>输入与输出</h3>
+            <p>输入两行，每行三个整数，依次为年、月、日。日期有效，第二个日期不早于第一个。</p><p>第一行输出日期差，第二行输出包含首尾的总天数。</p><div class="summary-strip">样例输入<br><code>2024 2 28</code><br><code>2024 3 1</code><br>样例输出依次为 <code>2</code>、<code>3</code></div>
+        </div>
+        <div class="reveal">
+            <button class="action" data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" hidden>
+                <div class="panel editor">
+                    <h3>参考代码</h3>
+                    <div class="code-list">
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">1</span>
+                            <code>import datetime</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">2</span>
+                            <code>y1, m1, d1 = map(int, input().split())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">3</span>
+                            <code>y2, m2, d2 = map(int, input().split())</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">4</span>
+                            <code>start = datetime.date(y1, m1, d1)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">5</span>
+                            <code>end = datetime.date(y2, m2, d2)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">6</span>
+                            <code>gap = (end - start).days</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">7</span>
+                            <code>print(gap)</code>
+                        </div>
+                        <div class="code-line">
+                            <span class="line-number" aria-hidden="true">8</span>
+                            <code>print(gap + 1)</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- === 第 25 页：说出条件，写出两行代码 === -->
+<section class="slide" aria-labelledby="title-25">
+    <p class="eyebrow">课堂总结</p>
+    <h2 id="title-25">说出条件，写出两行代码</h2>
+    
+    <div class="diagram three">
+        <div class="panel ">
+            <h3>怎样判断闰年？</h3>
+            <p>说出两个条件，以及各用哪个逻辑运算符。</p>
+        </div>
+        <div class="panel ">
+            <h3>怎样计算日期差？</h3>
+            <p>两个日期相减后，用什么取天数？</p>
+        </div>
+        <div class="panel ">
+            <h3>怎样获取当前时间？</h3>
+            <p>写出读取当前日期和时间的语句。</p>
+        </div>
+    </div><div class="reveal">
+        <button class="action" data-act="reveal" aria-expanded="false">核对三点</button>
+        <div class="answer" hidden>
+            <p><code>(y % 4 == 0 and y % 100 != 0) or y % 400 == 0</code></p>
+            <p><code>(end - start).days</code>　　<code>datetime.datetime.now()</code></p>
+        </div>
+    </div>
+</section>
+
+<nav class="nav" aria-label="翻页">
+    <button class="action" data-act="home">回到封面</button>
+    <div class="actions">
+        <button class="action" data-act="prev">← 上一页</button>
+        <span class="page-count" aria-live="polite">1 / 25</span>
+        <button class="action" data-act="next">下一页 →</button>
+        <button class="action" id="fullscreen" type="button" aria-pressed="false">全屏</button>
+        <select id="jump" class="jump" aria-label="跳到指定页">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+            <option value="21">21</option>
+            <option value="22">22</option>
+            <option value="23">23</option>
+            <option value="24">24</option>
+            <option value="25">25</option>
+        </select>
+    </div>
+</nav>
+
+        </main>
+    </div>
+    <script>
+
+
+const stage = document.querySelector('.deck-stage');
+const pages = Array.from(document.querySelectorAll('.slide'));
+const nav = document.querySelector('.nav');
+const counter = document.querySelector('.page-count');
+const jump = document.getElementById('jump');
+const fullscreen = document.getElementById('fullscreen');
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener('click', async () => {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch (error) {
+        console.warn('无法切换全屏', error);
+    }
+});
+document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    fullscreen.textContent = active ? '退出全屏' : '全屏';
+    fullscreen.setAttribute('aria-pressed', String(active));
+    fit();
+});
+let active = 0;
+jump.addEventListener('change', () => go(Number(jump.value) - 1));
+
+function fit() {
+    const scale = Math.min(innerWidth / stage.offsetWidth, innerHeight / stage.offsetHeight);
+    const x = (innerWidth - stage.offsetWidth * scale) / 2;
+    const y = (innerHeight - stage.offsetHeight * scale) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+}
+
+function go(index) {
+    active = Math.max(0, Math.min(index, pages.length - 1));
+    pages.forEach((page, number) => {
+        const visible = number === active;
+        page.classList.toggle('active', visible);
+        page.inert = !visible;
+        page.setAttribute('aria-hidden', String(!visible));
+    });
+    jump.value = active + 1;
+    counter.textContent = `${active + 1} / ${pages.length}`;
+    nav.querySelector('[data-act="prev"]').disabled = active === 0;
+    nav.querySelector('[data-act="next"]').disabled = active === pages.length - 1;
+}
+
+function leap(year) {
+    return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+const explanations = {
+    1900: '1900 能被 100 整除，且不能被 400 整除。',
+    2000: '2000 能被 400 整除。',
+    2024: '2024 能被 4 整除，且不能被 100 整除。',
+    2050: '2050 不能被 4 整除。'
+};
+let selectedYear = 1900;
+const prediction = document.getElementById('prediction');
+const condition = document.getElementById('condition');
+const yearButtons = document.querySelectorAll('[data-act="year"]');
+const codeRows = document.getElementById('loop-title').closest('.slide').querySelectorAll('.code-line');
+const loopYear = document.getElementById('loop-year');
+const loopDays = document.getElementById('loop-days');
+const loopStatus = document.getElementById('loop-status');
+const stepButton = document.querySelector('[data-act="step"]');
+let year = 1899;
+let days = 0;
+let checking = false;
+
+function focusLines(...indexes) {
+    codeRows.forEach((row, index) => row.classList.toggle('current', indexes.includes(index)));
+}
+
+function stepLoop() {
+    if (!checking) {
+        year += 1;
+        loopYear.textContent = year;
+        loopStatus.textContent = `先判断 ${year} 年是不是闰年，再决定加几天。`;
+        focusLines(2, 3);
+    } else {
+        const leapYear = leap(year);
+        const added = leapYear ? 366 : 365;
+        days += added;
+        loopDays.textContent = days.toLocaleString('zh-CN');
+        loopStatus.textContent = `${year} 年是${leapYear ? '闰年' : '平年'}，累计天数加 ${added}。`;
+        focusLines(leapYear ? 4 : 6);
+        // 1904 是起点之后第一个闰年，演示到这里就已走过两个分支。
+        stepButton.disabled = year === 1904;
+    }
+    checking = !checking;
+}
+
+function resetLoop() {
+    year = 1899;
+    days = 0;
+    checking = false;
+    loopYear.textContent = '—';
+    loopDays.textContent = '0';
+    loopStatus.textContent = '先预测 1900 年该加几天。每年分两步执行。';
+    stepButton.disabled = false;
+    focusLines(0);
+}
+
+stage.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-act]');
+    if (!button) return;
+    switch (button.dataset.act) {
+        case 'home': go(0); break;
+        case 'prev': go(active - 1); break;
+        case 'next': go(active + 1); break;
+        case 'year':
+            selectedYear = Number(button.dataset.year);
+            yearButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+            prediction.textContent = `${selectedYear} 年是闰年吗？先猜输出 yes 还是 no。`;
+            break;
+        case 'predict':
+            prediction.textContent = `输出 ${leap(selectedYear) ? 'yes' : 'no'}。${explanations[selectedYear]}`;
+            break;
+        case 'condition':
+            condition.hidden = !condition.hidden;
+            button.setAttribute('aria-expanded', String(!condition.hidden));
+            button.textContent = condition.hidden ? '显示条件' : '收起条件';
+            break;
+        case 'reveal': toggleAnswer(button); break;
+        case 'month': showMonth(button); break;
+        case 'month-step': stepMonth(); break;
+        case 'month-reset': resetMonth(); break;
+        case 'date-run': runDate(); break;
+        case 'now': showNow(); break;
+        case 'choice': checkChoice(button); break;
+        case 'step': stepLoop(); break;
+        case 'reset': resetLoop(); break;
+    }
+});
+
+document.addEventListener('keydown', (event) => {
+    if (event.target.matches('input, select, textarea, [contenteditable]')) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'ArrowRight') go(active + 1);
+    else if (event.key === 'ArrowLeft') go(active - 1);
+    else if (event.key === 'Home') go(0);
+    else if (event.key === 'End') go(pages.length - 1);
+    else return;
+    event.preventDefault();
+});
+
+addEventListener('resize', fit);
+fit();
+go(0);
+
+    
+function toggleAnswer(button) {
+    const answer = button.nextElementSibling;
+    button.dataset.label ??= button.textContent;
+    answer.hidden = !answer.hidden;
+    button.textContent = answer.hidden ? button.dataset.label : '收起答案';
+    button.setAttribute('aria-expanded', String(!answer.hidden));
+}
+
+// 2050 是平年，演示只遍历 10 月之前的完整月份。
+const monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30];
+function showMonth(button) {
+    const month = Number(button.dataset.month);
+    const value = button.querySelector('strong');
+    const revealed = button.getAttribute('aria-pressed') === 'true';
+    button.setAttribute('aria-pressed', String(!revealed));
+    value.textContent = revealed ? '？' : monthLengths[month - 1];
+    const reason = month === 2 ? '2050 年是平年。' : '';
+    document.getElementById('month-note').textContent = revealed
+        ? '先口头填数，再点击月份核对。'
+        : `${month} 月有 ${monthLengths[month - 1]} 天。${reason}`;
+}
+
+const annualDays = 54787;
+const monthCode = document.querySelectorAll('#month-code .code-line');
+const monthCurrent = document.getElementById('month-current');
+const monthTotal = document.getElementById('month-total');
+const monthStatus = document.getElementById('month-status');
+const monthStep = document.querySelector('[data-act="month-step"]');
+let shownMonths = 0;
+let totalDays = annualDays;
+
+function stepMonth() {
+    const added = monthLengths[shownMonths];
+    shownMonths += 1;
+    totalDays += added;
+    monthCurrent.textContent = shownMonths + ' 月';
+    monthTotal.textContent = totalDays.toLocaleString('zh-CN');
+    monthStatus.textContent = `${shownMonths} 月加 ${added} 天。`;
+    const line = added === 28 ? 2 : added === 30 ? 4 : 6;
+    monthCode.forEach((row, index) => row.classList.toggle('current', index === line));
+    monthStep.disabled = shownMonths === monthLengths.length;
+}
+
+function resetMonth() {
+    shownMonths = 0;
+    totalDays = annualDays;
+    monthCurrent.textContent = '—';
+    monthTotal.textContent = annualDays.toLocaleString('zh-CN');
+    monthStatus.textContent = '先预测 1 月会加多少天。';
+    monthCode.forEach((row, index) => row.classList.toggle('current', index === 0));
+    monthStep.disabled = false;
+}
+
+function runDate() {
+    const year = document.getElementById('target-year');
+    const month = document.getElementById('target-month');
+    const result = document.getElementById('date-result');
+    if (!year.value || !month.value || !year.validity.valid || !month.validity.valid) {
+        result.textContent = '请输入 1900～9999 的整数年份与 1～12 的整数月份。';
+        return;
+    }
+    // UTC 计算整天数可避开本地夏令时，得到与 Python date 相同的结果。
+    const end = Date.UTC(year.valueAsNumber, month.valueAsNumber - 1, 1);
+    const start = Date.UTC(1900, 0, 1);
+    const millisecondsPerDay = 24 * 60 * 60 * 1000;
+    result.textContent = ((end - start) / millisecondsPerDay + 1).toLocaleString('zh-CN') + ' 天';
+}
+
+function showNow() {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    const date = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-');
+    const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(pad).join(':');
+    document.getElementById('clock-result').textContent = date + ' ' + time;
+}
+
+function checkChoice(button) {
+    const responses = {
+        inner: '第 2 行连接的是同时成立的两个条件，保留 and。再看第 3 行。',
+        outer: '正确。第 3 行改成 or，满足任一条件即可。2000 年应加 366 天。',
+        days: '366 是闰年的天数。先检查为什么程序进入了 else。'
+    };
+    button.parentElement.querySelectorAll('button').forEach(option => {
+        option.setAttribute('aria-pressed', String(option === button));
+    });
+    document.getElementById('choice-result').textContent = responses[button.dataset.choice];
+}
+
+    </script>
+</body>
+</html>

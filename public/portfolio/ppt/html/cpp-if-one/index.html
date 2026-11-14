@@ -1,0 +1,2787 @@
+<!doctype html>
+<!--
+  C++ if 语句互动课件，双击即可离线打开。所有样式与脚本均内联。
+  增删页面时保持 section 与 data 同序，分数演示的代码行与分支索引也要同步。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++ if 语句专题｜柔彩胶囊</title>
+  <style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* 沿用 B 版的配色与等比舞台。 */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --stage-bg: #23252d;
+  --turn: 1.2s;
+}
+
+body {
+  color: var(--ink);
+  font: 20pt/1.45 var(--body-font);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 4px solid var(--ink);
+  outline-offset: 5px;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.slide {
+  padding: 108px 108px 124px;
+  transition: opacity var(--turn) ease, visibility 0s linear var(--turn);
+}
+
+.slide.active {
+  transition: opacity var(--turn) ease, visibility 0s;
+}
+
+.deck-nav {
+  position: absolute;
+  right: 108px;
+  bottom: 36px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.deck-nav button {
+  min-height: 52px;
+  padding: 4px 22px;
+}
+
+.page-number {
+  min-width: 96px;
+  text-align: center;
+  font: 26px/1.4 var(--mono-font);
+}
+
+.slide-heading {
+  margin-bottom: 35px;
+}
+
+.topic {
+  font: 600 26px/1.3 var(--mono-font);
+}
+
+.slide-heading h2 {
+  margin-top: 10px;
+  font: 700 76px/1.18 var(--display-font);
+}
+
+.slide-heading p {
+  margin-top: 18px;
+}
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 44px;
+}
+
+.panel {
+  min-width: 0;
+  min-height: 555px;
+  padding: 27px 32px;
+}
+
+.panel-label {
+  margin-bottom: 18px;
+  font-weight: 700;
+}
+
+.code-list {
+  display: block;
+  margin: 0;
+  font: 38px/1.37 var(--mono-font);
+}
+
+.code-line {
+  display: block;
+  padding: 0 14px;
+  white-space: pre;
+}
+
+.code-line.is-current {
+  background: var(--focus-bg);
+  color: var(--focus-ink);
+}
+
+.score-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 13px;
+  margin: 20px 0 22px;
+}
+
+.score-options button {
+  min-width: 78px;
+  min-height: 54px;
+  font-family: var(--mono-font);
+}
+
+.score-options button[aria-pressed="true"] {
+  background: var(--focus-bg);
+  color: var(--focus-ink);
+}
+
+.runtime {
+  display: grid;
+  gap: 12px;
+  min-height: 174px;
+  padding: 18px 20px;
+}
+
+.runtime-row {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.runtime-value {
+  font-weight: 700;
+}
+
+.controls-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.controls-row button {
+  min-height: 56px;
+  padding: 7px 20px;
+}
+
+.cover-content {
+  position: relative;
+  z-index: 1;
+}
+
+.cover h1 {
+  margin: 22px 0 32px;
+  font: 800 153px/1.08 var(--display-font);
+}
+
+.cover h1 code {
+  font-family: var(--mono-font);
+}
+
+.cover-art {
+  font: 500 68px/1 var(--mono-font);
+}
+
+@page {
+  size: 20in 11.25in;
+  margin: 0;
+}
+
+@media print {
+  .deck-nav,
+  .controls-row,
+  .score-options {
+    display: none;
+  }
+
+  .slide {
+    print-color-adjust: exact;
+  }
+}
+/* 主题沿用模板配色与组件轮廓，以便比较相同课文的投影效果。 */
+:root {
+  --slide-bg: #F5F5F0;
+  --ink: #1A1A1A;
+  --focus-bg: #C4D94E;
+  --focus-ink: #1A1A1A;
+  --body-font: "Space Grotesk", "Microsoft YaHei", sans-serif;
+  --display-font: "Bodoni Moda", Georgia, "Microsoft YaHei", serif;
+  --mono-font: Consolas, "Microsoft YaHei", monospace;
+}
+
+.cover-content {
+  margin: 160px auto 0;
+  text-align: center;
+}
+
+.topic {
+  display: inline-block;
+  padding: 9px 28px;
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: #F2D160;
+}
+
+.cover-art {
+  position: absolute;
+  top: 690px;
+  left: 50%;
+  display: flex;
+  gap: 24px;
+  transform: translateX(-50%);
+}
+
+.cover-art span {
+  display: grid;
+  place-items: center;
+  width: 162px;
+  height: 94px;
+  border: 3px solid var(--ink);
+  border-radius: 100px;
+  background: #F5B895;
+}
+
+.cover-art span:nth-child(2) {
+  background: #8BB4F7;
+}
+
+.cover-art span:nth-child(3) {
+  background: #C5B5E0;
+}
+
+.slide-heading h2 {
+  margin-top: 14px;
+}
+
+.panel {
+  border: 2px solid var(--ink);
+  border-radius: 38px;
+  background: #fff;
+}
+
+.demo-panel {
+  background: #E8E0F4;
+}
+
+.runtime {
+  border: 2px solid var(--ink);
+  border-radius: 23px;
+  background: #fff;
+}
+
+.code-line {
+  border-radius: 12px;
+}
+
+button {
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: #fff;
+}
+
+.controls-row button:first-child {
+  background: #F2D160;
+}
+
+/* 练习区沿用预览的描边与圆角，让提示、代码和原题保有同一投影层级。 */
+[hidden] {
+  display: none !important;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.2em;
+}
+
+.lesson .slide-heading {
+  margin-bottom: 24px;
+}
+
+.lesson .slide-heading h2 {
+  font-size: 72px;
+}
+
+.lesson-grid {
+  align-items: stretch;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.card-grid.count-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-grid.count-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card-grid .panel {
+  min-height: 236px;
+  padding: 38px;
+}
+
+.card-grid .panel-label {
+  font-size: 46px;
+}
+
+.mint {
+  background: #A8E6CF;
+}
+
+.peach {
+  background: #F5B895;
+}
+
+.lavender {
+  background: #C5B5E0;
+}
+
+.sky {
+  background: #8BB4F7;
+}
+
+.prose-panel p + p,
+.code-panel code + p,
+.demo-panel code + .reveal-card {
+  margin-top: 25px;
+}
+
+.tip {
+  margin-top: 22px;
+  padding: 22px 26px;
+  border: 2px solid var(--ink);
+  border-radius: 23px;
+  background: #F8E8A7;
+}
+
+.reveal-card {
+  margin-top: 32px;
+  padding: 20px 26px;
+  border: 2px solid var(--ink);
+  border-radius: 27px;
+  background: #fff;
+}
+
+.reveal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.reveal-head button {
+  flex-shrink: 0;
+}
+
+.reveal-content {
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 2px solid #ddd9e7;
+}
+
+.reveal-content .short-code {
+  font-size: 32px;
+}
+
+.reveal-content .short-code + p {
+  margin-top: 8px;
+}
+
+.pills,
+.mode-row,
+.quiz-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block: 14px;
+}
+
+.value-pill,
+.mode-row button,
+.quiz-choices button,
+.reveal-head button {
+  display: inline-block;
+  padding: 7px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 100px;
+  background: #fff;
+}
+
+.value-pill {
+  background: #F5F5F0;
+  font-family: var(--mono-font);
+}
+
+.mode-row button[aria-pressed="true"],
+.quiz-choices button[aria-pressed="true"] {
+  background: #F2D160;
+}
+
+.mode-row + .score-options {
+  margin-top: 14px;
+}
+
+.quiz-feedback {
+  min-height: 62px;
+  padding: 11px 17px;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.numbered {
+  counter-reset: code-line;
+}
+
+.numbered .code-line {
+  counter-increment: code-line;
+}
+
+.numbered .code-line::before {
+  content: counter(code-line);
+  display: inline-block;
+  width: 2em;
+  color: #59516c;
+}
+
+.lesson-table {
+  width: 100%;
+  margin-block: 17px 22px;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-spacing: 0;
+  border-radius: 20px;
+  background: #fff;
+  text-align: left;
+}
+
+.lesson-table th,
+.lesson-table td {
+  padding: 11px 16px;
+}
+
+.lesson-table th {
+  background: #F2D160;
+}
+
+.lesson-table td {
+  border-top: 1px solid #a49bb6;
+  white-space: normal;
+}
+
+.task-spec > .panel-label:first-child {
+  margin-bottom: 35px;
+  font-size: 38px;
+}
+
+.task-spec p + .panel-label {
+  margin-top: 30px;
+}
+
+.task-spec .source-note {
+  margin-top: 34px;
+  color: #514a63;
+}
+
+.task-panel {
+  min-height: 572px;
+}
+
+.task-panel .mode-row {
+  margin-block: 0 15px;
+}
+
+.task-panel .mode-row button {
+  padding-inline: 15px;
+}
+
+.solution-code {
+  padding: 11px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 17px;
+  background: #fff;
+  font-size: 27px;
+  line-height: 1.16;
+}
+
+.edit-controls {
+  position: absolute;
+  left: 32px;
+  top: 20px;
+  z-index: 3;
+  display: flex;
+  gap: 12px;
+  opacity: 0;
+}
+
+.edit-controls:hover,
+.edit-controls:focus-within,
+body.editing .edit-controls {
+  opacity: 1;
+}
+
+.edit-controls button {
+  padding: 4px 17px;
+  font-size: 22px;
+}
+
+[contenteditable="plaintext-only"] {
+  outline: 2px dashed #7C4FCC;
+  outline-offset: 5px;
+}
+
+@media print {
+  .slide:last-of-type {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .edit-controls,
+  .mode-row,
+  .quiz-choices,
+  .quiz-feedback,
+  .reveal-head button,
+  .reveal-content,
+  [data-task="1"],
+  [data-task="2"] {
+    display: none !important;
+  }
+
+  [data-task="0"] {
+    display: block !important;
+  }
+
+  .code-line.is-current {
+    background: transparent;
+    color: inherit;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <main class="deck-viewport">
+    <div class="deck-stage">
+      <!-- === 第 1 页：if 语句 === -->
+      <section class="slide cover active">
+        <div class="cover-content">
+          <div class="topic">
+            C++ 条件判断
+          </div>
+          <h1 data-edit>
+            <code>if</code> 语句
+          </h1>
+          <p data-edit>
+            用成绩判断学会双分支和多分支。
+          </p>
+        </div>
+        <div class="cover-art" aria-hidden="true">
+          <span>
+            60
+          </span>
+          <span>
+            80
+          </span>
+          <span>
+            90
+          </span>
+        </div>
+      </section>
+
+      <!-- === 第 2 页：成绩合格了吗？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            双分支
+          </div>
+          <h2 data-edit>
+            成绩合格了吗？
+          </h2>
+          <p data-edit>
+            学校规定，60 分及以上算合格，低于 60 分算不合格。
+          </p>
+        </header>
+        <div class="card-grid count-3">
+          <div class="panel peach">
+            <h3 class="panel-label" data-edit>
+              59 分
+            </h3>
+            <p data-edit>
+              比 60 少 1 分。
+            </p>
+          </div>
+          <div class="panel lavender">
+            <h3 class="panel-label" data-edit>
+              60 分
+            </h3>
+            <p data-edit>
+              正好在分界线上。
+            </p>
+          </div>
+          <div class="panel mint">
+            <h3 class="panel-label" data-edit>
+              61 分
+            </h3>
+            <p data-edit>
+              比 60 多 1 分。
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              三个分数分别属于哪一边？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              核对判断
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <p data-edit>
+              59 分不合格，60 分和 61 分合格。“及以上”包含 60，所以条件写成 score &gt;= 60。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 3 页：一个条件，两条路 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            双分支 / if-else
+          </div>
+          <h2 data-edit>
+            一个条件，两条路
+          </h2>
+          <p data-edit>
+            括号里写判断条件，花括号里写这一条路要执行的语句。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              成绩判断
+            </h3>
+            <div class="branch-variant" data-variant="0">
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "合格";</span>
+                  <span class="code-line" data-line="1-check">} else {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "不合格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+          <div class="panel demo-panel prose-panel">
+            <h3 class="panel-label" data-edit>
+              从条件到结果
+            </h3>
+            <p data-edit>
+              if 检查 score &gt;= 60。条件为真，就输出“合格”。
+            </p>
+            <p data-edit>
+              条件为假，就进入 else，输出“不合格”。
+            </p>
+            <aside class="tip">
+              <p data-edit>
+                else 后直接写花括号。两块代码中只执行一块。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 4 页：跟着程序判断一次 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            双分支 / 运行演示
+          </div>
+          <h2 data-edit>
+            跟着程序判断一次
+          </h2>
+          <p data-edit>
+            先选分数、猜结果，再点「单步执行」。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              判断代码
+            </h3>
+            <div class="branch-variant" data-variant="0">
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "合格";</span>
+                  <span class="code-line" data-line="1-check">} else {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "不合格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              60 分会走哪一支？
+            </h3>
+            <div class="score-options" aria-label="选择分数">
+              <button type="button" data-act="score" data-value="59" aria-pressed="false">
+                59
+              </button>
+              <button type="button" data-act="score" data-value="60" aria-pressed="false">
+                60
+              </button>
+              <button type="button" data-act="score" data-value="61" aria-pressed="false">
+                61
+              </button>
+            </div>
+            <div class="runtime" aria-live="polite">
+              <div class="runtime-row">
+                <span>
+                  当前判断
+                </span>
+                <strong class="trace">
+                  等待执行
+                </strong>
+              </div>
+              <div class="runtime-row">
+                <span>
+                  程序输出
+                </span>
+                <strong class="output">
+                  —
+                </strong>
+              </div>
+            </div>
+            <div class="controls-row">
+              <button type="button" data-act="step">
+                单步执行
+              </button>
+              <button type="button" data-act="reset">
+                重置
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 5 页：一份成绩，四种等级 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            多分支
+          </div>
+          <h2 data-edit>
+            一份成绩，四种等级
+          </h2>
+          <p data-edit>
+            如果成绩要分成四档，一个真假判断还不够。
+          </p>
+        </header>
+        <div class="card-grid count-4">
+          <div class="panel mint">
+            <h3 class="panel-label" data-edit>
+              优秀
+            </h3>
+            <p data-edit>
+              90–100 分
+            </p>
+          </div>
+          <div class="panel sky">
+            <h3 class="panel-label" data-edit>
+              良好
+            </h3>
+            <p data-edit>
+              80–89 分
+            </p>
+          </div>
+          <div class="panel lavender">
+            <h3 class="panel-label" data-edit>
+              及格
+            </h3>
+            <p data-edit>
+              60–79 分
+            </p>
+          </div>
+          <div class="panel peach">
+            <h3 class="panel-label" data-edit>
+              不及格
+            </h3>
+            <p data-edit>
+              0–59 分
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              90、80、60 这三个分界分数，各归哪一档？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              核对分档
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <p data-edit>
+              90 分是优秀，80 分是良好，60 分是及格。三条门槛都包含等于。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 6 页：条件从上往下检查 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            多分支 / if-else if-else
+          </div>
+          <h2 data-edit>
+            条件从上往下检查
+          </h2>
+          <p data-edit>
+            当结果分成多档时，可以把条件串成一组。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              成绩分档代码
+            </h3>
+            <div class="branch-variant" data-variant="0">
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 90) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "优秀";</span>
+                  <span class="code-line" data-line="1-check">} else if (score &gt;= 80) {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "良好";</span>
+                  <span class="code-line" data-line="2-check">} else if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="2-run">    cout &lt;&lt; "及格";</span>
+                  <span class="code-line" data-line="3-check">} else {</span>
+                  <span class="code-line" data-line="3-run">    cout &lt;&lt; "不及格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+          <div class="panel demo-panel prose-panel">
+            <h3 class="panel-label" data-edit>
+              每一项什么时候检查？
+            </h3>
+            <p data-edit>
+              先检查 if。前面的条件不成立，才会检查下一项 else if。
+            </p>
+            <p data-edit>
+              第一个成立的条件会执行对应代码，其余分支跳过。
+            </p>
+            <aside class="tip">
+              <p data-edit>
+                最后的 else 接住前面条件都不成立的分数。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 7 页：80 分会走到哪一行？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            多分支 / 运行演示
+          </div>
+          <h2 data-edit>
+            80 分会走到哪一行？
+          </h2>
+          <p data-edit>
+            每次只检查一项条件。对照高亮的代码，看看何时开始输出。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              判断代码
+            </h3>
+            <div class="branch-variant" data-variant="0">
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 90) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "优秀";</span>
+                  <span class="code-line" data-line="1-check">} else if (score &gt;= 80) {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "良好";</span>
+                  <span class="code-line" data-line="2-check">} else if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="2-run">    cout &lt;&lt; "及格";</span>
+                  <span class="code-line" data-line="3-check">} else {</span>
+                  <span class="code-line" data-line="3-run">    cout &lt;&lt; "不及格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              80 分会检查几次条件？
+            </h3>
+            <div class="score-options" aria-label="选择分数">
+              <button type="button" data-act="score" data-value="59" aria-pressed="false">
+                59
+              </button>
+              <button type="button" data-act="score" data-value="60" aria-pressed="false">
+                60
+              </button>
+              <button type="button" data-act="score" data-value="79" aria-pressed="false">
+                79
+              </button>
+              <button type="button" data-act="score" data-value="80" aria-pressed="false">
+                80
+              </button>
+              <button type="button" data-act="score" data-value="89" aria-pressed="false">
+                89
+              </button>
+              <button type="button" data-act="score" data-value="90" aria-pressed="false">
+                90
+              </button>
+            </div>
+            <div class="runtime" aria-live="polite">
+              <div class="runtime-row">
+                <span>
+                  当前判断
+                </span>
+                <strong class="trace">
+                  等待执行
+                </strong>
+              </div>
+              <div class="runtime-row">
+                <span>
+                  程序输出
+                </span>
+                <strong class="output">
+                  —
+                </strong>
+              </div>
+            </div>
+            <div class="controls-row">
+              <button type="button" data-act="step">
+                单步执行
+              </button>
+              <button type="button" data-act="reset">
+                重置
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 8 页：先写 80，95 分会怎样？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            多分支 / 判断顺序
+          </div>
+          <h2 data-edit>
+            先写 80，95 分会怎样？
+          </h2>
+          <p data-edit>
+            先按从高到低运行，再交换前两项。留意哪个条件最先成立。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              判断代码
+            </h3>
+            <div class="branch-variant" data-variant="0">
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 90) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "优秀";</span>
+                  <span class="code-line" data-line="1-check">} else if (score &gt;= 80) {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "良好";</span>
+                  <span class="code-line" data-line="2-check">} else if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="2-run">    cout &lt;&lt; "及格";</span>
+                  <span class="code-line" data-line="3-check">} else {</span>
+                  <span class="code-line" data-line="3-run">    cout &lt;&lt; "不及格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+            <div class="branch-variant" data-variant="1" hidden>
+              <code class="code-list ">
+                  <span class="code-line" data-line="0-check">if (score &gt;= 80) {</span>
+                  <span class="code-line" data-line="0-run">    cout &lt;&lt; "良好";</span>
+                  <span class="code-line" data-line="1-check">} else if (score &gt;= 90) {</span>
+                  <span class="code-line" data-line="1-run">    cout &lt;&lt; "优秀";</span>
+                  <span class="code-line" data-line="2-check">} else if (score &gt;= 60) {</span>
+                  <span class="code-line" data-line="2-run">    cout &lt;&lt; "及格";</span>
+                  <span class="code-line" data-line="3-check">} else {</span>
+                  <span class="code-line" data-line="3-run">    cout &lt;&lt; "不及格";</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              保持同一分数，比较两种顺序
+            </h3>
+            <div class="mode-row" aria-label="选择条件顺序">
+              <button type="button" data-act="mode" data-value="0" aria-pressed="true">
+                从高到低
+              </button>
+              <button type="button" data-act="mode" data-value="1" aria-pressed="false">
+                交换前两项
+              </button>
+            </div>
+            <div class="score-options" aria-label="选择分数">
+              <button type="button" data-act="score" data-value="80" aria-pressed="false">
+                80
+              </button>
+              <button type="button" data-act="score" data-value="90" aria-pressed="false">
+                90
+              </button>
+              <button type="button" data-act="score" data-value="95" aria-pressed="false">
+                95
+              </button>
+            </div>
+            <div class="runtime" aria-live="polite">
+              <div class="runtime-row">
+                <span>
+                  当前判断
+                </span>
+                <strong class="trace">
+                  等待执行
+                </strong>
+              </div>
+              <div class="runtime-row">
+                <span>
+                  程序输出
+                </span>
+                <strong class="output">
+                  —
+                </strong>
+              </div>
+            </div>
+            <div class="controls-row">
+              <button type="button" data-act="step">
+                单步执行
+              </button>
+              <button type="button" data-act="reset">
+                重置
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 9 页：用 % 找余数 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 取模
+          </div>
+          <h2 data-edit>
+            用 % 找余数
+          </h2>
+          <p data-edit>
+            把物品每 5 个分一组。% 只告诉我们分完还剩几个。
+          </p>
+        </header>
+        <div class="card-grid count-2">
+          <div class="panel peach">
+            <h3 class="panel-label" data-edit>
+              17 % 5
+            </h3>
+            <p data-edit>
+              17 个分成 3 组，还剩 2 个。
+            </p>
+          </div>
+          <div class="panel mint">
+            <h3 class="panel-label" data-edit>
+              20 % 5
+            </h3>
+            <p data-edit>
+              20 个刚好分成 4 组，余数是 0。
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              23 % 5 的结果是多少？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              揭晓
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <p data-edit>
+              23 = 4 × 5 + 3，所以 23 % 5 等于 3。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 10 页：余数为 0，就能整除 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 整除
+          </div>
+          <h2 data-edit>
+            余数为 0，就能整除
+          </h2>
+          <p data-edit>
+            用 == 比较两个值是否相等。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              判断 n 能不能被 5 整除
+            </h3>
+            <code class="code-list ">
+                <span class="code-line">if (n % 5 == 0) {</span>
+                <span class="code-line">    cout &lt;&lt; "能整除";</span>
+                <span class="code-line">} else {</span>
+                <span class="code-line">    cout &lt;&lt; "不能整除";</span>
+                <span class="code-line">}</span>
+            </code>
+          </div>
+          <div class="panel demo-panel prose-panel">
+            <h3 class="panel-label" data-edit>
+              从自然语言到代码
+            </h3>
+            <div class="pills">
+              <span class="value-pill">
+                n % 5
+              </span>
+              <span class="value-pill">
+                == 0
+              </span>
+            </div>
+            <p data-edit>
+              先算 n 除以 5 的余数，再检查余数是不是 0。
+            </p>
+            <aside class="tip">
+              <p data-edit>
+                写条件用 == 比较。一个等号 = 用于赋值。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 11 页：7 ÷ 2 在 C++ 里怎么算？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 小数
+          </div>
+          <h2 data-edit>
+            7 ÷ 2 在 C++ 里怎么算？
+          </h2>
+          <p data-edit>
+            先看除号两边的类型，再判断结果有没有小数部分。
+          </p>
+        </header>
+        <div class="card-grid count-2">
+          <div class="panel peach">
+            <h3 class="panel-label" data-edit>
+              7 / 2
+            </h3>
+            <p data-edit>
+              两边都是整数，做整数除法。
+            </p>
+          </div>
+          <div class="panel sky">
+            <h3 class="panel-label" data-edit>
+              7 / 2.0
+            </h3>
+            <p data-edit>
+              有一边是小数，做浮点除法。
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              这两个表达式各得到多少？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              核对结果
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <p data-edit>
+              7 / 2 得到 3，7 / 2.0 得到 3.5。double x = 7 / 2; 仍先算出整数 3，再把它存成 3.0。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 12 页：怎样让 7 显示为 7.0？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 小数输出
+          </div>
+          <h2 data-edit>
+            怎样让 7 显示为 7.0？
+          </h2>
+          <p data-edit>
+            小数参与计算时可以用 double 保存结果。显示几位小数，由输出格式决定。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              输出保留 1 位小数
+            </h3>
+            <code class="code-list ">
+                <span class="code-line">#include &lt;iomanip&gt;</span>
+                <span class="code-line"></span>
+                <span class="code-line">double price = 3.5 * 2;</span>
+                <span class="code-line">cout &lt;&lt; fixed</span>
+                <span class="code-line">     &lt;&lt; setprecision(1)</span>
+                <span class="code-line">     &lt;&lt; price;</span>
+            </code>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              看输出的变化
+            </h3>
+            <table class="lesson-table">
+              <thead>
+                <tr>
+                  <th scope="col">
+                    写法
+                  </th>
+                  <th scope="col">
+                    显示
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    cout &lt;&lt; price
+                  </td>
+                  <td>
+                    7
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    fixed + setprecision(1)
+                  </td>
+                  <td>
+                    7.0
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <aside class="tip">
+              <p data-edit>
+                fixed 和 setprecision(1) 一起使用，指定小数点后显示 1 位。
+              </p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 13 页：区间条件要同时满足 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 逻辑与
+          </div>
+          <h2 data-edit>
+            区间条件要同时满足
+          </h2>
+          <p data-edit>
+            身高在 120 到 150 厘米之间，包含 120 和 150。
+          </p>
+        </header>
+        <div class="card-grid count-2">
+          <div class="panel sky">
+            <h3 class="panel-label" data-edit>
+              左边界
+            </h3>
+            <p data-edit>
+              h &gt;= 120
+            </p>
+          </div>
+          <div class="panel lavender">
+            <h3 class="panel-label" data-edit>
+              右边界
+            </h3>
+            <p data-edit>
+              h &lt;= 150
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              用一个条件同时检查两边，应该怎么写？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              核对条件
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <code class="code-list short-code">
+                <span class="code-line">h &gt;= 120 &amp;&amp; h &lt;= 150</span>
+            </code>
+            <p data-edit>
+              &amp;&amp; 表示“并且”。两个比较都为真，整个条件才为真。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 14 页：落在区间外，有两种情况 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 逻辑或
+          </div>
+          <h2 data-edit>
+            落在区间外，有两种情况
+          </h2>
+          <p data-edit>
+            身高低于 120 厘米，或者高于 150 厘米，都不在指定范围内。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              区间外的条件
+            </h3>
+            <code class="code-list ">
+                <span class="code-line">h &lt; 120 || h &gt; 150</span>
+            </code>
+            <p data-edit>
+              || 表示“或者”。至少有一个比较为真，整个条件就为真。
+            </p>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              用边界试一试
+            </h3>
+            <div class="pills">
+              <span class="value-pill">
+                119
+              </span>
+              <span class="value-pill">
+                120
+              </span>
+              <span class="value-pill">
+                150
+              </span>
+              <span class="value-pill">
+                151
+              </span>
+            </div>
+            <div class="reveal-card">
+              <div class="reveal-head">
+                <p data-edit>
+                  哪些身高在区间外？
+                </p>
+                <button type="button" data-act="reveal" aria-expanded="false">
+                  核对边界
+                </button>
+              </div>
+              <div class="reveal-content" hidden>
+                <p data-edit>
+                  119 和 151 在区间外。120、150 正好在端点，仍在区间内。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 15 页：有剩余就需要再开一个盒子 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / 进一法
+          </div>
+          <h2 data-edit>
+            有剩余就需要再开一个盒子
+          </h2>
+          <p data-edit>
+            每个盒子最多装 4 支笔。恰好装满时直接用整盒数。
+          </p>
+        </header>
+        <div class="card-grid count-2">
+          <div class="panel mint">
+            <h3 class="panel-label" data-edit>
+              8 支笔
+            </h3>
+            <p data-edit>
+              装满 2 盒，刚好装完。
+            </p>
+          </div>
+          <div class="panel peach">
+            <h3 class="panel-label" data-edit>
+              11 支笔
+            </h3>
+            <p data-edit>
+              装满 2 盒，还有 3 支。
+            </p>
+          </div>
+        </div>
+        <div class="reveal-card">
+          <div class="reveal-head">
+            <p data-edit>
+              11 支笔最少需要几个盒子？
+            </p>
+            <button type="button" data-act="reveal" aria-expanded="false">
+              核对盒数
+            </button>
+          </div>
+          <div class="reveal-content" hidden>
+            <p data-edit>
+              需要 3 个盒子。余下的 3 支也要装，所以在 2 个整盒的基础上再用 1 个。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 16 页：用 std::ceil 向上取整 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写条件 / &lt;cmath&gt;
+          </div>
+          <h2 data-edit>
+            用 std::ceil 向上取整
+          </h2>
+          <p data-edit>
+            ceil 把一个数变成大于或等于它的最小整数值。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              先保留小数，再向上取整
+            </h3>
+            <code class="code-list ">
+                <span class="code-line">#include &lt;cmath&gt;</span>
+                <span class="code-line"></span>
+                <span class="code-line">int boxes = std::ceil(11 / 4.0);</span>
+            </code>
+            <p data-edit>
+              11 / 4.0 得到 2.75，向上取整得到 3。
+            </p>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              除号右边改成 4
+            </h3>
+            <code class="code-list ">
+                <span class="code-line">std::ceil(11 / 4)</span>
+            </code>
+            <div class="reveal-card">
+              <div class="reveal-head">
+                <p data-edit>
+                  这时结果还是 3 吗？
+                </p>
+                <button type="button" data-act="reveal" aria-expanded="false">
+                  核对结果
+                </button>
+              </div>
+              <div class="reveal-content" hidden>
+                <p data-edit>
+                  结果是 2。整数除法已经丢掉小数部分，ceil 收到的是 2。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 17 页：先分情况，再写条件 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            写程序前
+          </div>
+          <h2 data-edit>
+            先分情况，再写条件
+          </h2>
+          <p data-edit>
+            拿到一道分支题，先在纸上回答这三个问题。
+          </p>
+        </header>
+        <div class="card-grid count-3">
+          <div class="panel sky">
+            <h3 class="panel-label" data-edit>
+              有几种结果？
+            </h3>
+            <p data-edit>
+              两种结果用 if-else。多档结果可以用 if-else if-else。
+            </p>
+          </div>
+          <div class="panel lavender">
+            <h3 class="panel-label" data-edit>
+              条件怎么写？
+            </h3>
+            <p data-edit>
+              圈出“至少”“同时”“或者”等词，把题意翻成比较式。
+            </p>
+          </div>
+          <div class="panel mint">
+            <h3 class="panel-label" data-edit>
+              边界归哪边？
+            </h3>
+            <p data-edit>
+              用刚好达到、少 1、多 1 的输入验证。
+            </p>
+          </div>
+        </div>
+        <aside class="tip">
+          <p data-edit>
+            条件有重叠时，用一个会同时满足两项的输入检查顺序。
+          </p>
+        </aside>
+      </section>
+
+      <!-- === 第 18 页：找 Bug ①｜判断相等 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第一段练习 / 代码纠错
+          </div>
+          <h2 data-edit>
+            找 Bug ①｜判断相等
+          </h2>
+          <p data-edit>
+            目标是让分数刚好等于 60 时输出 YES。请先口头指出错误行。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              待检查的代码
+            </h3>
+            <code class="code-list numbered">
+                <span class="code-line">int score;</span>
+                <span class="code-line">cin &gt;&gt; score;</span>
+                <span class="code-line">if (score = 60) {</span>
+                <span class="code-line">    cout &lt;&lt; "YES";</span>
+                <span class="code-line">}</span>
+            </code>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              哪一行写错了？
+            </h3>
+            <div class="quiz-choices">
+              <button type="button" data-act="choice" data-value="0" aria-pressed="false">
+                第 2 行
+              </button>
+              <button type="button" data-act="choice" data-value="1" aria-pressed="false">
+                第 3 行
+              </button>
+              <button type="button" data-act="choice" data-value="2" aria-pressed="false">
+                第 4 行
+              </button>
+            </div>
+            <p class="quiz-feedback" aria-live="polite">
+              选一行后查看反馈。
+            </p>
+            <div class="reveal-card">
+              <div class="reveal-head">
+                <p data-edit>
+                  你会怎样修改？
+                </p>
+                <button type="button" data-act="reveal" aria-expanded="false">
+                  显示改法
+                </button>
+              </div>
+              <div class="reveal-content" hidden>
+                <p data-edit>
+                  第 3 行把 = 改成 ==，写成 if (score == 60)。= 会先把 60 赋给 score。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 19 页：找 Bug ②｜区间比较 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第一段练习 / 代码纠错
+          </div>
+          <h2 data-edit>
+            找 Bug ②｜区间比较
+          </h2>
+          <p data-edit>
+            程序应该只在 x 为 5 到 10 之间（含端点）时输出 YES。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              待检查的代码
+            </h3>
+            <code class="code-list numbered">
+                <span class="code-line">if (5 &lt;= x &lt;= 10) {</span>
+                <span class="code-line">    cout &lt;&lt; "YES";</span>
+                <span class="code-line">} else {</span>
+                <span class="code-line">    cout &lt;&lt; "NO";</span>
+                <span class="code-line">}</span>
+            </code>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              用 x = 4 检查
+            </h3>
+            <div class="reveal-card">
+              <div class="reveal-head">
+                <p data-edit>
+                  请说出错误位置和修改方法。
+                </p>
+                <button type="button" data-act="reveal" aria-expanded="false">
+                  显示改法
+                </button>
+              </div>
+              <div class="reveal-content" hidden>
+                <p data-edit>
+                  第 1 行改成 if (x &gt;= 5 &amp;&amp; x &lt;= 10)。原写法先算 5 &lt;= x，接着会用真假值去和 10 比较。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 20 页：找 Bug ③｜等级顺序 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第一段练习 / 代码纠错
+          </div>
+          <h2 data-edit>
+            找 Bug ③｜等级顺序
+          </h2>
+          <p data-edit>
+            目标是 90 分起优秀，80 到 89 分良好，其余输出“继续努力”。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel code-panel">
+            <h3 class="panel-label" data-edit>
+              待检查的代码
+            </h3>
+            <code class="code-list numbered">
+                <span class="code-line">if (score &gt;= 80) {</span>
+                <span class="code-line">    cout &lt;&lt; "良好";</span>
+                <span class="code-line">} else if (score &gt;= 90) {</span>
+                <span class="code-line">    cout &lt;&lt; "优秀";</span>
+                <span class="code-line">} else {</span>
+                <span class="code-line">    cout &lt;&lt; "继续努力";</span>
+                <span class="code-line">}</span>
+            </code>
+          </div>
+          <div class="panel demo-panel">
+            <h3 class="panel-label" data-edit>
+              95 分为什么没有评到优秀？
+            </h3>
+            <div class="reveal-card">
+              <div class="reveal-head">
+                <p data-edit>
+                  请说出错误位置和修改方法。
+                </p>
+                <button type="button" data-act="reveal" aria-expanded="false">
+                  显示改法
+                </button>
+              </div>
+              <div class="reveal-content" hidden>
+                <p data-edit>
+                  把第 1 行的条件改成 score &gt;= 90 并输出“优秀”，把第二个门槛改成 score &gt;= 80 并输出“良好”。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 21 页：比较两名选手的得分 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第二段练习 / 编程实战
+          </div>
+          <h2 data-edit>
+            比较两名选手的得分
+          </h2>
+          <p data-edit>
+            甲、乙各报一个分数。请用多分支判定谁得分更高，或者两人平局。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel prose-panel task-spec">
+            <h3 class="panel-label" data-edit>
+              输入与输出
+            </h3>
+            <h3 class="panel-label" data-edit>
+              输入
+            </h3>
+            <p data-edit>
+              一行两个整数 a 和 b，中间用空格分隔，分别表示甲、乙的分数。
+            </p>
+            <h3 class="panel-label" data-edit>
+              输出
+            </h3>
+            <p data-edit>
+              甲的分数更高输出 A，乙的分数更高输出 B，分数相同输出 TIE。
+            </p>
+          </div>
+          <div class="panel demo-panel task-panel">
+            <div class="mode-row" aria-label="讲评内容">
+              <button type="button" data-act="task-tab" data-value="0" aria-pressed="true">
+                样例与自测
+              </button>
+              <button type="button" data-act="task-tab" data-value="1" aria-pressed="false">
+                提示
+              </button>
+              <button type="button" data-act="task-tab" data-value="2" aria-pressed="false">
+                参考代码
+              </button>
+            </div>
+            <div data-task="0">
+              <table class="lesson-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      样例输入
+                    </th>
+                    <th scope="col">
+                      样例输出
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      85 90
+                    </td>
+                    <td>
+                      B
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 class="panel-label" data-edit>
+                自测输入
+              </h3>
+              <div class="pills">
+                <span class="value-pill">
+                  100 60
+                </span>
+                <span class="value-pill">
+                  60 100
+                </span>
+                <span class="value-pill">
+                  80 80
+                </span>
+              </div>
+              <p data-edit>
+                先预测这些输入的结果，再运行程序验证。
+              </p>
+            </div>
+            <div data-task="1" hidden>
+              <aside class="tip">
+                <p data-edit>
+                  先比较 a &gt; b，再比较 a &lt; b。前两种都不成立时，两人的分数相等。
+                </p>
+              </aside>
+            </div>
+            <div data-task="2" hidden>
+              <code class="code-list solution-code">
+                  <span class="code-line">#include &lt;iostream&gt;</span>
+                  <span class="code-line">using namespace std;</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">int main() {</span>
+                  <span class="code-line">    int a, b;</span>
+                  <span class="code-line">    cin &gt;&gt; a &gt;&gt; b;</span>
+                  <span class="code-line">    if (a &gt; b) {</span>
+                  <span class="code-line">        cout &lt;&lt; "A";</span>
+                  <span class="code-line">    } else if (a &lt; b) {</span>
+                  <span class="code-line">        cout &lt;&lt; "B";</span>
+                  <span class="code-line">    } else {</span>
+                  <span class="code-line">        cout &lt;&lt; "TIE";</span>
+                  <span class="code-line">    }</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 22 页：判断奇偶数 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第二段练习 / 编程实战 / 1033
+          </div>
+          <h2 data-edit>
+            判断奇偶数
+          </h2>
+          <p data-edit>
+            读入一个整数，判断它是不是偶数。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel prose-panel task-spec">
+            <h3 class="panel-label" data-edit>
+              输入与输出
+            </h3>
+            <h3 class="panel-label" data-edit>
+              输入
+            </h3>
+            <p data-edit>
+              一行，一个 1 到 10000 之间的整数 n。
+            </p>
+            <h3 class="panel-label" data-edit>
+              输出
+            </h3>
+            <p data-edit>
+              偶数输出 y e s，奇数输出 n o。相邻字母之间各有一个空格。
+            </p>
+            <p class="source-note">
+              东方博宜 OJ · 1033
+            </p>
+          </div>
+          <div class="panel demo-panel task-panel">
+            <div class="mode-row" aria-label="讲评内容">
+              <button type="button" data-act="task-tab" data-value="0" aria-pressed="true">
+                样例与自测
+              </button>
+              <button type="button" data-act="task-tab" data-value="1" aria-pressed="false">
+                提示
+              </button>
+              <button type="button" data-act="task-tab" data-value="2" aria-pressed="false">
+                参考代码
+              </button>
+            </div>
+            <div data-task="0">
+              <table class="lesson-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      样例输入
+                    </th>
+                    <th scope="col">
+                      样例输出
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      2
+                    </td>
+                    <td>
+                      y e s
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 class="panel-label" data-edit>
+                自测输入
+              </h3>
+              <div class="pills">
+                <span class="value-pill">
+                  1
+                </span>
+                <span class="value-pill">
+                  3
+                </span>
+                <span class="value-pill">
+                  10000
+                </span>
+              </div>
+              <p data-edit>
+                先预测这些输入的结果，再运行程序验证。
+              </p>
+            </div>
+            <div data-task="1" hidden>
+              <aside class="tip">
+                <p data-edit>
+                  一个整数能被 2 整除时，它除以 2 的余数是多少？
+                </p>
+              </aside>
+            </div>
+            <div data-task="2" hidden>
+              <code class="code-list solution-code">
+                  <span class="code-line">#include &lt;iostream&gt;</span>
+                  <span class="code-line">using namespace std;</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">int main() {</span>
+                  <span class="code-line">    int n;</span>
+                  <span class="code-line">    cin &gt;&gt; n;</span>
+                  <span class="code-line">    if (n % 2 == 0) {</span>
+                  <span class="code-line">        cout &lt;&lt; "y e s";</span>
+                  <span class="code-line">    } else {</span>
+                  <span class="code-line">        cout &lt;&lt; "n o";</span>
+                  <span class="code-line">    }</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 23 页：冷饮的价格（1） === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第二段练习 / 编程实战 / 1303
+          </div>
+          <h2 data-edit>
+            冷饮的价格（1）
+          </h2>
+          <p data-edit>
+            买满 10 个冰激凌时，每个 2 元。买不到 10 个时，每个 2.2 元。计算应付的总金额。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel prose-panel task-spec">
+            <h3 class="panel-label" data-edit>
+              输入与输出
+            </h3>
+            <h3 class="panel-label" data-edit>
+              输入
+            </h3>
+            <p data-edit>
+              一个整数 n，表示购买的冰激凌数量（n ≤ 100）。
+            </p>
+            <h3 class="panel-label" data-edit>
+              输出
+            </h3>
+            <p data-edit>
+              一行应付金额，保留 1 位小数。
+            </p>
+            <p class="source-note">
+              东方博宜 OJ · 1303
+            </p>
+          </div>
+          <div class="panel demo-panel task-panel">
+            <div class="mode-row" aria-label="讲评内容">
+              <button type="button" data-act="task-tab" data-value="0" aria-pressed="true">
+                样例与自测
+              </button>
+              <button type="button" data-act="task-tab" data-value="1" aria-pressed="false">
+                提示
+              </button>
+              <button type="button" data-act="task-tab" data-value="2" aria-pressed="false">
+                参考代码
+              </button>
+            </div>
+            <div data-task="0">
+              <table class="lesson-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      样例输入
+                    </th>
+                    <th scope="col">
+                      样例输出
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      20
+                    </td>
+                    <td>
+                      40.0
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 class="panel-label" data-edit>
+                自测输入
+              </h3>
+              <div class="pills">
+                <span class="value-pill">
+                  9
+                </span>
+                <span class="value-pill">
+                  10
+                </span>
+                <span class="value-pill">
+                  11
+                </span>
+              </div>
+              <p data-edit>
+                先预测这些输入的结果，再运行程序验证。
+              </p>
+            </div>
+            <div data-task="1" hidden>
+              <aside class="tip">
+                <p data-edit>
+                  先用 n 和 10 的比较确定所有冰激凌的单价，再乘以数量。用 fixed 和 setprecision(1) 控制显示。
+                </p>
+              </aside>
+            </div>
+            <div data-task="2" hidden>
+              <code class="code-list solution-code">
+                  <span class="code-line">#include &lt;iostream&gt;</span>
+                  <span class="code-line">#include &lt;iomanip&gt;</span>
+                  <span class="code-line">using namespace std;</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">int main() {</span>
+                  <span class="code-line">    int n;</span>
+                  <span class="code-line">    cin &gt;&gt; n;</span>
+                  <span class="code-line">    double price;</span>
+                  <span class="code-line">    if (n &gt;= 10) {</span>
+                  <span class="code-line">        price = 2.0;</span>
+                  <span class="code-line">    } else {</span>
+                  <span class="code-line">        price = 2.2;</span>
+                  <span class="code-line">    }</span>
+                  <span class="code-line">    cout &lt;&lt; fixed &lt;&lt; setprecision(1)</span>
+                  <span class="code-line">         &lt;&lt; n * price;</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 24 页：是否适合晨练？ === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第二段练习 / 编程实战 / 1302
+          </div>
+          <h2 data-edit>
+            是否适合晨练？
+          </h2>
+          <p data-edit>
+            爷爷准备去晨练。气温在 20°C 到 30°C 之间（含两个端点）时，适合晨练。
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel prose-panel task-spec">
+            <h3 class="panel-label" data-edit>
+              输入与输出
+            </h3>
+            <h3 class="panel-label" data-edit>
+              输入
+            </h3>
+            <p data-edit>
+              一个整数 t，表示当天的温度。
+            </p>
+            <h3 class="panel-label" data-edit>
+              输出
+            </h3>
+            <p data-edit>
+              适合晨练时输出 OK，否则输出 NO。
+            </p>
+            <p class="source-note">
+              东方博宜 OJ · 1302
+            </p>
+          </div>
+          <div class="panel demo-panel task-panel">
+            <div class="mode-row" aria-label="讲评内容">
+              <button type="button" data-act="task-tab" data-value="0" aria-pressed="true">
+                样例与自测
+              </button>
+              <button type="button" data-act="task-tab" data-value="1" aria-pressed="false">
+                提示
+              </button>
+              <button type="button" data-act="task-tab" data-value="2" aria-pressed="false">
+                参考代码
+              </button>
+            </div>
+            <div data-task="0">
+              <table class="lesson-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      样例输入
+                    </th>
+                    <th scope="col">
+                      样例输出
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      22
+                    </td>
+                    <td>
+                      OK
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 class="panel-label" data-edit>
+                自测输入
+              </h3>
+              <div class="pills">
+                <span class="value-pill">
+                  19
+                </span>
+                <span class="value-pill">
+                  20
+                </span>
+                <span class="value-pill">
+                  30
+                </span>
+                <span class="value-pill">
+                  31
+                </span>
+              </div>
+              <p data-edit>
+                先预测这些输入的结果，再运行程序验证。
+              </p>
+            </div>
+            <div data-task="1" hidden>
+              <aside class="tip">
+                <p data-edit>
+                  温度既不能低于 20，也不能超过 30。把这两个比较用 &amp;&amp; 连起来。
+                </p>
+              </aside>
+            </div>
+            <div data-task="2" hidden>
+              <code class="code-list solution-code">
+                  <span class="code-line">#include &lt;iostream&gt;</span>
+                  <span class="code-line">using namespace std;</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">int main() {</span>
+                  <span class="code-line">    int t;</span>
+                  <span class="code-line">    cin &gt;&gt; t;</span>
+                  <span class="code-line">    if (t &gt;= 20 &amp;&amp; t &lt;= 30) {</span>
+                  <span class="code-line">        cout &lt;&lt; "OK";</span>
+                  <span class="code-line">    } else {</span>
+                  <span class="code-line">        cout &lt;&lt; "NO";</span>
+                  <span class="code-line">    }</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- === 第 25 页：需要几辆车 === -->
+      <section class="slide lesson" inert>
+        <header class="slide-heading">
+          <div class="topic" data-edit>
+            第二段练习 / 编程实战 / 1632
+          </div>
+          <h2 data-edit>
+            需要几辆车
+          </h2>
+          <p data-edit>
+            学校组织出游。每辆大巴最多坐 30 位同学，至少需要几辆大巴？
+          </p>
+        </header>
+        <div class="lesson-grid">
+          <div class="panel prose-panel task-spec">
+            <h3 class="panel-label" data-edit>
+              输入与输出
+            </h3>
+            <h3 class="panel-label" data-edit>
+              输入
+            </h3>
+            <p data-edit>
+              一个整数 n，表示参加出游的同学总数。
+            </p>
+            <h3 class="panel-label" data-edit>
+              输出
+            </h3>
+            <p data-edit>
+              一个整数，表示最少需要的大巴数量。
+            </p>
+            <p class="source-note">
+              东方博宜 OJ · 1632
+            </p>
+          </div>
+          <div class="panel demo-panel task-panel">
+            <div class="mode-row" aria-label="讲评内容">
+              <button type="button" data-act="task-tab" data-value="0" aria-pressed="true">
+                样例与自测
+              </button>
+              <button type="button" data-act="task-tab" data-value="1" aria-pressed="false">
+                提示
+              </button>
+              <button type="button" data-act="task-tab" data-value="2" aria-pressed="false">
+                参考代码
+              </button>
+            </div>
+            <div data-task="0">
+              <table class="lesson-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      样例输入
+                    </th>
+                    <th scope="col">
+                      样例输出
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      18
+                    </td>
+                    <td>
+                      1
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 class="panel-label" data-edit>
+                自测输入
+              </h3>
+              <div class="pills">
+                <span class="value-pill">
+                  29
+                </span>
+                <span class="value-pill">
+                  30
+                </span>
+                <span class="value-pill">
+                  31
+                </span>
+                <span class="value-pill">
+                  60
+                </span>
+                <span class="value-pill">
+                  61
+                </span>
+              </div>
+              <p data-edit>
+                先预测这些输入的结果，再运行程序验证。
+              </p>
+            </div>
+            <div data-task="1" hidden>
+              <aside class="tip">
+                <p data-edit>
+                  先用 n / 30.0 算出保留小数的车数，再用 &lt;cmath&gt; 中的 std::ceil 向上取整。
+                </p>
+              </aside>
+            </div>
+            <div data-task="2" hidden>
+              <code class="code-list solution-code">
+                  <span class="code-line">#include &lt;iostream&gt;</span>
+                  <span class="code-line">#include &lt;cmath&gt;</span>
+                  <span class="code-line">using namespace std;</span>
+                  <span class="code-line"></span>
+                  <span class="code-line">int main() {</span>
+                  <span class="code-line">    int n;</span>
+                  <span class="code-line">    cin &gt;&gt; n;</span>
+                  <span class="code-line">    int buses = std::ceil(n / 30.0);</span>
+                  <span class="code-line">    cout &lt;&lt; buses;</span>
+                  <span class="code-line">}</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="deck-nav" aria-label="课件翻页">
+        <button type="button" data-act="previous">
+          上一页
+        </button>
+        <span class="page-number" aria-live="polite">
+          1 / 25
+        </span>
+        <button type="button" data-act="next">
+          下一页
+        </button>
+      </nav>
+      <div class="edit-controls">
+        <button type="button" data-act="edit">
+          编辑文字
+        </button>
+        <button type="button" data-act="save" hidden>
+          保存 HTML
+        </button>
+      </div>
+    </div>
+  </main>
+  <script>
+/* 页码使演示数据与 section 的顺序可以逐项核对。 */
+const data = [
+  { page: 1 },
+  { page: 2 },
+  { page: 3 },
+  {
+    page: 4,
+    initial: 60,
+    modes: [
+      [
+        {"threshold":60,"label":"合格"},
+        {"threshold":null,"label":"不合格"},
+      ],
+    ],
+  },
+  { page: 5 },
+  { page: 6 },
+  {
+    page: 7,
+    initial: 80,
+    modes: [
+      [
+        {"threshold":90,"label":"优秀"},
+        {"threshold":80,"label":"良好"},
+        {"threshold":60,"label":"及格"},
+        {"threshold":null,"label":"不及格"},
+      ],
+    ],
+  },
+  {
+    page: 8,
+    initial: 95,
+    modes: [
+      [
+        {"threshold":90,"label":"优秀"},
+        {"threshold":80,"label":"良好"},
+        {"threshold":60,"label":"及格"},
+        {"threshold":null,"label":"不及格"},
+      ],
+      [
+        {"threshold":80,"label":"良好"},
+        {"threshold":90,"label":"优秀"},
+        {"threshold":60,"label":"及格"},
+        {"threshold":null,"label":"不及格"},
+      ],
+    ],
+  },
+  { page: 9 },
+  { page: 10 },
+  { page: 11 },
+  { page: 12 },
+  { page: 13 },
+  { page: 14 },
+  { page: 15 },
+  { page: 16 },
+  { page: 17 },
+  {
+    page: 18,
+    quiz: {
+      correct: 1,
+      right: "选对了。第 3 行写成了赋值。",
+      wrong: "再看一看 if 括号里用的是哪个等号。",
+    },
+  },
+  { page: 19 },
+  { page: 20 },
+  { page: 21 },
+  { page: 22 },
+  { page: 23 },
+  { page: 24 },
+  { page: 25 },
+];
+
+/* 尺寸与 CSS 的 16:9 舞台一致，等比缩放可保住代码缩进和各页对齐。 */
+const stageWidth = 1920;
+const stageHeight = 1080;
+const stage = document.querySelector('.deck-stage');
+const pages = [...document.querySelectorAll('.slide')];
+const nav = document.querySelector('.deck-nav');
+const editor = document.querySelector('.edit-controls');
+const states = [];
+let current = 0;
+let editing = false;
+
+function fitStage() {
+  const scale = Math.min(innerWidth / stageWidth, innerHeight / stageHeight);
+  const x = (innerWidth - stageWidth * scale) / 2;
+  const y = (innerHeight - stageHeight * scale) / 2;
+  stage.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
+}
+
+function show(index) {
+  const target = Math.max(0, Math.min(index, pages.length - 1));
+  pages[current].classList.remove('active');
+  pages[current].inert = true;
+  current = target;
+  pages[current].inert = false;
+  pages[current].classList.add('active');
+  nav.querySelector('.page-number').textContent = (current + 1) + ' / ' + pages.length;
+  nav.querySelector('[data-act="previous"]').disabled = current === 0;
+  nav.querySelector('[data-act="next"]').disabled = current === pages.length - 1;
+}
+
+function select(page, action, value) {
+  for (const option of page.querySelectorAll('[data-act="' + action + '"]')) {
+    option.setAttribute('aria-pressed', String(Number(option.dataset.value) === value));
+  }
+}
+
+function clearHighlight(page) {
+  for (const line of page.querySelectorAll('.is-current')) {
+    line.classList.remove('is-current');
+  }
+}
+
+function reset(index, score, mode) {
+  states[index] = { score, mode, branch: 0, phase: 'check' };
+  const page = pages[index];
+  select(page, 'score', score);
+  select(page, 'mode', mode);
+  for (const variant of page.querySelectorAll('[data-variant]')) {
+    variant.hidden = Number(variant.dataset.variant) !== mode;
+  }
+  page.querySelector('.trace').textContent = '等待执行';
+  page.querySelector('.output').textContent = '—';
+  page.querySelector('[data-act="step"]').disabled = false;
+  clearHighlight(page);
+}
+
+function step(index) {
+  const state = states[index];
+  const page = pages[index];
+  const branch = data[index].modes[state.mode][state.branch];
+  const trace = page.querySelector('.trace');
+  const variant = page.querySelector('[data-variant="' + state.mode + '"]');
+  clearHighlight(page);
+  const selector = '[data-line="' + state.branch + '-' + state.phase + '"]';
+  variant.querySelector(selector).classList.add('is-current');
+
+  // 条件和输出分开显示，给学生时间预测接下来会执行哪一行。
+  if (state.phase === 'run') {
+    page.querySelector('.output').textContent = branch.label;
+    trace.textContent = '已执行当前分支';
+    page.querySelector('[data-act="step"]').disabled = true;
+    return;
+  }
+  if (branch.threshold === null) {
+    trace.textContent = '前面的条件都不成立，进入 else';
+    state.phase = 'run';
+    return;
+  }
+  const matches = state.score >= branch.threshold;
+  const result = matches ? '真' : '假';
+  trace.textContent = state.score + ' ≥ ' + branch.threshold + '，结果为' + result;
+  if (matches) {
+    state.phase = 'run';
+  } else {
+    state.branch += 1;
+  }
+}
+
+function reveal(button) {
+  const content = button.closest('.reveal-card').querySelector('.reveal-content');
+  content.hidden = !content.hidden;
+  button.setAttribute('aria-expanded', String(!content.hidden));
+}
+
+function taskTab(page, value) {
+  select(page, 'task-tab', value);
+  for (const panel of page.querySelectorAll('[data-task]')) {
+    panel.hidden = Number(panel.dataset.task) !== value;
+  }
+}
+
+for (const [index, page] of pages.entries()) {
+  if (data[index].modes) {
+    reset(index, data[index].initial, 0);
+  }
+  for (const trigger of page.querySelectorAll('[data-act="reveal"]')) {
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.closest('.reveal-card').querySelector('.reveal-content').hidden = true;
+  }
+  if (page.querySelector('[data-task]')) {
+    taskTab(page, 0);
+  }
+  if (data[index].quiz) {
+    select(page, 'choice', -1);
+    page.querySelector('.quiz-feedback').textContent = '选一行后查看反馈。';
+  }
+  page.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button) {
+      return;
+    }
+    const value = Number(button.dataset.value);
+    const state = states[index];
+    switch (button.dataset.act) {
+      case 'score':
+        reset(index, value, state.mode);
+        break;
+      case 'mode':
+        reset(index, state.score, value);
+        break;
+      case 'step':
+        step(index);
+        break;
+      case 'reset':
+        reset(index, state.score, state.mode);
+        break;
+      case 'reveal':
+        reveal(button);
+        break;
+      case 'choice': {
+        select(page, 'choice', value);
+        const quiz = data[index].quiz;
+        page.querySelector('.quiz-feedback').textContent = value === quiz.correct ? quiz.right : quiz.wrong;
+        break;
+      }
+      case 'task-tab':
+        taskTab(page, value);
+        break;
+    }
+  });
+}
+
+nav.addEventListener('click', event => {
+  const action = event.target.closest('[data-act]')?.dataset.act;
+  if (action === 'previous') {
+    show(current - 1);
+  }
+  if (action === 'next') {
+    show(current + 1);
+  }
+});
+
+function toggleEdit() {
+  editing = !editing;
+  document.body.classList.toggle('editing', editing);
+  for (const node of document.querySelectorAll('[data-edit]')) {
+    if (editing) {
+      node.setAttribute('contenteditable', 'plaintext-only');
+    } else {
+      node.removeAttribute('contenteditable');
+    }
+  }
+  editor.querySelector('[data-act="edit"]').textContent = editing ? '退出编辑' : '编辑文字';
+  editor.querySelector('[data-act="save"]').hidden = !editing;
+}
+
+function saveCopy() {
+  // 下载可离线打开的副本，浏览器无需直接写入课件原文件。
+  const copy = document.documentElement.cloneNode(true);
+  copy.querySelector('body').classList.remove('editing');
+  for (const node of copy.querySelectorAll('[contenteditable]')) {
+    node.removeAttribute('contenteditable');
+  }
+  for (const [index, page] of [...copy.querySelectorAll('.slide')].entries()) {
+    page.classList.toggle('active', index === 0);
+    page.inert = index !== 0;
+  }
+  copy.querySelector('[data-act="edit"]').textContent = '编辑文字';
+  copy.querySelector('[data-act="save"]').hidden = true;
+  const html = '<!doctype html>\n' + copy.outerHTML;
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+  const download = document.createElement('a');
+  download.href = url;
+  download.download = 'C++ if语句专题_柔彩胶囊_编辑副本.html';
+  download.click();
+  // 给浏览器时间开始读取下载内容。
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+editor.addEventListener('click', event => {
+  const action = event.target.closest('[data-act]')?.dataset.act;
+  if (action === 'edit') {
+    toggleEdit();
+  }
+  if (action === 'save') {
+    saveCopy();
+  }
+});
+
+addEventListener('keydown', event => {
+  if (editing && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+    event.preventDefault();
+    saveCopy();
+    return;
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey) {
+    return;
+  }
+  if (editing && event.key === 'Escape') {
+    toggleEdit();
+    return;
+  }
+  if (event.target.isContentEditable) {
+    return;
+  }
+  switch (event.key) {
+    case 'ArrowLeft':
+      show(current - 1);
+      break;
+    case ' ':
+      if (event.target.closest?.('button')) {
+        return;
+      }
+      show(current + 1);
+      break;
+    case 'ArrowRight':
+      show(current + 1);
+      break;
+    case 'Home':
+      show(0);
+      break;
+    case 'End':
+      show(pages.length - 1);
+      break;
+    case 'e':
+    case 'E':
+      toggleEdit();
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+});
+
+addEventListener('resize', fitStage);
+fitStage();
+show(0);
+
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { StarfieldBackground } from './upstream/StarfieldBackground';
-import { SiteHeader, siteRoutes } from './SiteHeader';
+import { SiteHeader } from './SiteHeader';
+import { SiteFooter } from './SiteFooter';
 
 type SectionPageProps = {
   path: '/research' | '/blog' | '/resume';
@@ -23,15 +23,7 @@ export function SectionPage({ path, eyebrow, title, intro, children }: SectionPa
         </header>
         <div className="section-page-body">{children}</div>
       </main>
-      <footer className="layout footer section-footer">
-        <hr />
-        <div className="footer-grid">
-          <div><b>ME</b>{siteRoutes.map(([label, href]) => <Link href={href} key={href}>{label}</Link>)}</div>
-          <div><b>HAND LAB</b><Link href="/portfolio">浏览作品</Link><Link href="/">返回首页</Link></div>
-        </div>
-        <hr />
-        <p className="copyright">© 2026 hand lab · All Rights Reserved</p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

@@ -14,6 +14,7 @@ const workspace = $("#workspace");
 const pending = new Map();
 const positions = new Map();
 const mobile = matchMedia("(max-width: 760px)");
+const previewMode = document.body.dataset.preview === "true";
 let composing = false;
 let toastTimer;
 let saveTimer;
@@ -147,9 +148,9 @@ function renderDraftImages() {
 function updateComposer() {
   const session = current();
   const busy = pending.has(session.id);
-  $("#submit-button").disabled = busy;
-  $("#submit-button").textContent = busy ? "正在解题…" : "发送问题 ↑";
-  $("#input-hint").textContent = busy ? "正在整理思路，你可以继续准备下一条问题" : "可直接粘贴截图 · Enter 换行 · Ctrl / ⌘ + Enter 发送";
+  $("#submit-button").disabled = previewMode || busy;
+  $("#submit-button").textContent = previewMode ? "问答未接入" : busy ? "正在解题…" : "发送问题 ↑";
+  $("#input-hint").textContent = previewMode ? "可体验输入与附件；当前不发送问题" : busy ? "正在整理思路，你可以继续准备下一条问题" : "可直接粘贴截图 · Enter 换行 · Ctrl / ⌘ + Enter 发送";
   questionInput.placeholder = session.turns.length ? "继续追问，或补充你还没弄懂的地方…" : "写下题目、代码或学习中的疑问…";
   resizeInput(questionInput);
   resizeInput(studentAnswerInput);
@@ -189,6 +190,7 @@ function renderHistory() {
     b.dataset.session === focused.id && b.dataset.action === focused.action)?.focus({ preventScroll: true });
 }
 async function loadVideoLibrary() {
+  if (previewMode) return;
   try {
     const response = await fetch("/api/videos", { headers: { Accept: "application/json" } });
     const result = await response.json();
@@ -316,7 +318,7 @@ function renderConversation(forceBottom = false) {
       error.setAttribute("role", "alert");
       const retry = element("button", "retry-button", "重新尝试");
       retry.type = "button";
-      retry.disabled = pending.has(session.id);
+      retry.disabled = previewMode || pending.has(session.id);
       retry.addEventListener("click", () => runRequest(session.id, turn.id));
       response.append(error, retry);
     } else {
@@ -358,6 +360,7 @@ function newSession() {
   selectSession(session.id);
 }
 async function runRequest(sessionId, turnId) {
+  if (previewMode) { toast("当前为界面预览，尚未接入问答服务。"); return; }
   const session = state.sessions.find((s) => s.id === sessionId);
   if (!session || pending.has(sessionId)) return;
   const turn = session.turns.find((t) => t.id === turnId);
@@ -411,6 +414,7 @@ async function runRequest(sessionId, turnId) {
 }
 $("#chat-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (previewMode) { toast("当前为界面预览，不发送问题。草稿已保留。"); return; }
   if (composing || pending.has(state.activeId)) return;
   const question = questionInput.value.trim();
   const images = current().draft.images;
@@ -521,6 +525,7 @@ $("#close-video-manager").addEventListener("click", () => $("#video-manager-dial
 $("#video-form-cancel").addEventListener("click", resetVideoForm);
 $("#video-form").addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (previewMode) { toast("当前为界面预览，尚未接入视频管理服务。"); return; }
   const editId = $("#video-edit-id").value;
   const payload = { url: $("#video-url").value.trim(), title: $("#video-title").value.trim(), topic: $("#video-topic").value.trim(), level: $("#video-level").value.trim(), duration: $("#video-duration").value.trim(), keywords: $("#video-keywords").value.split(",").map((item) => item.trim()).filter(Boolean) };
   try {

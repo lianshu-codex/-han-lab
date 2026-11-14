@@ -1,0 +1,3553 @@
+<!doctype html>
+<!-- 单文件离线函数课；修改示例时需同步核对执行流程、输出与教师备注。 -->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Python 函数的参数与返回值</title>
+        <style>
+:root {
+    --pink: #FE90E8;
+    --blue: #C0F7FE;
+    --green: #99E885;
+    --yellow: #F7CB46;
+    --cream: #FFDC8B;
+    --black: #000000;
+    --white: #FFFFFF;
+    --offwhite: #FFFDF5;
+    --border: 4px solid var(--black);
+    --shadow: 8px 8px 0px var(--black);
+    --shadow-sm: 4px 4px 0px var(--black);
+    --radius: 0px;
+    --radius-sm: 4px;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    background: var(--offwhite);
+    color: var(--black);
+}
+/* Slide container */
+.slides-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    padding: 60px;
+    overflow: hidden;
+}
+.slide.active {
+    display: flex;
+}
+/* Dot grid background pattern */
+.dot-grid {
+    background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+/* Navigation */
+.nav-controls {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    gap: 12px;
+    z-index: 1000;
+}
+.nav-btn {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+}
+.nav-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nav-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+}
+.slide-counter {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 3px solid var(--black);
+    background: var(--white);
+    padding: 10px 18px;
+    box-shadow: var(--shadow-sm);
+}
+/* ============ UTILITY COMPONENTS ============ */
+.nb-card {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+.nb-card-flat {
+    border: var(--border);
+    background: var(--white);
+}
+.nb-label {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 6px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+.nb-label-pink {
+    background: var(--pink);
+}
+.nb-label-blue {
+    background: var(--blue);
+}
+.nb-label-green {
+    background: var(--green);
+}
+.nb-label-yellow {
+    background: var(--yellow);
+}
+.nb-label-cream {
+    background: var(--cream);
+}
+.nb-btn {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 14px 32px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.nb-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nb-heading-xl {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+.nb-heading-lg {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 64px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.nb-heading-md {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.5vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.nb-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.6;
+    font-weight: 500;
+}
+.nb-mono {
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+}
+/* Decorative elements */
+.deco-circle {
+    border-radius: 50%;
+    border: var(--border);
+}
+.deco-square {
+    border: var(--border);
+}
+.tilt-left {
+    transform: rotate(-8deg);
+}
+.tilt-right {
+    transform: rotate(8deg);
+}
+.corner-bracket {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--black);
+}
+.corner-bracket.tl {
+    border-right: none;
+    border-bottom: none;
+    top: 0;
+    left: 0;
+}
+.corner-bracket.tr {
+    border-left: none;
+    border-bottom: none;
+    top: 0;
+    right: 0;
+}
+.corner-bracket.bl {
+    border-right: none;
+    border-top: none;
+    bottom: 0;
+    left: 0;
+}
+.corner-bracket.br {
+    border-left: none;
+    border-top: none;
+    bottom: 0;
+    right: 0;
+}
+/* ============ SLIDE 1: TITLE HERO ============ */
+.slide-1 {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+}
+.slide-1 .hero-frame {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    border: var(--border);
+    background: var(--offwhite);
+    padding: 60px;
+    box-shadow: var(--shadow);
+}
+.slide-1 .hero-label {
+    margin-bottom: 24px;
+}
+.slide-1 .hero-title {
+    margin-bottom: 32px;
+}
+.slide-1 .hero-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 500px;
+}
+.slide-1 .deco-pink-rect {
+    position: absolute;
+    top: -30px;
+    right: 80px;
+    width: 100px;
+    height: 100px;
+    background: var(--pink);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(12deg);
+}
+.slide-1 .deco-green-circle {
+    position: absolute;
+    bottom: 60px;
+    right: 120px;
+    width: 60px;
+    height: 60px;
+    background: var(--green);
+    border: var(--border);
+    border-radius: 50%;
+}
+.slide-1 .deco-yellow-bar {
+    /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
+         the content area so it never collides with the subtitle. */
+    position: absolute;
+    bottom: -18px;
+    left: 80px;
+    width: 140px;
+    height: 36px;
+    background: var(--yellow);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-3deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 5;
+}
+.slide-1 .deco-dots {
+    position: absolute;
+    top: 60px;
+    left: 60px;
+    width: 120px;
+    height: 80px;
+    background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.4;
+}
+/* ============ SLIDE 2: TWO COLUMN INTRO ============ */
+.slide-2 {
+    background: var(--blue);
+    flex-direction: row;
+    gap: 48px;
+    align-items: center;
+}
+.slide-2 .col-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.slide-2 .col-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.slide-2 .intro-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+.slide-2 .intro-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+.slide-2 .intro-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-2 .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 3px solid var(--black);
+    padding: 10px 20px;
+    background: var(--yellow);
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* ============ SLIDE 3: THREE FEATURE CARDS ============ */
+.slide-3 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-3 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-3 .cards-row {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+}
+.slide-3 .feature-card {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+.slide-3 .feature-icon {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--black);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+.slide-3 .icon-pink {
+    background: var(--pink);
+}
+.slide-3 .icon-blue {
+    background: var(--blue);
+}
+.slide-3 .icon-green {
+    background: var(--green);
+}
+.slide-3 .feature-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+.slide-3 .feature-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-3 .card-deco {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+}
+/* ============ SLIDE 4: CHART / DATA ============ */
+.slide-4 {
+    background: var(--green);
+    flex-direction: column;
+    justify-content: center;
+    /* Reserve space for the shadow + the bottom-fixed nav chrome
+         so the chart-frame never butts up against the slide edge. */
+    padding-bottom: 110px;
+}
+.slide-4 .chart-frame {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    padding: 32px 40px;
+    width: calc(100% - 16px);
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Cap the frame so it always fits inside the slide content area
+         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+}
+.slide-4 .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.slide-4 .chart-legend {
+    display: flex;
+    gap: 16px;
+}
+.slide-4 .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+.slide-4 .legend-swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--black);
+}
+/* Chart body — chart on the left, stat boxes stacked on the right.
+       This is a flex row that fills the remaining space below the header. */
+.slide-4 .chart-body {
+    display: flex;
+    gap: 32px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    width: 100%;
+}
+/* SVG Chart — fills the left side of chart-body. Width auto-derives
+       from viewBox aspect; flex-1 lets it claim available width. */
+.chart-svg {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+}
+/* Data column — vertical stack of stat boxes on the right. */
+.slide-4 .data-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 0;
+}
+.slide-4 .data-box {
+    flex: 1 1 0;
+    min-height: 0;
+    border: 3px solid var(--black);
+    background: var(--cream);
+    padding: 18px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+.slide-4 .data-box .data-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+}
+.slide-4 .data-box .data-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+/* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
+.slide-5 {
+    background: var(--pink);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+.slide-5 .quote-frame {
+    border: var(--border);
+    background: var(--white);
+    padding: 60px 80px;
+    box-shadow: var(--shadow);
+    max-width: 1000px;
+    position: relative;
+}
+.slide-5 .quote-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 3.5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+.slide-5 .quote-author {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.slide-5 .deco-quote-marks {
+    position: absolute;
+    top: -30px;
+    left: 40px;
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--yellow);
+    -webkit-text-stroke: 3px var(--black);
+}
+.slide-5 .deco-stripes {
+    position: absolute;
+    bottom: 60px;
+    right: 60px;
+    width: 80px;
+    height: 80px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--black),
+        var(--black) 4px,
+        var(--green) 4px,
+        var(--green) 12px
+      );
+    border: 3px solid var(--black);
+}
+/* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
+.slide-6 {
+    background: var(--yellow);
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+}
+.slide-6 .split-visual {
+    flex: 1;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+}
+.slide-6 .split-visual .visual-box {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    border: 4px solid var(--white);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.slide-6 .split-visual .visual-box::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 100%;
+    height: 100%;
+    background: var(--blue);
+    border: 4px solid var(--white);
+    z-index: -1;
+}
+.slide-6 .split-visual .visual-label {
+    /* Top-right of the dark panel so it never collides with the
+         fixed slide-counter pill at bottom-left of the viewport. */
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    border: 3px solid var(--white);
+    background: var(--green);
+    color: var(--black);
+    padding: 8px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    transform: rotate(-4deg);
+}
+.slide-6 .split-content {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--offwhite);
+    border-left: var(--border);
+}
+.slide-6 .content-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.slide-6 .content-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-6 .content-list .list-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+}
+/* ============ SLIDE 7: TIMELINE / PROCESS ============ */
+.slide-7 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-7 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-7 .timeline {
+    display: flex;
+    gap: 0;
+    width: 100%;
+}
+.slide-7 .timeline-step {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    margin-right: -4px;
+}
+.slide-7 .timeline-step:first-child {
+    background: var(--blue);
+}
+.slide-7 .timeline-step:nth-child(2) {
+    background: var(--pink);
+}
+.slide-7 .timeline-step:nth-child(3) {
+    background: var(--green);
+}
+.slide-7 .timeline-step:nth-child(4) {
+    background: var(--yellow);
+    margin-right: 0;
+}
+.slide-7 .step-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.6;
+}
+.slide-7 .step-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.slide-7 .step-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-7 .step-connector {
+    position: absolute;
+    top: 50%;
+    right: -28px;
+    width: 28px;
+    height: 4px;
+    background: var(--black);
+    z-index: 10;
+    transform: translateY(-50%);
+}
+/* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
+.slide-8 {
+    background: var(--blue);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-8 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-8 .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+}
+.slide-8 .stat-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    position: relative;
+}
+.slide-8 .stat-card:nth-child(odd) {
+    transform: rotate(-2deg);
+}
+.slide-8 .stat-card:nth-child(even) {
+    transform: rotate(2deg);
+}
+.slide-8 .stat-number {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 64px);
+    line-height: 1;
+    margin-bottom: 12px;
+}
+.slide-8 .stat-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-8 .stat-deco {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--black);
+}
+/* ============ SLIDE 9: TEAM / GRID ============ */
+.slide-9 {
+    background: var(--cream);
+    flex-direction: column;
+    justify-content: center;
+    /* Extra bottom padding so the second card row clears the fixed
+         slide-counter (bottom-left) and nav-controls (bottom-right). */
+    padding-bottom: 110px;
+}
+.slide-9 .slide-header {
+    margin-bottom: 32px;
+}
+.slide-9 .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+.slide-9 .team-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.slide-9 .team-avatar {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--black);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+.slide-9 .team-card:nth-child(2) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-card:nth-child(3) .team-avatar {
+    background: var(--green);
+}
+.slide-9 .team-card:nth-child(4) .team-avatar {
+    background: var(--yellow);
+}
+.slide-9 .team-card:nth-child(5) .team-avatar {
+    background: var(--pink);
+}
+.slide-9 .team-card:nth-child(6) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+}
+.slide-9 .team-role {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-9 .team-bio {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+}
+/* ============ SLIDE 10: CLOSING ============ */
+.slide-10 {
+    background: var(--black);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+}
+.slide-10 .close-frame {
+    border: 4px solid var(--white);
+    background: var(--black);
+    padding: 60px 80px;
+    box-shadow: 12px 12px 0px var(--yellow);
+    position: relative;
+}
+.slide-10 .close-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 24px;
+}
+.slide-10 .close-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 40px;
+}
+.slide-10 .close-btn {
+    display: inline-block;
+    border: 3px solid var(--white);
+    padding: 16px 40px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: 6px 6px 0px var(--white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.slide-10 .close-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px var(--white);
+}
+.slide-10 .deco-star {
+    position: absolute;
+    top: -20px;
+    right: 60px;
+    width: 50px;
+    height: 50px;
+    background: var(--pink);
+    border: 3px solid var(--white);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-10 .deco-dots-bottom {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 100px;
+    height: 100px;
+    background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
+    background-size: 16px 16px;
+    opacity: 0.3;
+}
+/* Responsive adjustments */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    font-size: 20pt;
+}
+body {
+    font-family: var(--font), 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+}
+.deck-stage {
+    --slide-bg: var(--paper);
+}
+.slide {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    min-height: 0;
+    padding: 62px 88px 130px;
+    transform: none;
+    background: var(--paper);
+    display: block;
+    transition: opacity 1.2s ease, visibility 1.2s;
+    color: var(--ink);
+}
+.slide.active {
+    display: block;
+    transform: none;
+}
+.slide:not(.active) {
+    pointer-events: none;
+}
+button, select {
+    font-family: inherit;
+    font-size: 20pt;
+}
+button {
+    padding: 13px 22px;
+    border: 2px solid var(--ink);
+    background: var(--action);
+    color: var(--action-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+button:focus-visible, select:focus-visible {
+    outline: 5px solid var(--active);
+    outline-offset: 4px;
+}
+.chrome {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20pt;
+    align-items: center;
+}
+.course-tag {
+    padding: 8px 18px;
+    background: var(--soft);
+    font-weight: 700;
+}
+.lesson h2 {
+    font-size: 62px;
+    line-height: 1.2;
+    margin: 30px 0 38px;
+    color: var(--ink);
+}
+.lesson h3 {
+    font-size: 34px;
+    line-height: 1.4;
+    margin: 0 0 22px;
+}
+.lesson p, .lesson li {
+    font-size: 20pt;
+    color: var(--ink);
+    line-height: 1.7;
+}
+.layout-two {
+    display: grid;
+    grid-template-columns: 850px 840px;
+    gap: 54px;
+    align-items: start;
+}
+.panel {
+    padding: 32px;
+    background: var(--panel);
+    border: 3px solid var(--edge);
+}
+.code-list {
+    margin: 24px 0 0;
+}
+.code-row {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    border-left: 6px solid transparent;
+}
+.code-row strong {
+    width: 54px;
+    color: var(--muted);
+    font-size: 20pt;
+    font-weight: 400;
+    text-align: center;
+}
+.code-row code {
+    white-space: pre;
+    font-family: Consolas, monospace;
+    font-size: 38px;
+    line-height: 1.7;
+}
+.code-row.current {
+    background: var(--active);
+    color: var(--ink);
+    border-left-color: var(--ink);
+}
+.code-row.chosen {
+    background: var(--soft);
+    border-left-color: var(--edge);
+}
+.part-tabs {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+.part-tabs button {
+    flex: 1;
+    padding: 14px 10px;
+}
+.explanation {
+    margin-top: 20px;
+    padding: 22px 26px;
+    border: 2px solid var(--edge);
+    min-height: 130px;
+}
+.part-number {
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 12px 0 28px;
+}
+.part-focus h3 {
+    font-size: 44px;
+    margin-bottom: 24px;
+}
+.part-focus .syntax {
+    font: 40px/1.6 Consolas, monospace;
+    margin-bottom: 28px;
+}
+.part-focus .prompt {
+    font-size: 20pt;
+    margin: 30px 0;
+}
+.part-focus {
+    min-height: 590px;
+}
+.small-note {
+    margin-top: 28px;
+}
+.sim-controls {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+.simulation .panel {
+    min-height: 640px;
+}
+.sim-status {
+    min-height: 100px;
+    margin-top: 30px;
+}
+.state-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.state-box {
+    border: 2px solid var(--edge);
+    padding: 24px;
+    min-height: 170px;
+}
+.state-label {
+    font-size: 20pt;
+}
+.state-value {
+    display: block;
+    font: 700 68px/1.2 Consolas, monospace;
+    margin-top: 18px;
+}
+.output {
+    margin-top: 28px;
+    border: 2px solid var(--edge);
+    padding: 22px 24px;
+    min-height: 150px;
+}
+.output-values {
+    font: 38px/1.6 Consolas, monospace;
+    min-height: 65px;
+    padding-top: 12px;
+}
+.question {
+    margin-top: 24px;
+}
+.question button {
+    margin-top: 14px;
+}
+.answer {
+    visibility: hidden;
+    min-height: 65px;
+    padding-top: 16px;
+    font-size: 20pt;
+    line-height: 1.5;
+}
+.answer.open {
+    visibility: visible;
+}
+.nav {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    font-size: 20pt;
+}
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.nav button {
+    padding: 9px 20px;
+}
+.cover {
+    padding: 0;
+}
+.cover .cover-sub {
+    font-size: 20pt;
+    line-height: 1.8;
+}
+.concepts {
+    display: flex;
+    gap: 18px;
+    font-size: 20pt;
+    margin-top: 34px;
+}
+.concepts span {
+    padding: 10px 16px;
+    background: var(--soft);
+}
+.number-art {
+    position: absolute;
+    right: 105px;
+    top: 270px;
+    width: 620px;
+    text-align: center;
+}
+.number-art .range {
+    font: 800 144px/1.2 'Space Grotesk', Consolas, sans-serif;
+    letter-spacing: -7px;
+}
+.number-art .dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+}
+.number-art .dots span {
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    font: 40px Consolas;
+}
+.cover-footer {
+    position: absolute;
+    left: 110px;
+    bottom: 165px;
+    font-size: 20pt;
+    line-height: 1.7;
+}
+.cover .meta {
+    font-size: 20pt;
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide {
+        transition-duration: .2s;
+    }
+}
+@media print {
+    .nav {
+        display: none;
+    }
+    .answer {
+        visibility: visible;
+    }
+}
+:root {
+    --paper: #FFFDF5;
+    --ink: #000;
+    --panel: #fff;
+    --edge: #000;
+    --font: 'Inter';
+    --action: #F7CB46;
+    --action-ink: #000;
+    --active: #F7CB46;
+    --soft: #C0F7FE;
+    --accent: #000;
+    --muted: #555;
+}
+.slide-1 {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+}
+.slide-1.active {
+    display: flex;
+}
+.slide-1 .hero-frame {
+    width: 1700px;
+    max-width: none;
+    height: 730px;
+    padding: 76px;
+}
+.slide-1 .hero-label {
+    font-size: 20pt;
+    margin-bottom: 54px;
+}
+.slide-1 .hero-title {
+    font-size: 95px;
+    line-height: 1.35;
+    max-width: 1000px;
+    text-transform: none;
+}
+.slide-1 .hero-subtitle {
+    font-size: 20pt;
+    line-height: 1.8;
+    max-width: 910px;
+}
+.slide-1 .deco-yellow-bar {
+    width: 320px;
+    height: 56px;
+    font-size: 20pt;
+    bottom: -26px;
+}
+.slide-1 .deco-green-circle {
+    bottom: 50px;
+    right: 35px;
+}
+.number-art {
+    top: 350px;
+    right: 140px;
+    width: 550px;
+}
+.number-art .range {
+    font-size: 112px;
+    letter-spacing: -5px;
+}
+.number-art .dots span {
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+.number-art .cover-sub {
+    margin-top: 30px;
+    font-size: 20pt;
+}
+.panel, .state-box, .output {
+    box-shadow: 7px 7px #000;
+}
+.course-tag {
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+button {
+    box-shadow: 4px 4px #000;
+}
+.part-focus {
+    background: var(--green);
+}
+.nav button {
+    background: #fff;
+}
+/* 组件尺寸继续以预览舞台为基准，避免整套课件换页时视觉位置跳动。 */
+.lesson h2 {
+    font-size: 56px;
+}
+.lesson-content {
+    height: 720px;
+}
+.lesson-content .layout-two {
+    grid-template-columns: 850px 840px;
+}
+.tag {
+    display: inline-block;
+    padding: 8px 17px;
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+    font-size: 20pt;
+    font-weight: 700;
+}
+.blue {
+    background: var(--blue);
+}
+.pink {
+    background: var(--pink);
+}
+.green {
+    background: var(--green);
+}
+.yellow {
+    background: var(--yellow);
+}
+.three {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 30px;
+}
+.info-card h3 {
+    margin: 27px 0 20px;
+}
+.info-card {
+    min-height: 310px;
+}
+.info-card p {
+    line-height: 1.85;
+}
+.statement {
+    padding: 25px 30px;
+    border: 3px solid #000;
+    box-shadow: 6px 6px #000;
+    margin: 30px 0;
+    font-size: 30px;
+    line-height: 1.7;
+    font-weight: 700;
+}
+.prediction {
+    margin-top: 27px;
+    border-top: 3px dashed #000;
+    padding-top: 20px;
+}
+.prediction p {
+    margin: 0 0 16px;
+}
+.prediction .answer {
+    padding: 16px 20px;
+    background: var(--green);
+    border: 2px solid #000;
+    margin-top: 18px;
+    font-size: 20pt;
+    min-height: 76px;
+}
+.prediction.open .answer {
+    visibility: visible;
+}
+.number-track {
+    display: flex;
+    gap: 28px;
+    margin: 20px 0 44px;
+    justify-content: center;
+}
+.number-track span {
+    width: 125px;
+    height: 125px;
+    display: grid;
+    place-items: center;
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 5px 5px #000;
+    font: 700 65px Consolas,monospace;
+}
+.number-track.small {
+    gap: 18px;
+    margin: 44px 0;
+}
+.number-track.small span {
+    width: 122px;
+    height: 122px;
+}
+.large-code {
+    font: 60px/1.6 Consolas,monospace;
+    margin: 35px 0;
+    white-space: nowrap;
+}
+.lead {
+    margin: 30px 0;
+}
+.variable-vessel {
+    border: 4px solid #000;
+    background: var(--blue);
+    box-shadow: 9px 9px #000;
+    padding: 45px;
+    text-align: center;
+    min-height: 430px;
+}
+.variable-vessel>div {
+    font: 700 160px/1.3 Consolas,monospace;
+    margin: 24px 0;
+}
+.format-stack {
+    display: grid;
+    gap: 22px;
+}
+.format-stack .panel {
+    min-height: 0;
+    padding: 22px 28px;
+}
+.format-stack h3 {
+    font-size: 32px;
+    margin: 17px 0 10px;
+}
+.format-stack .tag {
+    padding: 5px 13px;
+}
+.choice-buttons {
+    display: flex;
+    gap: 17px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+.condition-result {
+    background: var(--pink);
+    min-height: 395px;
+}
+#condition-math {
+    font: 54px/1.7 Consolas,monospace;
+    margin: 30px 0;
+}
+#condition-outcome {
+    font-size: 34px;
+    line-height: 1.8;
+}
+.answers-row .answer {
+    min-height: 145px;
+}
+.update-chain {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+.update-chain span {
+    background: var(--blue);
+    border: 3px solid #000;
+    padding: 20px 15px;
+    font-size: 20pt;
+}
+.update-chain b {
+    font-size: 32px;
+}
+.caption {
+    font-size: 20pt;
+    line-height: 1.6;
+    margin-top: 24px;
+}
+.execution .panel {
+    min-height: 590px;
+}
+.execution .code-list {
+    margin: 0;
+}
+.execution .sim-status {
+    min-height: 120px;
+}
+.execution .output {
+    min-height: 175px;
+    background: #fff;
+}
+.output-values {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+.output-count {
+    font-size: 20pt;
+    margin: 10px 0 0;
+}
+.route {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 28px;
+}
+.route span {
+    padding: 12px 24px;
+    border: 3px solid #000;
+    background: var(--blue);
+    font-size: 20pt;
+    font-weight: 700;
+}
+.route b {
+    font-size: 32px;
+}
+.execution-tip {
+    margin-top: 23px;
+}
+.code-row.selected {
+    background: var(--blue);
+    border-left-color: #000;
+}
+.selectable .code-row {
+    cursor: pointer;
+}
+.code-list {
+    margin-top: 12px;
+}
+.task-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 65px;
+}
+.task-layout ul {
+    margin: 38px 0;
+    padding-left: 38px;
+}
+.lesson li {
+    margin-bottom: 22px;
+}
+.lesson ol {
+    padding-left: 38px;
+}
+.check-list {
+    display: grid;
+    gap: 30px;
+    margin: 32px 0;
+}
+.check-list label {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 20pt;
+}
+.check-list input {
+    width: 30px;
+    height: 30px;
+    accent-color: #000;
+}
+.nav {
+    border-top: 2px solid #000;
+    padding-top: 16px;
+    bottom: 30px;
+}
+.nav-left {
+    display: flex;
+    gap: 14px;
+}
+.nav button {
+    font-size: 20pt;
+}
+.overlay {
+    position: absolute;
+    inset: 75px 95px 110px;
+    background: var(--offwhite);
+    border: 4px solid #000;
+    box-shadow: 12px 12px #000;
+    padding: 44px;
+    z-index: 70;
+    visibility: hidden;
+    pointer-events: none;
+}
+.overlay.open {
+    visibility: visible;
+    pointer-events: auto;
+}
+.overlay h2 {
+    font-size: 44px;
+    margin: 0 0 28px;
+}
+.overlay .close {
+    position: absolute;
+    right: 30px;
+    top: 25px;
+}
+.notes-body {
+    white-space: pre-wrap;
+    font-size: 28px;
+    line-height: 1.8;
+    max-height: 590px;
+    overflow: auto;
+}
+.directory-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 20px;
+}
+.directory-grid button {
+    text-align: left;
+    box-shadow: none;
+    font-size: 20pt;
+    padding: 6px 13px;
+}
+.directory-grid button.current {
+    background: var(--green);
+}
+.notes-links {
+    display: flex;
+    gap: 35px;
+    margin-top: 25px;
+    font-size: 20pt;
+}
+.hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 70px;
+    height: 70px;
+    z-index: 100;
+}
+.editor-tools {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    gap: 12px;
+    z-index: 101;
+    visibility: hidden;
+}
+.editor-tools.show {
+    visibility: visible;
+}
+.editor-tools button {
+    font-size: 16px;
+    padding: 8px 12px;
+}
+[contenteditable=true] {
+    outline: 3px dashed #a24582;
+    outline-offset: 5px;
+}
+/* 答案占位保留在初态，揭晓时不会把后面的教学内容推到导航区。 */
+.lesson .panel {
+    padding: 28px;
+}
+.lesson .code-row {
+    min-height: 64px;
+}
+.lesson .code-row code {
+    line-height: 1.6;
+}
+.lesson .caption {
+    margin-top: 18px;
+}
+.prediction {
+    margin-top: 22px;
+    padding-top: 16px;
+}
+.prediction .answer {
+    padding: 14px 20px;
+    margin-top: 14px;
+}
+.format-stack .panel {
+    padding: 18px 28px;
+}
+.format-stack h3 {
+    margin: 13px 0 8px;
+}
+.variable-vessel {
+    padding: 36px;
+}
+.variable-vessel>div {
+    margin: 20px 0;
+}
+.statement {
+    padding: 20px 30px;
+    margin: 24px 0;
+}
+[data-page="6"] .prediction {
+    margin-top: 16px;
+    padding-top: 12px;
+}
+@media print {
+    .nav, .overlay, .hotzone, .editor-tools {
+        display: none !important;
+    }
+    .answer {
+        visibility: visible !important;
+        position: static;
+    }
+    .slide.cover {
+        display: flex;
+    }
+}
+/* 函数名比单个计数变量长，执行位置采用正文大小，避免把名称挤出状态框。 */
+.function-position {
+    display:block;
+    font:700 34px/1.5 Consolas,'Microsoft YaHei',sans-serif;
+    margin-top:18px;
+}
+.function-sim .code-row {
+    min-height:56px;
+}
+.function-sim .code-row code {
+    font-size:32px;
+    line-height:1.5;
+}
+.function-sim .panel {
+    padding:24px;
+}
+.function-sim .output {
+    background:#fff;
+}
+.function-sim .output-values {
+    white-space:pre-line;
+    min-height:100px;
+    font-size:34px;
+}
+.function-sim .statement {
+    font-size:20pt;
+    line-height:1.6;
+    min-height:136px;
+}
+.function-sim .route span {
+    font-size:20pt;
+    padding:10px 18px;
+}
+.function-sim .sim-controls {
+    margin-top:24px;
+}
+.function-sim .choice-buttons {
+    gap:12px;
+    margin-top:22px;
+}
+.function-sim .choice-buttons button {
+    padding:10px 12px;
+    font-size:20pt;
+}
+.call-visual {
+    display:grid;
+    justify-items:center;
+    gap:18px;
+    font-size:32px;
+}
+.call-visual div {
+    width:700px;
+    padding:27px;
+    border:3px solid #000;
+    background:var(--green);
+    text-align:center;
+    box-shadow:5px 5px #000;
+}
+.input-label {
+    display:flex;
+    gap:25px;
+    align-items:center;
+    margin-top:40px;
+    font-size:20pt;
+}
+.input-label input {
+    width:330px;
+    font-size:20pt;
+    border:3px solid #000;
+    padding:12px;
+}
+.parameter-call {
+    display:flex;
+    font:64px/1.7 Consolas,monospace;
+    gap:6px;
+    margin:35px 0;
+}
+.parameter-call span.active {
+    background:var(--yellow);
+    outline:3px solid #000;
+}
+.list-count {
+    margin-top:30px;
+}
+.concept-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+}
+.concept-grid .prediction {
+    margin-top:0;
+}
+.concept-grid .answer {
+    min-height:78px;
+}
+.lesson .code-list {
+    margin-top:10px;
+}
+.lesson .large-code {
+    font-size:56px;
+}
+.slide-1 .hero-title {
+    font-size:93px;
+}
+.slide-1 .hero-subtitle {
+    max-width:900px;
+}
+.slide-1 .number-art .range {
+    font-size:100px;
+    letter-spacing:-5px;
+}
+.slide-1 .number-art {
+    right:145px;
+    width:550px;
+}
+
+.lesson h2 { line-height: 1.18; }
+.lesson .layout-two .prediction { margin-top: 20px; }
+.lesson-content p, .lesson-content li { font-size: 20pt; }
+.track-state {
+    margin: 22px 0;
+    padding: 22px;
+    background: var(--green);
+    border: 3px solid #000;
+}
+.track-value { display: block; font-size: 34px; }
+.track-detail { margin: 10px 0 0; }
+.bug h3 { margin: 14px 0 10px; }
+.bug-lines, .bug-options { display: flex; flex-wrap: wrap; gap: 12px; }
+.bug-options h3 { flex-basis: 100%; }
+.bug-feedback { margin: 12px 0; }
+.bug-options button, .bug-lines button { padding-block: 7px; }
+.bug-answer.statement { margin: 12px 0 0; padding: 10px 16px; }
+.bug [aria-pressed="true"] { background: var(--yellow); }
+.prediction:not(.open) .answer { display: none; }
+.prediction .answer:has(.code-list) { margin-top: 12px; padding: 10px; }
+.prediction .answer .panel { box-shadow: none; padding: 8px; }
+.lesson:has(.answer .code-list) .info-card h3 { margin: 8px 0 14px; }
+.prediction .answer .code-list { margin: 0; }
+.lesson:has(.answer .code-list) .info-card { min-height: 218px; }
+.prediction .answer .code-row { min-height: 40px; }
+.prediction .answer .code-row code { font-size: 30px; line-height: 1.28; }
+.prediction .answer .code-row strong { font-size: 20pt; }
+.fullscreen-status {
+    position: absolute;
+    bottom: 110px;
+    left: 88px;
+    padding: 10px 18px;
+    background: var(--yellow);
+    border: 3px solid #000;
+    z-index: 60;
+    font-size: 20pt;
+}
+[hidden] { display: none !important; }
+
+</style>
+    </head>
+    <body>
+        <div class="deck-viewport">
+            <main class="deck-stage">
+            
+<!-- === 第 1 页 函数的参数与返回值 === -->
+<section class="slide slide-1 active">
+            <div class="deco-dots"></div>
+            <div class="hero-frame">
+            <div class="corner-bracket tl"></div>
+            <div class="corner-bracket tr"></div>
+            <div class="corner-bracket bl"></div>
+            <div class="corner-bracket br"></div>
+            <div class="nb-label hero-label">PYTHON / 第 44 课</div>
+            <h1 data-edit class="nb-heading-xl hero-title">函数的参数<br>与返回值</h1>
+            <p data-edit class="hero-subtitle">调用时把什么交给函数？执行完又会交回什么？</p>
+            <div class="deco-pink-rect"></div>
+            <div class="deco-green-circle"></div>
+            <div class="deco-yellow-bar">传入数据 → 执行 → 交回结果</div>
+            </div>
+            <div class="number-art">
+            <div class="range">pair(4, 7)</div>
+            <div class="dots">
+            <span>参</span>
+            <span>数</span>
+            <span>返</span>
+            <span>回</span></div>
+            <p class="cover-sub">从无参数函数，走到能接收数据、交回结果的函数。</p>
+            </div>
+            </section>
+<!-- === 第 2 页 这节课要学会什么？ === -->
+<section class="slide lesson" data-page="2" aria-labelledby="title-2">
+    <div class="chrome"><span class="course-tag">学习目标</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-2" data-edit>这节课要学会什么？</h2>
+    <div class="lesson-content">
+        <div class="three">
+        <article class="panel info-card blue">
+            <h3>跟踪函数调用</h3>
+            <p>看懂函数调用另一个函数时，程序从哪里进入、回到哪里。</p>
+        </article>
+        <article class="panel info-card pink">
+            <h3>给函数传参</h3>
+            <p>按位置或名称传值，知道什么时候使用默认值。</p>
+        </article>
+        <article class="panel info-card green">
+            <h3>接收函数结果</h3>
+            <p>用 return 交回结果，区分返回值和屏幕输出。</p>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 3 页 哪一行让函数开始工作？ === -->
+<section class="slide lesson" data-page="3" aria-labelledby="title-3">
+    <div class="chrome"><span class="course-tag">上节回顾</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-3" data-edit>哪一行让函数开始工作？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def ring():</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    print(&quot;叮&quot;)</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>ring()</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(&quot;开始&quot;)</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>从上往下读</h3>
+            <p>先圈出定义，再圈出调用。想一想第 2 行什么时候执行。</p>
+        
+            <div class="prediction">
+            <p data-edit>屏幕会先显示什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">先显示「叮」，再显示「开始」。第 4 行调用 ring() 后才执行第 2 行。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 4 页 被调用的函数写在后面，也能运行吗？ === -->
+<section class="slide lesson" data-page="4" aria-labelledby="title-4">
+    <div class="chrome"><span class="course-tag">函数定义</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-4" data-edit>被调用的函数写在后面，也能运行吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def welcome():</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    greet()</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>def greet():</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>    print(&quot;欢迎&quot;)</code>
+                </div>
+                <div class="code-row" data-line="6">
+                    <strong aria-hidden="true">6</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="7">
+                    <strong aria-hidden="true">7</strong><code>welcome()</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>找出实际调用</h3>
+            <p>读到第 1 行时，程序记录 <code>welcome</code> 的定义。什么时候才会执行第 2 行？</p>
+        
+            <div class="prediction">
+            <p data-edit>交换两个 def 代码块，最后一行留在原处，输出变吗？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">两种顺序都输出「欢迎」。实际调用 greet() 时，它已经定义。如果把 welcome() 提前到 greet 定义之前，就会报 NameError。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 5 页 从 welcome 进入 greet，再回到哪里？ === -->
+<section class="slide lesson" data-page="5" aria-labelledby="title-5">
+    <div class="chrome"><span class="course-tag">函数调用</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-5" data-edit>从 welcome 进入 greet，再回到哪里？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def welcome():</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    greet()</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code>    print(&quot;请进&quot;)</code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>def greet():</code>
+                </div>
+                <div class="code-row" data-line="6">
+                    <strong aria-hidden="true">6</strong><code>    print(&quot;你好&quot;)</code>
+                </div>
+                <div class="code-row" data-line="7">
+                    <strong aria-hidden="true">7</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="8">
+                    <strong aria-hidden="true">8</strong><code>welcome()</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>先猜「你好」和「请进」的输出顺序。</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 6 页 A 和 B 一直互相调用，会结束吗？ === -->
+<section class="slide lesson" data-page="6" aria-labelledby="title-6">
+    <div class="chrome"><span class="course-tag">函数调用</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-6" data-edit>A 和 B 一直互相调用，会结束吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def a():</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    b()</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>def b():</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>    a()</code>
+                </div>
+                <div class="code-row" data-line="6">
+                    <strong aria-hidden="true">6</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="7">
+                    <strong aria-hidden="true">7</strong><code>a()</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>沿着调用走几步。哪一次能先结束？</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 7 页 括号里的 a、b 和 4、7 各叫什么？ === -->
+<section class="slide lesson" data-page="7" aria-labelledby="title-7">
+    <div class="chrome"><span class="course-tag">函数参数</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-7" data-edit>括号里的 a、b 和 4、7 各叫什么？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pair(a, b):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a * 10 + b</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>pair(4, 7)</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>看两处括号</h3>
+            <p>定义时写在括号里的是<strong>形参</strong>，用来接收数据。</p><p>调用时提供的是<strong>实参</strong>。</p>
+        
+            <div class="prediction">
+            <p data-edit>在这段代码里，哪两个是形参？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">a 和 b 是形参，4 和 7 是实参。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 8 页 pair(4, 7) 怎样把值交给 a 和 b？ === -->
+<section class="slide lesson" data-page="8" aria-labelledby="title-8">
+    <div class="chrome"><span class="course-tag">位置实参</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-8" data-edit>pair(4, 7) 怎样把值交给 a 和 b？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pair(a, b):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a * 10 + b</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>result = pair(4, 7)</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>先预测每个值传给了谁。</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 9 页 交换实参的位置，结果会变吗？ === -->
+<section class="slide lesson" data-page="9" aria-labelledby="title-9">
+    <div class="chrome"><span class="course-tag">位置实参</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-9" data-edit>交换实参的位置，结果会变吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pair(a, b):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a * 10 + b</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(pair(4, 7))</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(pair(7, 4))</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>两次调用分别看</h3>
+            <p>先在纸上写出两次调用各自的 <code>a</code> 和 <code>b</code>。</p>
+        
+            <div class="prediction">
+            <p data-edit>猜两行输出。</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">依次输出 47 和 74。第二次 a = 7、b = 4。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 10 页 写出参数名以后，还按位置找吗？ === -->
+<section class="slide lesson" data-page="10" aria-labelledby="title-10">
+    <div class="chrome"><span class="course-tag">关键字实参</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-10" data-edit>写出参数名以后，还按位置找吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pair(a, b):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a * 10 + b</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(pair(a=4, b=7))</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(pair(b=7, a=4))</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>看等号左边的名字</h3>
+            <p><code>b=7</code> 表示把 7 传给形参 b。这样的传法叫关键字传参。</p>
+        
+            <div class="prediction">
+            <p data-edit>两个调用的结果一样吗？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">都输出 47。两次都把 4 交给 a，把 7 交给 b。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 11 页 位置实参和关键字实参能一起写吗？ === -->
+<section class="slide lesson" data-page="11" aria-labelledby="title-11">
+    <div class="chrome"><span class="course-tag">混合传参</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-11" data-edit>位置实参和关键字实参能一起写吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pair(a, b):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a * 10 + b</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>pair(4, b=7)</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>pair(a=4, 7)</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>比较第 4、5 行</h3>
+            <p>普通调用里，位置实参写在关键字实参之前。</p>
+        
+            <div class="prediction">
+            <p data-edit>哪行写法有语法错误？怎么修？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">第 5 行。可以写成 pair(4, 7)，也可以写成 pair(a=4, b=7)。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 12 页 运费通常是 5 元，怎样少传一个值？ === -->
+<section class="slide lesson" data-page="12" aria-labelledby="title-12">
+    <div class="chrome"><span class="course-tag">默认参数</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-12" data-edit>运费通常是 5 元，怎样少传一个值？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def bill(goods, shipping=5):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return goods + shipping</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(bill(20))</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>把常用值写进定义</h3>
+            <p><code>shipping=5</code> 给运费设置默认值。</p><p>调用时省略运费，就按 5 元计算。</p>
+        
+            <div class="prediction">
+            <p data-edit>商品 20 元时，屏幕输出多少？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">25。goods 收到 20，shipping 使用默认值 5。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 13 页 免运费时，显式传 0 会怎样？ === -->
+<section class="slide lesson" data-page="13" aria-labelledby="title-13">
+    <div class="chrome"><span class="course-tag">默认参数</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-13" data-edit>免运费时，显式传 0 会怎样？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def bill(goods, shipping=5):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return goods + shipping</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(bill(20))</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(bill(20, 0))</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>先预测两次调用的 shipping 各是多少。</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 14 页 带默认值的形参应该放在哪里？ === -->
+<section class="slide lesson" data-page="14" aria-labelledby="title-14">
+    <div class="chrome"><span class="course-tag">参数顺序</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-14" data-edit>带默认值的形参应该放在哪里？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def bill(shipping=5, goods):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return goods + shipping</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>从左往右看定义</h3>
+            <p>本课这种普通形参列表中，必填形参在前，有默认值的形参在后。</p>
+        
+            <div class="prediction">
+            <p data-edit>保留两个参数的含义，怎样改第 1 行？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">改为 <code>def bill(goods, shipping=5):</code>。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 15 页 return 把结果交给了谁？ === -->
+<section class="slide lesson" data-page="15" aria-labelledby="title-15">
+    <div class="chrome"><span class="course-tag">函数返回值</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-15" data-edit>return 把结果交给了谁？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def total_minutes(hours, mins):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return hours * 60 + mins</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>minutes = total_minutes(1, 20)</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>找到结果的去处</h3>
+            <p>第 2 行算出分钟数。<code>return</code> 把算出的值交回第 4 行的调用处。</p>
+        
+            <div class="prediction">
+            <p data-edit>执行完以后，minutes 保存了什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">80。函数调用得到返回值 80，赋值语句把它存入 minutes。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 16 页 同一个返回值还能继续用吗？ === -->
+<section class="slide lesson" data-page="16" aria-labelledby="title-16">
+    <div class="chrome"><span class="course-tag">接收返回值</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-16" data-edit>同一个返回值还能继续用吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def total_minutes(hours, mins):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return hours * 60 + mins</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>minutes = total_minutes(1, 20)</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(minutes - 15)</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>活动共 1 小时 20 分钟。用了 15 分钟，还剩多久？</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 17 页 执行 return 后，下一行还会执行吗？ === -->
+<section class="slide lesson" data-page="17" aria-labelledby="title-17">
+    <div class="chrome"><span class="course-tag">return 的作用</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-17" data-edit>执行 return 后，下一行还会执行吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def label(score):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    if score &gt;= 60:</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code>        return &quot;及格&quot;</code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>    return &quot;继续加油&quot;</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="6">
+                    <strong aria-hidden="true">6</strong><code>print(label(72))</code>
+                </div>
+        </div></div>
+        <div class="panel track">
+            <p data-edit>先预测 72 分会走到哪一条 return。</p>
+            <div class="track-state" aria-live="polite">
+                <strong class="track-value">尚未执行</strong>
+                <p class="track-detail">先预测，再点击执行。</p>
+            </div>
+            <div class="sim-controls">
+                <button data-act="step">下一步</button>
+                <button data-act="run">执行到结束</button>
+                <button data-act="reset-sim">重置</button>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 18 页 函数显示的文字和交回的值一样吗？ === -->
+<section class="slide lesson" data-page="18" aria-labelledby="title-18">
+    <div class="chrome"><span class="course-tag">屏幕输出与返回值</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-18" data-edit>函数显示的文字和交回的值一样吗？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def stamp():</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    print(&quot;完成&quot;)</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code>    return 1</code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>status = stamp()</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(status)</code>
+                </div>
+        </div></div>
+        <article class="panel info-card ">
+            <h3>分开看两件事</h3>
+            <p><code>print</code> 把内容显示到屏幕。</p><p>函数执行到末尾，没有交回指定的值时，会返回 <code>None</code>。</p>
+        
+            <div class="prediction">
+            <p data-edit>两条 print 分别显示什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">第 2 行显示「完成」。第 3 行交回 1，变量 status 收到 1，所以第 5 行显示 1。</div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 19 页 为什么每分钟页数算反了？ === -->
+<section class="slide lesson" data-page="19" aria-labelledby="title-19">
+    <div class="chrome"><span class="course-tag">代码纠错 · 1 / 3</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-19" data-edit>为什么每分钟页数算反了？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def pace(pages, minutes):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return pages / minutes</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(pace(5, 20))</code>
+                </div>
+        </div></div>
+        <div class="panel bug">
+            <p data-edit>目标是用 5 分钟读 20 页，算每分钟读几页。</p>
+            <h3>第一步 · 选错误行</h3>
+            <div class="bug-lines"><button data-act="bug-line" data-value="1" aria-pressed="false">1</button> <button data-act="bug-line" data-value="2" aria-pressed="false">2</button> <button data-act="bug-line" data-value="4" aria-pressed="false">4</button></div>
+            <div class="bug-options" hidden>
+                <h3>第二步 · 选这行的错误点</h3>
+                <button data-act="bug-option" data-value="0" aria-pressed="false">两个位置实参传反了</button>
+<button data-act="bug-option" data-value="1" aria-pressed="false">两个形参同名</button>
+<button data-act="bug-option" data-value="2" aria-pressed="false">函数名拼写错误</button>
+            </div>
+            <p class="bug-feedback" aria-live="polite">先指出问题出现在哪一行。</p>
+            <button data-act="bug-fix" hidden>查看改法</button>
+            <p class="bug-answer statement green" hidden></p>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 20 页 为什么欢迎语程序一运行就报错？ === -->
+<section class="slide lesson" data-page="20" aria-labelledby="title-20">
+    <div class="chrome"><span class="course-tag">代码纠错 · 2 / 3</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-20" data-edit>为什么欢迎语程序一运行就报错？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def welcome(prefix=&quot;你好&quot;, name):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return prefix + name</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(welcome(name=&quot;小林&quot;))</code>
+                </div>
+        </div></div>
+        <div class="panel bug">
+            <p data-edit>输入名字，欢迎语默认用「你好」开头。</p>
+            <h3>第一步 · 选错误行</h3>
+            <div class="bug-lines"><button data-act="bug-line" data-value="1" aria-pressed="false">1</button> <button data-act="bug-line" data-value="2" aria-pressed="false">2</button> <button data-act="bug-line" data-value="4" aria-pressed="false">4</button></div>
+            <div class="bug-options" hidden>
+                <h3>第二步 · 选这行的错误点</h3>
+                <button data-act="bug-option" data-value="0" aria-pressed="false">默认值写在函数体内</button>
+<button data-act="bug-option" data-value="1" aria-pressed="false">必填形参写在了带默认值的形参后面</button>
+<button data-act="bug-option" data-value="2" aria-pressed="false">函数定义少了冒号</button>
+            </div>
+            <p class="bug-feedback" aria-live="polite">先指出问题出现在哪一行。</p>
+            <button data-act="bug-fix" hidden>查看改法</button>
+            <p class="bug-answer statement green" hidden></p>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 21 页 为什么下一次计算拿不到折后价？ === -->
+<section class="slide lesson" data-page="21" aria-labelledby="title-21">
+    <div class="chrome"><span class="course-tag">代码纠错 · 3 / 3</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-21" data-edit>为什么下一次计算拿不到折后价？</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def sale(price):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    print(price * 0.8)</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>paid = sale(100)</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(paid + 5)</code>
+                </div>
+        </div></div>
+        <div class="panel bug">
+            <p data-edit>想用折后价加 5 元包装费。先找函数体里的错误行。</p>
+            <h3>第一步 · 选错误行</h3>
+            <div class="bug-lines"><button data-act="bug-line" data-value="1" aria-pressed="false">1</button> <button data-act="bug-line" data-value="2" aria-pressed="false">2</button> <button data-act="bug-line" data-value="4" aria-pressed="false">4</button> <button data-act="bug-line" data-value="5" aria-pressed="false">5</button></div>
+            <div class="bug-options" hidden>
+                <h3>第二步 · 选这行的错误点</h3>
+                <button data-act="bug-option" data-value="0" aria-pressed="false">乘数应改成 8</button>
+<button data-act="bug-option" data-value="1" aria-pressed="false">paid 应写成形参</button>
+<button data-act="bug-option" data-value="2" aria-pressed="false">这里显示了价格，却没有把价格返回</button>
+            </div>
+            <p class="bug-feedback" aria-live="polite">先指出问题出现在哪一行。</p>
+            <button data-act="bug-fix" hidden>查看改法</button>
+            <p class="bug-answer statement green" hidden></p>
+        </div>
+        </div>
+    </div>
+</section>
+<!-- === 第 22 页 计算三角形的周长 === -->
+<section class="slide lesson" data-page="22" aria-labelledby="title-22">
+    <div class="chrome"><span class="course-tag">编程实战 · 基础</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-22" data-edit>计算三角形的周长</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <article class="panel info-card blue">
+            <h3>编写函数</h3>
+            <p>写一个 <code>perimeter(a, b, c)</code> 函数。接收三条边的长度，返回周长。</p>
+        </article>
+        <article class="panel info-card yellow">
+            <h3>运行自查</h3>
+            <p>调用 <code>perimeter(3, 4, 5)</code>，用变量接收，再打印结果。应输出 12。</p>
+        
+            <div class="prediction">
+            <p data-edit>独立完成后，核对一种写法。</p>
+            <button data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" aria-hidden="true">        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def perimeter(a, b, c):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return a + b + c</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>length = perimeter(3, 4, 5)</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(length)</code>
+                </div>
+        </div></div></div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 23 页 给文字加上边框符号 === -->
+<section class="slide lesson" data-page="23" aria-labelledby="title-23">
+    <div class="chrome"><span class="course-tag">编程实战 · 进阶</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-23" data-edit>给文字加上边框符号</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <article class="panel info-card blue">
+            <h3>编写函数</h3>
+            <p>写 <code>frame(text, mark=&quot;*&quot;)</code>，在文字左右各加一个标记符号，返回拼接后的字符串。</p>
+        </article>
+        <article class="panel info-card yellow">
+            <h3>运行自查</h3>
+            <p>给「出发」加默认符号，再指定 <code>&quot;=&quot;</code>。结果应为 <code>*出发*</code> 和 <code>=出发=</code>。</p>
+        
+            <div class="prediction">
+            <p data-edit>独立完成后，核对一种写法。</p>
+            <button data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" aria-hidden="true">        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def frame(text, mark=&quot;*&quot;):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return mark + text + mark</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>print(frame(&quot;出发&quot;))</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>print(frame(&quot;出发&quot;, &quot;=&quot;))</code>
+                </div>
+        </div></div></div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 24 页 算出装书后还有多少空位 === -->
+<section class="slide lesson" data-page="24" aria-labelledby="title-24">
+    <div class="chrome"><span class="course-tag">编程实战 · 挑战</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-24" data-edit>算出装书后还有多少空位</h2>
+    <div class="lesson-content">
+        <div class="layout-two">
+        <article class="panel info-card blue">
+            <h3>编写函数</h3>
+            <p><code>capacity(rows, slots)</code> 返回书架容量。</p><p><code>free_slots(rows, slots, books)</code> 调用容量函数，返回剩余空位。</p>
+        </article>
+        <article class="panel info-card yellow">
+            <h3>运行自查</h3>
+            <p>书架有 3 层，每层 8 格，放了 17 本书。每本占一格，应返回 7。</p>
+        
+            <div class="prediction">
+            <p data-edit>独立完成后，核对一种写法。</p>
+            <button data-act="reveal" aria-expanded="false">查看参考代码</button>
+            <div class="answer" aria-hidden="true">        <div class="panel"><div class="code-list">
+                <div class="code-row" data-line="1">
+                    <strong aria-hidden="true">1</strong><code>def capacity(rows, slots):</code>
+                </div>
+                <div class="code-row" data-line="2">
+                    <strong aria-hidden="true">2</strong><code>    return rows * slots</code>
+                </div>
+                <div class="code-row" data-line="3">
+                    <strong aria-hidden="true">3</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="4">
+                    <strong aria-hidden="true">4</strong><code>def free_slots(rows, slots, books):</code>
+                </div>
+                <div class="code-row" data-line="5">
+                    <strong aria-hidden="true">5</strong><code>    return capacity(rows, slots) - books</code>
+                </div>
+                <div class="code-row" data-line="6">
+                    <strong aria-hidden="true">6</strong><code> </code>
+                </div>
+                <div class="code-row" data-line="7">
+                    <strong aria-hidden="true">7</strong><code>print(free_slots(3, 8, 17))</code>
+                </div>
+        </div></div></div>
+        </div>
+        </article>
+        </div>
+    </div>
+</section>
+<!-- === 第 25 页 一次调用，数据怎样进去又出来？ === -->
+<section class="slide lesson" data-page="25" aria-labelledby="title-25">
+    <div class="chrome"><span class="course-tag">课堂总结</span><span>PYTHON / 第 44 课</span>
+    </div>
+    <h2 id="title-25" data-edit>一次调用，数据怎样进去又出来？</h2>
+    <div class="lesson-content">
+        <div class="three">
+        <article class="panel info-card blue">
+            <h3>按位置或名称传值</h3>
+            <p>看调用处的实参分别交给了谁。</p>
+        </article>
+        <article class="panel info-card yellow">
+            <h3>省略时用默认值</h3>
+            <p>看哪个形参已有默认值，调用时有没有传值。</p>
+        </article>
+        <article class="panel info-card green">
+            <h3>用 return 交回结果</h3>
+            <p>看调用处怎样接住结果，还能拿它做什么。</p>
+        </article>
+        </div>        <div class="prediction">
+            <p data-edit>如果 <code>repeat(word, times=2)</code> 返回 <code>word * times</code>，调用 <code>repeat(&quot;哈&quot;)</code> 会得到什么？</p>
+            <button data-act="reveal" aria-expanded="false">点击揭晓</button>
+            <div class="answer" aria-hidden="true">word 收到「哈」，times 用默认值 2，返回字符串「哈哈」。</div>
+        </div>
+    </div>
+</section>
+            <nav class="nav" aria-label="翻页导航">
+            <div class="nav-left">
+            <button data-act="directory">目录</button>
+            <button data-act="notes">教师备注 N</button>
+            <button data-act="fullscreen">全屏 F</button></div>
+            <div class="nav-buttons">
+            <button data-act="prev">← 上一页</button>
+            <span id="page-count">01 / 25</span>
+            <button data-act="next">下一页 →</button></div>
+            </nav>
+            <p class="fullscreen-status" role="status" hidden></p>
+            <aside class="overlay" id="notes-panel" aria-label="教师备注">
+            <button class="close" data-act="close">关闭 ×</button>
+            <h2 id="notes-title"></h2>
+            <div class="notes-body" id="notes-body"></div>
+
+            </aside>
+            <aside class="overlay" id="directory-panel" aria-label="课程目录">
+            <button class="close" data-act="close">关闭 ×</button>
+            <h2>参数与返回值 课程目录</h2>
+            <div class="directory-grid" id="directory-grid"></div>
+            </aside>
+            </main>
+        </div>
+        <div class="hotzone" title="编辑文字 E"></div>
+        <div class="editor-tools">
+            <button data-edit-act="toggle">编辑文字 E</button>
+            <button data-edit-act="save">保存 HTML</button></div>
+<script>
+const data = [
+  {
+    "title": "函数的参数与返回值",
+    "section": "封面",
+    "note": "承接第 43 课的无参数函数。"
+  },
+  {
+    "title": "这节课要学会什么？",
+    "section": "学习目标",
+    "note": "让学生带着“数据怎么进去、结果怎么出来”两个问题看示例。"
+  },
+  {
+    "title": "哪一行让函数开始工作？",
+    "section": "上节回顾",
+    "note": "回到第 43 课的调用顺序。"
+  },
+  {
+    "title": "被调用的函数写在后面，也能运行吗？",
+    "section": "函数定义",
+    "note": "只讨论普通 def 和函数体里的调用。可让学生先手指两处定义，再追踪最后一行。"
+  },
+  {
+    "title": "从 welcome 进入 greet，再回到哪里？",
+    "section": "函数调用",
+    "note": "两条 def 已执行完，演示从第 8 行的调用开始。"
+  },
+  {
+    "title": "A 和 B 一直互相调用，会结束吗？",
+    "section": "函数调用",
+    "note": "强调没有终止条件才是这里的问题。课堂上用有限步演示调用链。"
+  },
+  {
+    "title": "括号里的 a、b 和 4、7 各叫什么？",
+    "section": "函数参数",
+    "note": "从定义与调用两处找到数据的接收方和提供方。"
+  },
+  {
+    "title": "pair(4, 7) 怎样把值交给 a 和 b？",
+    "section": "位置实参",
+    "note": "这一页重点跟踪位置对应，接收返回值将在后面展开。"
+  },
+  {
+    "title": "交换实参的位置，结果会变吗？",
+    "section": "位置实参",
+    "note": "沿用刚学过的例子做对照，说明位置会改变对应关系。"
+  },
+  {
+    "title": "写出参数名以后，还按位置找吗？",
+    "section": "关键字实参",
+    "note": "这里的等号出现在函数调用的括号内，用来指定形参。"
+  },
+  {
+    "title": "位置实参和关键字实参能一起写吗？",
+    "section": "混合传参",
+    "note": "这段代码用于比较语法。整段原样运行时，第 5 行的语法错误会阻止程序执行。"
+  },
+  {
+    "title": "运费通常是 5 元，怎样少传一个值？",
+    "section": "默认参数",
+    "note": "用运费例子引出默认值。"
+  },
+  {
+    "title": "免运费时，显式传 0 会怎样？",
+    "section": "默认参数",
+    "note": "强调 0 也是明确提供的实参。"
+  },
+  {
+    "title": "带默认值的形参应该放在哪里？",
+    "section": "参数顺序",
+    "note": "规则限定在本课的普通形参列表。这里不展开仅关键字参数。"
+  },
+  {
+    "title": "return 把结果交给了谁？",
+    "section": "函数返回值",
+    "note": "使用时间换算例子，与练习卷上的倍数题区分。"
+  },
+  {
+    "title": "同一个返回值还能继续用吗？",
+    "section": "接收返回值",
+    "note": "让学生区分返回的 80 和屏幕显示的 65。"
+  },
+  {
+    "title": "执行 return 后，下一行还会执行吗？",
+    "section": "return 的作用",
+    "note": "可口头追问把 72 改成 48 时会走到哪条 return。"
+  },
+  {
+    "title": "函数显示的文字和交回的值一样吗？",
+    "section": "屏幕输出与返回值",
+    "note": "追问：删去第 3 行后，status 会得到 None。"
+  },
+  {
+    "title": "为什么每分钟页数算反了？",
+    "section": "代码纠错 · 1 / 3",
+    "note": "按单位读变量名，判断实参是否匹配。"
+  },
+  {
+    "title": "为什么欢迎语程序一运行就报错？",
+    "section": "代码纠错 · 2 / 3",
+    "note": "指出这是定义处的语法错误，第四行的按名称调用本身正确。"
+  },
+  {
+    "title": "为什么下一次计算拿不到折后价？",
+    "section": "代码纠错 · 3 / 3",
+    "note": "第 5 行是报错位置，第 2 行的返回方式是错误原因。"
+  },
+  {
+    "title": "计算三角形的周长",
+    "section": "编程实战 · 基础",
+    "note": "观察学生是否把结果交回调用处。"
+  },
+  {
+    "title": "给文字加上边框符号",
+    "section": "编程实战 · 进阶",
+    "note": "比较默认符号和显式传入的符号。"
+  },
+  {
+    "title": "算出装书后还有多少空位",
+    "section": "编程实战 · 挑战",
+    "note": "检查外层函数是否使用内层函数的返回值。"
+  },
+  {
+    "title": "一次调用，数据怎样进去又出来？",
+    "section": "课堂总结",
+    "note": "让学生按数据流说出三步。"
+  }
+];
+const traces = {
+  "5": [
+    [
+      8,
+      "调用 welcome()",
+      "程序进入 welcome 的函数体。"
+    ],
+    [
+      2,
+      "在 welcome 内调用 greet()",
+      "welcome 暂停，程序进入 greet。"
+    ],
+    [
+      6,
+      "输出 你好",
+      "greet 执行完，返回 welcome 里的调用处。"
+    ],
+    [
+      3,
+      "输出 请进",
+      "welcome 从第 3 行继续，完成后回到第 8 行。"
+    ]
+  ],
+  "6": [
+    [
+      7,
+      "进入 a",
+      "外层调用要等待 a 执行完。"
+    ],
+    [
+      2,
+      "a → b",
+      "a 等待 b 执行完。"
+    ],
+    [
+      5,
+      "a → b → a",
+      "b 又调用 a，原来的调用还在等待。"
+    ],
+    [
+      2,
+      "a → b → a → b → …",
+      "演示停在这里。真实程序没有终止条件，会触发 RecursionError。"
+    ]
+  ],
+  "8": [
+    [
+      4,
+      "调用 pair(4, 7)",
+      "按位置给形参赋值。"
+    ],
+    [
+      1,
+      "a = 4，b = 7",
+      "第一个实参传给第一个形参，第二个同理。"
+    ],
+    [
+      2,
+      "返回 47",
+      "计算 4 × 10 + 7，交回 47。"
+    ],
+    [
+      4,
+      "result = 47",
+      "调用处的变量保存返回值。"
+    ]
+  ],
+  "13": [
+    [
+      4,
+      "goods = 20，shipping = 5",
+      "省略运费参数，使用默认值。"
+    ],
+    [
+      2,
+      "第一次返回 25",
+      "商品价加上 5 元运费。"
+    ],
+    [
+      5,
+      "goods = 20，shipping = 0",
+      "传入了 0，使用实参 0。"
+    ],
+    [
+      2,
+      "第二次返回 20",
+      "两行屏幕输出依次是 25 和 20。"
+    ]
+  ],
+  "16": [
+    [
+      4,
+      "调用 total_minutes(1, 20)",
+      "hours = 1，mins = 20。"
+    ],
+    [
+      2,
+      "返回 80",
+      "把换算后的分钟数交回调用处。"
+    ],
+    [
+      4,
+      "minutes = 80",
+      "赋值语句把结果存入 minutes。"
+    ],
+    [
+      5,
+      "屏幕输出 65",
+      "程序用返回值继续计算。"
+    ]
+  ],
+  "17": [
+    [
+      6,
+      "调用 label(72)",
+      "把 72 传给 score。"
+    ],
+    [
+      2,
+      "条件成立",
+      "继续进入 if 分支。"
+    ],
+    [
+      3,
+      "返回「及格」",
+      "这次函数调用结束。第 4 行没有执行。"
+    ],
+    [
+      6,
+      "屏幕输出 及格",
+      "调用返回后，外层 print 再执行。"
+    ]
+  ]
+};
+const bugs = {
+  "19": {
+    "line": 4,
+    "correct": 0,
+    "fix": "第 4 行改为 print(pace(20, 5))，输出 4.0。"
+  },
+  "20": {
+    "line": 1,
+    "correct": 1,
+    "fix": "改为 def welcome(name, prefix=\"你好\"):"
+  },
+  "21": {
+    "line": 2,
+    "correct": 2,
+    "fix": "第 2 行改为 return price * 0.8，最后输出 85.0。"
+  }
+};
+// 翻页不重建页面，保证教师返回上一页时仍能看到刚才的执行状态。
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const stage = $('.deck-stage');
+const pages = $$('.slide');
+let current = 0;
+let editing = false;
+
+function fitStage() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const left = (innerWidth - 1920 * scale) / 2;
+    const top = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+}
+addEventListener('resize', fitStage);
+fitStage();
+
+function closePanels() {
+    $$('.overlay').forEach(panel => panel.classList.remove('open'));
+}
+
+function go(index) {
+    current = Math.min(pages.length - 1, Math.max(0, index));
+    pages.forEach((page, i) => {
+        page.classList.toggle('active', i === current);
+        page.toggleAttribute('inert', i !== current);
+    });
+    $('#page-count').textContent = `${String(current + 1).padStart(2, '0')} / ${pages.length}`;
+    $('[data-act="prev"]').disabled = current === 0;
+    $('[data-act="next"]').disabled = current === pages.length - 1;
+    $$('#directory-grid button').forEach((button, i) => button.classList.toggle('current', i === current));
+    $('#notes-title').textContent = `${current + 1} / ${data[current].title}`;
+    $('#notes-body').textContent = data[current].note;
+    closePanels();
+    try {
+        history.replaceState(null, '', `#slide=${current + 1}`);
+    } catch (error) {
+        // 某些本地文件浏览器限制修改历史，课件翻页本身不依赖地址栏。
+    }
+}
+
+function togglePanel(id) {
+    const panel = $(id);
+    const open = !panel.classList.contains('open');
+    closePanels();
+    if (open) panel.classList.add('open');
+}
+
+$('#directory-grid').innerHTML = data.map((item, i) => (
+    `<button data-act="goto" data-index="${i}">${String(i + 1).padStart(2, '0')} · ${item.title}</button>`
+)).join('');
+
+
+
+const tracePositions = new Map();
+function step(page, run = false) {
+    const key = Number(page.dataset.page);
+    const events = traces[key];
+    const index = run ? events.length - 1 : (tracePositions.get(key) ?? -1) + 1;
+    if (index >= events.length) return;
+    tracePositions.set(key, index);
+    const [line, label, detail] = events[index];
+    highlight(page, line);
+    $('.track-value', page).textContent = label;
+    $('.track-detail', page).textContent = detail;
+    for (const button of $$('[data-act="step"],[data-act="run"]', page)) {
+        button.disabled = index === events.length - 1;
+    }
+}
+function resetTrace(page) {
+    tracePositions.delete(Number(page.dataset.page));
+    highlight(page, 0);
+    $('.track-value', page).textContent = '尚未执行';
+    $('.track-detail', page).textContent = '先预测，再点击执行。';
+    $$('[data-act="step"],[data-act="run"]', page).forEach(button => button.disabled = false);
+}
+function highlight(page, line) {
+    $$('.code-row',page).forEach(row => row.classList.toggle('current', Number(row.dataset.line) === line));
+}
+function selectButton(button) {
+    $$('button[aria-pressed]', button.parentElement).forEach(item => {
+        item.setAttribute('aria-pressed', String(item === button));
+    });
+}
+function handleBug(page, button) {
+    const task = bugs[page.dataset.page];
+    const options = $('.bug-options',page);
+    const feedback = $('.bug-feedback',page);
+    const fix = $('[data-act="bug-fix"]',page);
+    const answer = $('.bug-answer',page);
+    const value = Number(button.dataset.value);
+    if (button.dataset.act === 'bug-line') {
+        selectButton(button);
+        highlight(page,value);
+        const correct = value === task.line;
+        options.hidden = !correct;
+        fix.hidden = true;
+        answer.hidden = true;
+        $$('button[aria-pressed]',options).forEach(item => item.setAttribute('aria-pressed','false'));
+        feedback.textContent = correct ? '找到错误行了。再选出错误点。' : '再看题目要求，换一行试试。';
+    } else if (button.dataset.act === 'bug-option') {
+        selectButton(button);
+        const correct = value === task.correct;
+        fix.hidden = !correct;
+        answer.hidden = true;
+        feedback.textContent = correct ? '找对了。先说说怎么改，再核对。' : '结合参数或返回值规则，再检查这一行。';
+    } else {
+        answer.textContent = task.fix;
+        answer.hidden = !answer.hidden;
+    }
+}
+stage.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled) return;
+    const page = pages[current];
+    switch (button.dataset.act) {
+        case 'next': go(current + 1); break;
+        case 'prev': go(current - 1); break;
+        case 'goto': go(Number(button.dataset.index)); break;
+        case 'directory': togglePanel('#directory-panel'); break;
+        case 'notes': togglePanel('#notes-panel'); break;
+        case 'close': closePanels(); break;
+        case 'fullscreen': fullscreen(); break;
+        case 'step': step(page); break;
+        case 'run': step(page,true); break;
+        case 'reset-sim': resetTrace(page); break;
+        case 'bug-line':
+        case 'bug-option':
+        case 'bug-fix': handleBug(page,button); break;
+        case 'reveal': {
+            const prediction = button.closest('.prediction');
+            const open = prediction.classList.toggle('open');
+            $('.answer',prediction).setAttribute('aria-hidden',String(!open));
+            button.dataset.originalLabel ||= button.textContent;
+            button.textContent = open ? '收起' : button.dataset.originalLabel;
+            button.setAttribute('aria-expanded',String(open));
+            break;
+        }
+    }
+});
+let fullscreenTimer;
+async function fullscreen() {
+    const status = $('.fullscreen-status');
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+        status.hidden = true;
+    } catch {
+        status.textContent = '当前浏览器窗口限制了网页全屏。可用浏览器的全屏菜单或 F11。';
+        status.hidden = false;
+        clearTimeout(fullscreenTimer);
+        fullscreenTimer = setTimeout(() => status.hidden = true, 5000);
+    }
+}
+document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    const button = $('[data-act="fullscreen"]');
+    button.textContent = active ? '退出全屏 F' : '全屏 F';
+    button.setAttribute('aria-pressed',String(active));
+    fitStage();
+});
+// 不把BUTTON排除，避免点击教学按钮后，方向键因焦点停留而失去翻页功能。
+addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's' && editing) {
+        event.preventDefault();
+        saveHTML();
+        return;
+    }
+    if (event.key === 'Escape') {
+        closePanels();
+        return;
+    }
+    if (event.target.closest('input,select,textarea,[contenteditable=true]')) return;
+    if (event.key.toLowerCase() === 'e') {
+        event.preventDefault();
+        toggleEdit();
+        return;
+    }
+    if (editing) return;
+    if (event.key.toLowerCase() === 'n') return togglePanel('#notes-panel');
+    if (event.key.toLowerCase() === 'f') return fullscreen();
+    if ($('.overlay.open')) return;
+    if (event.key === ' ' && event.target.closest('button,a')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        go(current + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        go(current - 1);
+    } else if (event.key === 'Home') go(0);
+    else if (event.key === 'End') go(pages.length - 1);
+});
+
+let wheelTime = 0;
+addEventListener('wheel', event => {
+    if (editing || event.target.closest('.overlay,select,input')) return;
+    if (Math.abs(event.deltaY) < 45 || Date.now() - wheelTime < 1400) return;
+    event.preventDefault();
+    wheelTime = Date.now();
+    go(current + Math.sign(event.deltaY));
+}, { passive: false });
+
+let touchStart = null;
+stage.addEventListener('touchstart', event => {
+    if (editing || event.target.closest('button,input,select,a')) return;
+    touchStart = [event.touches[0].clientX, event.touches[0].clientY];
+}, { passive: true });
+stage.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart[0];
+    const dy = event.changedTouches[0].clientY - touchStart[1];
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+    touchStart = null;
+}, { passive: true });
+
+// 只开放正文编辑，防止可见代码被修改后与课堂模拟的执行规则不一致。
+const editable = $$('[data-edit]');
+const storageKey = 'python-function-parameters-v1';
+editable.forEach((element, i) => element.dataset.editId = String(i));
+try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    editable.forEach((element, i) => {
+        if (typeof saved[i] === 'string') element.innerText = saved[i];
+    });
+} catch (error) {
+    // 无本地存储的浏览器仍可通过导出HTML保存改动。
+}
+
+function persist() {
+    try {
+        const saved = {};
+        editable.forEach((element, i) => saved[i] = element.innerText);
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+    } catch (error) {
+        // 编辑操作保留在当前页面，导出功能不依赖本地存储。
+    }
+}
+
+function toggleEdit() {
+    editing = !editing;
+    editable.forEach(element => element.setAttribute('contenteditable', String(editing)));
+    $('.editor-tools').classList.add('show');
+    $('[data-edit-act="toggle"]').textContent = editing ? '结束编辑 E' : '编辑文字 E';
+    if (!editing) persist();
+}
+
+function saveHTML() {
+    persist();
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelectorAll('[contenteditable]').forEach(element => element.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.prediction.open').forEach(element => element.classList.remove('open'));
+    clone.querySelectorAll('.answer').forEach(element => element.setAttribute('aria-hidden', 'true'));
+    clone.querySelectorAll('[data-act="reveal"]').forEach(button => {
+        button.textContent = button.dataset.originalLabel || button.textContent;
+        button.setAttribute('aria-expanded', 'false');
+    });
+    clone.querySelectorAll('.track').forEach(element => {
+        $('.track-value',element).textContent = '尚未执行';
+        $('.track-detail',element).textContent = '先预测，再点击执行。';
+        $$('button',element).forEach(button => button.disabled = false);
+    });
+    clone.querySelectorAll('.code-row.current').forEach(element => element.classList.remove('current'));
+    clone.querySelectorAll('.bug-options, [data-act="bug-fix"], .bug-answer, .fullscreen-status')
+        .forEach(element => element.hidden = true);
+    clone.querySelectorAll('.bug-feedback').forEach(element => element.textContent = '先指出问题出现在哪一行。');
+    clone.querySelectorAll('.bug button').forEach(element => element.setAttribute('aria-pressed','false'));
+    clone.querySelectorAll('.overlay').forEach(element => element.classList.remove('open'));
+    clone.querySelectorAll('.slide').forEach((element, i) => element.classList.toggle('active', i === 0));
+    clone.querySelector('.editor-tools').classList.remove('show');
+    const blob = new Blob(['<!doctype html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = '第44课_函数的参数与返回值_修改版.html';
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+$('.editor-tools').addEventListener('click', event => {
+    const button = event.target.closest('[data-edit-act]');
+    if (!button) return;
+    if (button.dataset.editAct === 'toggle') toggleEdit();
+    else saveHTML();
+});
+editable.forEach(element => element.addEventListener('input', persist));
+let hideEditor;
+for (const element of [$('.hotzone'), $('.editor-tools')]) {
+    element.addEventListener('mouseenter', () => {
+        clearTimeout(hideEditor);
+        $('.editor-tools').classList.add('show');
+    });
+    element.addEventListener('mouseleave', () => {
+        hideEditor = setTimeout(() => {
+            if (!editing) $('.editor-tools').classList.remove('show');
+        }, 400);
+    });
+}
+$('.hotzone').addEventListener('click', toggleEdit);
+
+
+go(Number((location.hash.match(/slide=(\d+)/) || [])[1] || 1) - 1);
+
+</script>
+</body>
+</html>
