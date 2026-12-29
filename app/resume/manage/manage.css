@@ -1,0 +1,40 @@
+.resume-comment-manager { max-width: 44rem; margin-inline: auto; }
+.resume-comment-manager h1 {
+  margin-bottom: 1.4rem;
+  color: var(--ink);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 700;
+}
+.resume-manager-login { display: grid; gap: .6rem; max-width: 22rem; }
+.resume-manager-login input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+.resume-manager-login .lab-button { justify-self: start; margin-top: .3rem; }
+.resume-manager-actions { display: flex; gap: 1.25rem; margin-bottom: .9rem; }
+.resume-comment-manager button { cursor: pointer; }
+.resume-comment-manager button:disabled { cursor: default; opacity: .6; }
+.resume-manager-list {
+  margin-bottom: .75rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: color-mix(in srgb, var(--surface) 48%, transparent);
+}
+.resume-manager-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+  padding: .85rem 1rem;
+  overflow-wrap: anywhere;
+}
+.resume-manager-list li + li { border-top: 1px solid var(--line); }
+.resume-manager-date { color: var(--muted); font-size: .82rem; }
+.resume-manager-message { margin-top: .25rem; white-space: pre-wrap; }
+.resume-manager-list li button { min-height: 2.75rem; padding-inline: .5rem; color: var(--accent); }
+.resume-manager-error { margin-top: .75rem; color: var(--accent); }

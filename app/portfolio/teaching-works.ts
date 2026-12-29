@@ -120,6 +120,7 @@ export const pptGroups: Record<string, PortfolioWork[]> = {
     downloadLabel: '下载 PPTX',
   })),
   二年级奥数: [
+    htmlLesson('grade2-odd-even-applications', '奇与偶的应用', '从两两配对和看个位入手，练习判断奇偶并解决简单问题。'),
     mathDeck(
       'grade2',
       '二年级奥数_找规律填数.pptx',
@@ -140,6 +141,7 @@ export const pptGroups: Record<string, PortfolioWork[]> = {
     ),
   ],
   三年级奥数: [
+    htmlLesson('grade3-chicken-rabbit-intro', '鸡兔同笼第 1 课 · 列表法与画图法（三年级版）', '从头数和腿数出发，试着有序列表，再用补腿画图法验证答案。'),
     mathDeck(
       'grade3',
       '逻辑推理——三年级体验课.pptx',
@@ -148,23 +150,27 @@ export const pptGroups: Record<string, PortfolioWork[]> = {
     ),
   ],
   四年级奥数: [
-    ['四年级奥数 第 01 课：加减法巧算', 'grade4-clever-add-subtract', '28 页'],
-    [
-      '四年级奥数 第 02 课：乘除法巧算',
-      'grade4-clever-multiply-divide',
-      '29 页',
-    ],
-  ].map(([title, slug, meta]) => ({
-    title,
-    description: '四年级数学思维课件',
-    href: `/portfolio/ppt/math/${slug}.pdf`,
-    download: `/portfolio/ppt/math/${slug}.pptx`,
-    thumbnail: `/portfolio/ppt/math/${slug}.png`,
-    tag: '四年级奥数',
-    meta,
-    downloadLabel: '下载 PPTX',
-  })),
+    htmlLesson('grade4-distributive-property-basics', '第 3 课 · 乘法分配律基础课', '复习展开与合并，练习藏一法、寻找倍数关系和拆分法。'),
+    htmlLesson('grade4-parity-add-subtract', '奇数与偶数的加减法', '归纳加减法中的奇偶规律，再用页码、选数和棋盘问题练习推理。'),
+    htmlLesson('grade4-chicken-rabbit-grouping', '鸡兔同笼第 3 课 · 打包法', '从等量分组入手，用一组里的只数与腿数解决鸡兔同笼问题。'),
+    ...[
+      ['四年级奥数 第 01 课：加减法巧算', 'grade4-clever-add-subtract', '28 页'],
+      ['四年级奥数 第 02 课：乘除法巧算', 'grade4-clever-multiply-divide', '29 页'],
+    ].map(([title, slug, meta]) => ({
+      title,
+      description: '四年级数学思维课件',
+      href: `/portfolio/ppt/math/${slug}.pdf`,
+      download: `/portfolio/ppt/math/${slug}.pptx`,
+      thumbnail: `/portfolio/ppt/math/${slug}.png`,
+      tag: '四年级奥数',
+      meta,
+      downloadLabel: '下载 PPTX',
+    })),
+  ],
   五年级奥数: [
+    htmlLesson('grade5-meeting-problems', '列方程解应用题 · 相遇问题', '用动态线段图理解相向而行，再用算术法和方程法分析相遇问题。'),
+    htmlLesson('grade5-travel-equations-one', '行程问题（一）· 分段行程与往返行程', '用路程、速度和时间的关系分析分段与往返行程，练习列方程。'),
+    htmlLesson('grade5-equation-equivalent-relations', '第 9 课 · 设未知数与等量关系', '练习直接设未知数、间接设未知数，并从题意中找出等量关系。'),
     mathDeck(
       'grade5',
       '五年级奥数_初识等差数列_绘本课堂.pptx',
@@ -199,7 +205,16 @@ export const pptGroups: Record<string, PortfolioWork[]> = {
       '沿着等差规律，求第几项与项数。',
     ),
   ],
+  六年级奥数: [
+    htmlLesson('grade6-percentage-review', '百分数专项复习课', '复习百分数的意义、百分率、求量、折扣与利率，用五个主题串起同一条数量关系。'),
+    htmlLesson('grade6-divisibility-last-digit-digit-sum', '数论第 2 课 · 整除一：末尾性与数和性', '根据末尾数字或各位数字之和判断整除，练习用这些规则解决数字填空。'),
+    htmlLesson('grade6-divisibility-factor-difference', '数论第 3 课 · 整除二：拆倍性与差性', '拆分除数，观察互质条件，再用交错求和与分段相减判断整除。'),
+    htmlLesson('grade6-divisibility-properties', '数论第 4 课 · 整除的性质与应用', '用整除的传递性和组合性解决证明、数字填空与分类计数问题。'),
+  ],
   Python: [
+    htmlLesson('python-function-return', 'Python · 函数的返回值', '用单步演示观察 return 如何把结果交回调用处，再做代码纠错和上机练习。'),
+    htmlLesson('python-list-operations', 'Python · 列表进阶：切片与增删改查', '练习用下标和切片读取列表，并对列表元素进行增删改查。'),
+    htmlLesson('python-list-intro', 'Python · 第 30 课 初识列表', '用列表保存一组数据，练习创建列表、按下标取值和编写简单程序。'),
     pythonDeck(
       '第1课-认识Python_.pptx',
       '第 1 课 · 认识 Python',

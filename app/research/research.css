@@ -1,0 +1,131 @@
+.research-page {
+  --research-serif: 'Iowan Old Style', 'Palatino Linotype', 'Songti SC', SimSun, serif;
+  --research-rule: color-mix(in srgb, var(--accent) 48%, transparent);
+  position: relative;
+  z-index: 1;
+  width: calc(100% - clamp(2.25rem, 10vw, 6.5rem));
+  padding-bottom: 5rem;
+  color: var(--ink);
+}
+.research-page [id] { scroll-margin-top: 6rem; }
+.research-cover {
+  padding: clamp(1.75rem, 4vw, 3rem) 0 1.35rem;
+  border-bottom: 1px solid var(--line);
+}
+.research-byline {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  font-size: .875rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.research-byline::before {
+  content: '';
+  width: 1.8rem;
+  height: 2px;
+  background: var(--accent);
+}
+.research-byline span { color: var(--accent); }
+.research-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .1em .14em;
+  margin: .2em 0 .12em;
+  font: 700 clamp(2rem, 5vw, 4rem)/1.2 var(--research-serif);
+}
+.research-title .research-wordmark {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  perspective: 900px;
+  cursor: pointer;
+}
+.research-title .research-wordmark:last-child { color: var(--link); }
+.research-flip-face { color: var(--accent); }
+.research-subtitle { color: var(--muted); font-size: clamp(1rem, 2vw, 1.16rem); }
+.research-layout {
+  display: grid;
+  grid-template-columns: minmax(12rem, .31fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3rem);
+  padding-top: clamp(1.5rem, 3.5vw, 2.4rem);
+}
+.research-aside { padding-right: 1rem; border-right: 1px solid var(--line); }
+.research-aside nav { position: sticky; top: 6rem; }
+.research-aside h2 { font: 700 1.22rem/1.4 var(--research-serif); }
+.research-aside h2::after {
+  content: '';
+  display: block;
+  width: 1.8rem;
+  height: 2px;
+  margin: .8rem 0 .7rem;
+  background: var(--accent);
+}
+.research-aside ol { list-style: none; }
+.research-aside a {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  padding: .42rem 0;
+  color: var(--ink);
+  font-size: .9rem;
+}
+.research-aside a:hover { color: var(--link); text-decoration: underline; }
+.research-aside a span { color: var(--accent); font-variant-numeric: tabular-nums; }
+.research-essay { min-width: 0; }
+.research-essay section + section { margin-top: clamp(2.25rem, 5vw, 3.75rem); }
+.research-chapter-label {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .4rem;
+  color: var(--accent);
+  font: 600 .8rem/1.4 var(--research-serif);
+  text-transform: uppercase;
+}
+.research-chapter-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--research-rule);
+}
+.research-essay h2 {
+  margin-bottom: .85rem;
+  font: 700 clamp(1.45rem, 3vw, 2.2rem)/1.3 var(--research-serif);
+}
+.research-prose { overflow-wrap: anywhere; line-height: 1.8; }
+.research-prose > * + * { margin-top: .8em; }
+.research-prose ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem 1.5rem;
+  list-style: disc;
+  padding: .85rem 0 .85rem 1.35rem;
+  border-block: 1px solid var(--line);
+}
+.research-prose li::marker { color: var(--accent); }
+.research-prose dl { border-block: 1px solid var(--line); padding: .9rem 0; }
+.research-prose blockquote {
+  padding: .1rem 0 .1rem .85rem;
+  border-left: 2px solid var(--accent);
+  font: italic 600 clamp(1.05rem, 2vw, 1.23rem)/1.65 var(--research-serif);
+}
+.research-prose dt { color: var(--link); font-weight: 700; }
+.research-prose dd { margin-top: .25rem; }
+.research-prose dd + dt { margin-top: .85rem; }
+.research-book { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+.research-book small { white-space: nowrap; margin-left: .2rem; font-weight: 600; }
+@media (max-width: 760px) {
+  .research-page { width: calc(100% - 2.25rem); }
+  .research-layout { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+  .research-aside { padding: 0 0 1rem; border: 0; border-bottom: 1px solid var(--line); }
+  .research-aside nav { position: static; }
+}
+@media (max-width: 540px) {
+  .research-prose ul { grid-template-columns: minmax(0, 1fr); }
+}

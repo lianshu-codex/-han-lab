@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<!-- Offline Python teaching deck. Open this file directly in a browser.
+     Edit prose with E; reference code is tied to the lesson data and execution states.
+     A 1920 by 1080 stage scales uniformly; all dimensions below are authored stage pixels. -->
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>第30课 · 初识列表</title>
+        <style>
+:root {
+    --neon-pink: #F0A6CA;
+    --neon-cyan: #5EDCF4;
+    --neon-yellow: #F4D03F;
+    --deep-navy: #0F1B3D;
+    --dark-void: #0A0E27;
+    --soft-lavender: #E2D5F2;
+    --pixel-size: 4px;
+    --font-display: 'Tektur', cursive;
+    --font-body: 'Chakra Petch', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+}
+.pixel-box {
+    position: relative;
+    background: var(--deep-navy);
+    color: white;
+}
+.pixel-box::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    background: var(--neon-cyan);
+    z-index: -1;
+    clip-path: polygon(
+        0 4px, 4px 4px, 4px 0,
+        calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px,
+        100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%,
+        4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)
+      );
+}
+.pixel-btn {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    background: var(--neon-cyan);
+    color: var(--deep-navy);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    box-shadow:
+        4px 0 0 0 var(--deep-navy),
+        0 4px 0 0 var(--deep-navy),
+        4px 4px 0 0 var(--deep-navy),
+        8px 4px 0 0 var(--neon-yellow),
+        4px 8px 0 0 var(--neon-yellow),
+        8px 8px 0 0 var(--neon-yellow);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+.hero-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 2px solid var(--neon-yellow);
+    color: var(--neon-yellow);
+}
+.bg-grid {
+    background-color: var(--dark-void);
+    background-image:
+        linear-gradient(rgba(94, 220, 244, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(94, 220, 244, 0.07) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+/* === STAGE AND TYPE: fixed geometry keeps projection and phone views identical === */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: var(--body-font);
+    color: var(--ink);
+    font-size:20pt;
+}
+button {
+    font:inherit;
+    color:inherit;
+    cursor:pointer;
+}
+button:disabled {
+    cursor:default;
+    opacity:.42;
+}
+button:focus-visible {
+    outline:4px solid var(--accent);
+    outline-offset:6px;
+}
+.slide {
+    padding:80px 96px 108px;
+    background:var(--paper);
+    transform:translateX(32px);
+    /* A fixed slide must not become a scroll container when a browser restores focus. */
+    overflow:clip;
+    transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 1.2s cubic-bezier(.22,1,.36,1),
+ visibility 0s linear 1.2s;
+}
+.slide.active {
+    transform:translateX(0);
+    z-index:2;
+    transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 1.2s cubic-bezier(.22,1,.36,1),
+ visibility 0s;
+}
+.eyebrow {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:20pt;
+}
+.eyebrow .serial {
+    font-family:var(--mono-font);
+    letter-spacing:.12em;
+}
+.tag {
+    display:inline-flex;
+    align-items:center;
+    gap:16px;
+    padding:12px 24px;
+    background:var(--soft);
+    border:2px solid var(--ink);
+    border-radius:var(--round);
+    font-size:20pt;
+    font-weight:600;
+}
+h1,h2,h3 {
+    font-family:var(--display-font);
+    font-weight:800;
+}
+h2 {
+    font-size:72px;
+    line-height:1.2;
+    letter-spacing:-2px;
+    margin-top:36px;
+}
+.lead {
+    font-size:20pt;
+    line-height:1.7;
+    margin-top:18px;
+    color:var(--muted);
+}
+.footer {
+    position:absolute;
+    left:96px;
+    right:96px;
+    bottom:68px;
+    display:flex;
+    justify-content:space-between;
+    font-size:20pt;
+    color:var(--muted);
+}
+.panel {
+    background:var(--surface);
+    border:var(--panel-border);
+    border-radius:var(--round);
+    box-shadow:var(--panel-shadow);
+}
+.button {
+    min-height:62px;
+    border:2px solid var(--ink);
+    border-radius:var(--round);
+    padding:13px 28px;
+    background:var(--accent);
+    color:var(--button-ink);
+    font-size:20pt;
+    font-weight:700;
+}
+.button.secondary {
+    background:var(--surface);
+    color:var(--ink);
+}
+.code {
+    font-family:var(--mono-font);
+    font-size:38px;
+    line-height:1.9;
+}
+/* Preserve spacing within code only; container newlines must not create extra blank rows. */
+.code code {
+    white-space:pre;
+}
+.code .kw {
+    color:var(--code-keyword);
+}
+.code .num {
+    color:var(--code-number);
+}
+.code .fn {
+    color:var(--code-function);
+}
+.code-line {
+    display:flex;
+    align-items:center;
+    gap:22px;
+    padding:10px 20px;
+    border:2px solid transparent;
+    border-radius:var(--small-round);
+}
+.line-no {
+    font:25px var(--mono-font);
+    opacity:.55;
+    min-width:30px;
+}
+.code-line.current {
+    background:var(--soft);
+    border-color:var(--accent-edge);
+}
+/* === COVER: template-specific arrangements below preserve distinct identities === */
+.cover-body {
+    position:relative;
+    height:780px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+.cover-kicker {
+    margin-bottom:28px;
+}
+.cover h1 {
+    font-size:132px;
+    line-height:1.06;
+    letter-spacing:-5px;
+    z-index:1;
+}
+.cover h1 span {
+    display:block;
+    font-size:62px;
+    letter-spacing:0;
+    margin-top:24px;
+}
+.cover-sub {
+    font-size:20pt;
+    margin-top:30px;
+    color:var(--muted);
+}
+.cover-records {
+    display:flex;
+    gap:24px;
+    margin-top:52px;
+    align-items:center;
+}
+.cover-records .tag {
+    font:50px var(--mono-font);
+    width:130px;
+    height:96px;
+    justify-content:center;
+}
+.cover-records .bracket {
+    font:106px var(--mono-font);
+    color:var(--accent-edge);
+}
+.cover-decoration {
+    position:absolute;
+    font-size:20pt;
+}
+/* === EXECUTION: only values and current instructions move === */
+.lesson-grid {
+    display:grid;
+    grid-template-columns:790px 898px;
+    gap:40px;
+    margin-top:36px;
+}
+.program {
+    padding:32px 24px;
+    min-height:392px;
+}
+.panel-label {
+    padding:0 20px 18px;
+    font-size:20pt;
+    color:var(--muted);
+}
+.memory {
+    padding:32px 34px;
+    min-height:392px;
+}
+.memory-title {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:20pt;
+}
+.memory-title code {
+    font:32px var(--mono-font);
+}
+.array {
+    display:flex;
+    gap:18px;
+    align-items:flex-start;
+    height:172px;
+    margin-top:40px;
+}
+.cell {
+    width:170px;
+    flex:none;
+    text-align:center;
+}
+.cell .value {
+    background:var(--cell-bg);
+    color:var(--cell-ink);
+    border:2px solid var(--ink);
+    border-radius:var(--small-round);
+    display:grid;
+    place-items:center;
+    height:112px;
+    font:58px var(--mono-font);
+}
+.cell .index {
+    font:20pt var(--mono-font);
+    margin-top:14px;
+    color:var(--muted);
+}
+.cell.changed .value {
+    background:var(--changed);
+    animation:value-change .5s ease;
+}
+@keyframes value-change {
+    from {
+        transform:translateY(-10px);
+    }
+    to {
+        transform:translateY(0);
+    }
+}
+.memory-note {
+    margin-top:14px;
+    font-size:20pt;
+    min-height:44px;
+    line-height:1.6;
+}
+.execution-controls {
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-top:30px;
+}
+.step-status {
+    margin-left:auto;
+    font-size:20pt;
+    color:var(--muted);
+}
+/* === BUG HUNT: diagnosis and correction stay gated behind learner actions === */
+.bug-grid {
+    display:grid;
+    grid-template-columns:820px 868px;
+    gap:40px;
+    margin-top:36px;
+}
+.bug-program {
+    padding:32px 22px;
+    height:480px;
+}
+.bugline {
+    width:100%;
+    text-align:left;
+    background:transparent;
+    min-height:90px;
+    font:36px var(--mono-font);
+    display:flex;
+    align-items:center;
+    gap:18px;
+    padding:10px 18px;
+    border:2px solid transparent;
+    border-radius:var(--small-round);
+}
+.bugline:hover {
+    border-color:var(--accent-edge);
+}
+.bugline.selected {
+    background:var(--soft);
+    border-color:var(--accent-edge);
+}
+.inline-feedback {
+    margin:30px 18px 0;
+    min-height:74px;
+    font-size:20pt;
+    line-height:1.65;
+}
+.reason-panel {
+    height:480px;
+    padding:30px 34px;
+}
+.reason-panel h3 {
+    font-size:32px;
+    margin-bottom:20px;
+}
+.locked {
+    display:grid;
+    place-items:center;
+    height:330px;
+    color:var(--muted);
+    font-size:20pt;
+}
+.reason-options {
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+.reason {
+    text-align:left;
+    background:var(--surface);
+    border:2px solid var(--ink);
+    padding:13px 20px;
+    border-radius:var(--small-round);
+    font-size:20pt;
+    min-height:62px;
+}
+.reason.chosen {
+    background:var(--soft);
+    border-color:var(--accent-edge);
+}
+.reason-feedback {
+    font-size:20pt;
+    line-height:1.5;
+    margin-top:14px;
+    min-height:52px;
+}
+.bug-actions {
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin-top:28px;
+}
+.fix {
+    font:34px var(--mono-font);
+    padding:12px 24px;
+    background:var(--soft);
+    border:2px solid var(--accent-edge);
+    border-radius:var(--small-round);
+}
+[hidden] {
+    display:none !important;
+}
+/* === PRESENTATION CONTROLS: outside the stage so they remain tappable on small screens === */
+.deck-controls {
+    display:flex;
+    gap:8px;
+    align-items:center;
+    background:var(--surface);
+    border:1px solid var(--ink);
+    color:var(--ink);
+    border-radius:12px;
+    padding:7px 10px;
+    bottom:12px;
+    max-width:calc(100vw - 16px);
+    white-space:nowrap;
+}
+.deck-controls button {
+    font:14px 'Microsoft YaHei',sans-serif;
+    border:1px solid var(--ink);
+    background:var(--surface);
+    border-radius:6px;
+    min-height:34px;
+    padding:6px 12px;
+}
+.deck-controls .counter {
+    min-width:48px;
+    text-align:center;
+    font:14px var(--mono-font);
+}
+.fullscreen-status {
+    position:fixed;
+    top:14px;
+    right:16px;
+    max-width:460px;
+    padding:10px 16px;
+    background:var(--surface);
+    color:var(--ink);
+    z-index:1000;
+    font:14px 'Microsoft YaHei',sans-serif;
+}
+.fullscreen-status:empty {
+    display:none;
+}
+.edit-hotzone {
+    position:fixed;
+    left:0;
+    top:0;
+    width:70px;
+    height:70px;
+    z-index:1010;
+}
+.edit-toggle {
+    position:fixed;
+    top:12px;
+    left:12px;
+    z-index:1011;
+    opacity:0;
+    pointer-events:none;
+    font:14px 'Microsoft YaHei',sans-serif;
+    background:var(--surface);
+    color:var(--ink);
+    border:1px solid var(--ink);
+    padding:10px 14px;
+    border-radius:6px;
+}
+.edit-toggle.show,.edit-toggle.active {
+    opacity:1;
+    pointer-events:auto;
+}
+.editing [data-edit] {
+    outline:2px dashed var(--accent-edge);
+    outline-offset:5px;
+}
+@media print {
+    .edit-hotzone,.edit-toggle,.fullscreen-status {
+        display:none;
+    }
+}
+:root {
+    --body-font:'Chakra Petch','Microsoft YaHei',sans-serif;
+    --display-font:'Tektur','Microsoft YaHei',sans-serif;
+    --mono-font:'Space Mono','Consolas',monospace;
+    --paper:var(--dark-void);
+    --surface:var(--deep-navy);
+    --ink:var(--soft-lavender);
+    --muted:#BEC6E0;
+    --accent:var(--neon-cyan);
+    --accent-edge:var(--neon-cyan);
+    --soft:#243555;
+    --button-ink:var(--dark-void);
+    --panel-border:2px solid var(--neon-cyan);
+    --panel-shadow:6px 6px 0 #243555;
+    --round:0px;
+    --small-round:0px;
+    --cell-bg:var(--neon-cyan);
+    --cell-ink:var(--dark-void);
+    --changed:var(--neon-yellow);
+    --code-keyword:var(--neon-pink);
+    --code-number:var(--neon-yellow);
+    --code-function:var(--neon-cyan);
+    --stage-bg:var(--dark-void);
+}
+.slide {
+    background-color:var(--dark-void);
+    background-image:
+ linear-gradient(rgba(94,220,244,.055) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(94,220,244,.055) 1px,transparent 1px);
+    background-size:40px 40px;
+}
+.tag {
+    background:transparent;
+    border-color:var(--neon-cyan);
+    color:var(--neon-cyan);
+}
+.cover h1 {
+    color:var(--neon-cyan);
+    text-align:center;
+    text-shadow:5px 5px 0 #243555;
+}
+.cover h1 span {
+    color:var(--soft-lavender);
+    text-shadow:none;
+}
+.cover-kicker {
+    color:var(--neon-pink);
+    border-color:var(--neon-pink);
+}
+.cover-records {
+    padding:25px 55px;
+    border:2px solid var(--neon-cyan);
+    position:relative;
+}
+.cover-records::before,.cover-records::after {
+    content:'';
+    position:absolute;
+    width:20px;
+    height:20px;
+    background:var(--neon-yellow);
+    top:-10px;
+    left:-10px;
+}
+.cover-records::after {
+    left:auto;
+    top:auto;
+    right:-10px;
+    bottom:-10px;
+}
+.cover-records .tag {
+    background:var(--neon-cyan);
+    color:var(--dark-void);
+}
+.cover-records .tag:nth-child(3) {
+    background:var(--neon-pink);
+    border-color:var(--neon-pink);
+}
+.cover-records .tag:nth-child(4) {
+    background:var(--neon-yellow);
+    border-color:var(--neon-yellow);
+}
+.button {
+    box-shadow:4px 4px 0 #243555;
+}
+.bugline:hover,.reason:hover {
+    background:var(--soft);
+}
+/* Fixed geometry gives the teacher identical positions at every projection size. */
+.lesson h2 {
+    margin-top: 26px;
+    font-size: 64px;
+    line-height: 1.2;
+}
+.lesson .lead {
+    margin-top: 12px;
+}
+.lesson-main {
+    margin-top: 24px;
+    height: 620px;
+}
+.two-col {
+    display: grid;
+    grid-template-columns: 820px 868px;
+    gap: 40px;
+}
+.new-panel {
+    padding: 30px;
+    height: 100%;
+    overflow: clip;
+}
+.new-panel h3 {
+    font-size: 32px;
+    line-height: 1.4;
+    margin-bottom: 20px;
+}
+.new-panel p {
+    font-size: 20pt;
+    line-height: 1.55;
+    white-space: pre-line;
+}
+.source-label {
+    color: var(--muted);
+    font-size: 20pt;
+    margin-bottom: 22px;
+}
+.source-line {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    min-height: 46px;
+    padding: 4px 12px;
+    border: 2px solid transparent;
+}
+.source-line .no {
+    font: 24px var(--mono-font);
+    color: var(--muted);
+    min-width: 25px;
+}
+.source-line pre {
+    font: 32px/1.35 var(--mono-font);
+    white-space: pre;
+    color: var(--ink);
+}
+.source-line.current,
+.source-line.selected {
+    border-color: var(--accent-edge);
+    background: var(--soft);
+}
+.syntax-num {
+    color: var(--neon-yellow);
+}
+.syntax-kw {
+    color: var(--neon-pink);
+}
+.syntax-str {
+    color: var(--neon-cyan);
+}
+.source-pick {
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+}
+.source-pick:hover {
+    border-color: var(--accent-edge);
+}
+.answer-copy {
+    color: var(--ink);
+    margin-top: 18px;
+}
+.answer-output {
+    font: 29px/1.35 var(--mono-font);
+    white-space: pre-wrap;
+    padding: 16px 18px;
+    margin-top: 16px;
+    color: var(--neon-yellow);
+    background: var(--dark-void);
+    border: 1px solid var(--soft-lavender);
+}
+.explain-button {
+    margin-top: 24px;
+}
+.reveal-visual {
+    margin: 24px 0;
+}
+.explained .reveal-visual {
+    display: none;
+}
+.choice-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+}
+.choice-option {
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    min-height: 65px;
+    padding: 12px 18px;
+    text-align: left;
+    font-size: 20pt;
+    line-height: 1.5;
+}
+.choice-option.chosen {
+    background: var(--soft);
+    border-color: var(--neon-cyan);
+}
+.feedback {
+    font-size: 20pt;
+    line-height: 1.55;
+    margin-top: 20px;
+    min-height: 44px;
+    white-space: pre-line;
+}
+.exercise-reset {
+    margin-top: 20px;
+}
+.trace-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    font-size: 20pt;
+}
+.trace-variable {
+    color: var(--neon-pink);
+    font: 30px var(--mono-font);
+    min-height: 38px;
+    margin-top: 16px;
+}
+.trace-values {
+    display: flex;
+    justify-content: flex-start;
+    gap: 14px;
+    min-height: 145px;
+    margin: 20px 0 12px;
+}
+.trace-cell {
+    width: 128px;
+    flex: none;
+    text-align: center;
+}
+.trace-cell .val {
+    display: grid;
+    place-items: center;
+    height: 84px;
+    background: var(--neon-cyan);
+    color: var(--dark-void);
+    border: 2px solid var(--ink);
+    font: 47px var(--mono-font);
+}
+.trace-cell .idx {
+    font: 20pt var(--mono-font);
+    color: var(--muted);
+    margin-top: 10px;
+}
+.trace-cell.selected .val {
+    background: var(--neon-yellow);
+}
+.trace-cell.change .val {
+    animation: value-change 0.45s ease;
+}
+.trace-note {
+    min-height: 86px;
+}
+.trace-output {
+    font: 29px/1.3 var(--mono-font);
+    white-space: pre-wrap;
+    color: var(--neon-yellow);
+    min-height: 45px;
+    max-height: 160px;
+}
+.trace-original {
+    font: 27px var(--mono-font);
+    margin-top: 6px;
+    margin-bottom: 16px;
+    color: var(--muted);
+}
+.trace-actions {
+    display: flex;
+    gap: 16px;
+    margin-top: 18px;
+}
+/* A trace reserves room for output and controls even when a second list is shown. */
+.trace-panel {
+    padding: 24px;
+}
+.trace-panel .trace-top {
+    min-height: 32px;
+}
+.trace-panel .trace-variable {
+    display: none;
+}
+.trace-panel .trace-values {
+    min-height: 112px;
+    margin: 8px 0;
+}
+.trace-panel .trace-cell .val {
+    height: 72px;
+}
+.trace-panel .trace-cell .idx {
+    margin-top: 6px;
+}
+.trace-panel .trace-original {
+    font-size: 20pt;
+    margin: 0;
+}
+.trace-panel .trace-note {
+    min-height: 68px;
+    line-height: 1.3;
+}
+.trace-panel .source-label {
+    margin: 4px 0 !important;
+}
+.trace-panel .trace-output {
+    height: 96px;
+    min-height: 96px;
+    font-size: 28px;
+    line-height: 1.12;
+}
+.trace-panel .trace-actions {
+    margin-top: 8px;
+}
+.trace-panel .button {
+    min-height: 56px;
+    padding: 8px 18px;
+}
+.empty-list {
+    display: flex;
+    align-items: center;
+    min-height: 95px;
+    color: var(--muted);
+    font: 36px var(--mono-font);
+}
+.array-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 42px;
+}
+.array-panel .trace-values {
+    margin: 30px auto;
+    gap: 32px;
+}
+.array-panel .trace-cell {
+    width: 200px;
+}
+.array-panel .val {
+    height: 125px;
+    font-size: 70px;
+}
+.array-panel .answer-copy {
+    max-width: 1430px;
+    text-align: center;
+}
+.bug-feedback {
+    margin-top: 30px;
+}
+.locked-note {
+    padding-top: 130px;
+    text-align: center;
+    color: var(--muted);
+}
+.bug-fix {
+    margin-top: 20px;
+}
+.task-grid {
+    display: grid;
+    grid-template-columns: 1060px 628px;
+    gap: 40px;
+}
+.task-list {
+    list-style-position: outside;
+    margin-left: 34px;
+    margin-top: 25px;
+}
+.task-list li {
+    font-size: 20pt;
+    line-height: 1.7;
+    padding-left: 8px;
+    margin-bottom: 18px;
+}
+.task-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+}
+.sample-input {
+    font: 31px/1.4 var(--mono-font);
+    color: var(--neon-yellow);
+    white-space: pre-wrap;
+    margin-top: 24px;
+}
+.task-tip {
+    margin-top: 30px;
+    color: var(--muted);
+}
+.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 20pt;
+}
+.compare-table th,
+.compare-table td {
+    border: 2px solid var(--neon-cyan);
+    padding: 22px 25px;
+    line-height: 1.5;
+    text-align: left;
+}
+.compare-table th {
+    color: var(--neon-cyan);
+    background: var(--soft);
+}
+.compare-question {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-top: 26px;
+}
+.compare-question p {
+    font-size: 20pt;
+}
+.summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+.summary-card {
+    padding: 35px 40px;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+.summary-card .number {
+    color: var(--neon-yellow);
+    font: 58px var(--mono-font);
+}
+.summary-card p {
+    font-size: 32px;
+    line-height: 1.6;
+}
+.summary-action {
+    margin-top: 34px;
+    text-align: center;
+}
+.deck-controls button {
+    padding-left: 9px;
+    padding-right: 9px;
+}
+/* Dialogs live inside the stage, so even long reference code keeps its projection scale. */
+.modal-shell {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 300;
+    background: rgba(10, 14, 39, 0.92);
+    padding: 80px 100px;
+}
+.modal-card {
+    width: 1720px;
+    height: 900px;
+    background: var(--surface);
+    border: 3px solid var(--neon-cyan);
+    padding: 34px 42px;
+}
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 26px;
+}
+.modal-header h2 {
+    margin: 0;
+    font-size: 46px;
+}
+.modal-body {
+    height: 744px;
+    overflow: clip;
+}
+.modal-body .solution {
+    font: 32px/1.36 var(--mono-font);
+    white-space: pre-wrap;
+}
+.modal-body .prose {
+    font-size: 38px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+.toc-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+    row-gap: 10px;
+}
+.toc-list button {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--neon-cyan);
+    text-align: left;
+    font-size: 20pt;
+    min-height: 48px;
+    padding: 8px 16px;
+}
+@media print {
+    .modal-shell {
+        display: none;
+    }
+    .slide {
+        transform: none;
+        background-color: #0A0E27;
+        print-color-adjust: exact;
+    }
+}
+
+.objective-grid { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(4,1fr); gap:15px 28px; }
+.objective { padding:17px 26px; }
+.objective h3 { color:var(--neon-cyan); font-size:29px; line-height:1.3; margin-bottom:5px; }
+.objective p { font-size:20pt; line-height:1.45; }
+.lesson-points { padding-left:1.35em; margin-top:18px; font-size:20pt; line-height:1.5; }
+.lesson-points li { padding-left:4px; margin:0 0 15px; }
+.syntax-box { margin-top:35px; padding:20px 22px; background:var(--soft); border-left:3px solid var(--neon-cyan); }
+.syntax-box .source-label { margin-bottom:8px; }
+.syntax-box pre { color:var(--neon-cyan); font:30px/1.5 var(--mono-font); }
+.syntax-box .lesson-points li:last-child { margin-bottom:0; }
+.concept-values { margin:26px 0 20px; min-height:0; }
+.concept-values .position { font-size:20pt; margin-bottom:6px; color:var(--muted); }
+.concept-caption { margin-top:17px; }
+.trace-panel .trace-output { height:111px; min-height:111px; }
+[hidden] { display:none !important; }
+.coding-panel { padding:36px; }
+.coding-panel .task-list { margin-top:18px; }
+.coding-panel .output-heading { margin-top:36px; margin-bottom:8px; }
+.coding-panel .sample-input { margin-top:0; }
+.task-goals { grid-template-rows: repeat(2, 1fr); }
+.task-goals .objective { padding: 28px 34px; }
+.task-goals .objective h3 { font-size: 36px; margin-bottom: 15px; }
+.task-goals .objective p { line-height: 1.8; }
+</style>
+    </head>
+    <body>
+        <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+<section class="slide lesson cover" data-page="0" data-kind="cover"
+ aria-label="初识列表">
+        <div class="eyebrow">
+        <span class="tag" data-edit>本课任务</span>
+        <span class="serial">01 / 21</span></div>
+        <div class="cover-body">
+        <div class="cover-kicker tag hero-badge" data-edit>把一组数据放在一起</div>
+        <h1 class="pixel-hero-text" data-edit>初识列表<span>保存一组数据</span></h1>
+        <p class="cover-sub" data-edit>用 Python 保存和处理一组跳绳成绩。</p>
+        <div class="cover-records pixel-box" aria-label="含三个数的列表">
+        <span class="bracket">[</span>
+        <span class="tag">12</span>
+        <span class="tag">18</span>
+        <span class="tag">15</span>
+        <span class="bracket">]</span></div>
+        </div>
+        <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+        </section>
+<!-- 第 2 页 · 知识目标 -->
+<section class="slide lesson" data-page="1" data-kind="goals" aria-label="知识目标">
+  <div class="eyebrow"><span class="tag" data-edit>课程任务</span><span class="serial">02 / 21</span></div>
+  <h2 data-edit>知识目标</h2><p class="lead" data-edit>围绕跳绳成绩表，看看完成每项任务要用到哪些知识。</p>
+  <div class="lesson-main objective-grid task-goals">
+    <article class="panel objective"><h3 data-edit>保存跳绳成绩</h3>
+      <p data-edit>列表、元素与记录顺序<br>方括号与逗号创建列表，[] 创建空列表</p></article>
+    <article class="panel objective"><h3 data-edit>查看成绩与条数</h3>
+      <p data-edit>索引从 0 开始，用 records[i] 读取一项<br>用 len(records) 统计元素，分清长度和末尾索引</p></article>
+    <article class="panel objective"><h3 data-edit>更正、补记和排序</h3>
+      <p data-edit>records[i] = x 修改，append(x) 在末尾追加<br>sort() 将原列表中的数字从小到大排列</p></article>
+    <article class="panel objective"><h3 data-edit>逐条播报成绩</h3>
+      <p data-edit>把列表直接写在 for 的 in 后面<br>循环变量按原顺序逐个取得元素</p></article>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 3 页 · 为什么要用列表？ -->
+<section class="slide lesson" data-page="2" data-kind="reveal" aria-label="为什么要用列表？">
+  <div class="eyebrow"><span class="tag" data-edit>观察与思考</span><span class="serial">03 / 21</span></div>
+  <h2 data-edit>为什么要用列表？</h2><p class="lead" data-edit>三位同学跳了 12、18、15 下。如果全班 40 人都要记录呢？</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">先读代码，再想结果</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>r1 = <span class="syntax-num">12</span></pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>r2 = <span class="syntax-num">18</span></pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>r3 = <span class="syntax-num">15</span></pre></div></div><div class="new-panel panel"><h3 data-edit>如果每人都用一个变量，记全班要起多少个变量名？</h3>
+      <button class="button" data-act="explain">查看讲解</button>
+      <p class="answer-copy" data-answer data-edit hidden>一人一个变量，就要起 40 个名字。把同一组成绩放在一个列表里，只用 records 这一个名字，就能读取、修改或追加成绩。</p>
+      <pre class="answer-output" data-answer hidden>records = [12, 18, 15]</pre></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 4 页 · 什么是列表？ -->
+<section class="slide lesson" data-page="3" data-kind="concept" aria-label="什么是列表？">
+  <div class="eyebrow"><span class="tag" data-edit>列表基础</span><span class="serial">04 / 21</span></div>
+  <h2 data-edit>什么是列表？</h2><p class="lead" data-edit>把三位同学的成绩按记录先后放在一起，就得到一组有顺序的数据。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">代码示例</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div></div><div class="new-panel panel concept-panel"><h3 data-edit>列表里的每项数据叫元素</h3><div class="trace-values concept-values"><div class="trace-cell"><div class="val">12</div></div><div class="trace-cell"><div class="val">18</div></div><div class="trace-cell"><div class="val">12</div></div></div><ul class="lesson-points"><li data-edit>records 是我们给这组成绩起的变量名。</li><li data-edit>12、18、15 是三个元素，按写入的顺序排列。</li><li data-edit>两位同学都跳了 12 下，也可以分别记录。</li></ul><p class="concept-caption" data-edit>例如 [12, 18, 12] 有 3 个元素，两个 12 各占一个位置。</p></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 5 页 · 怎样创建列表？ -->
+<section class="slide lesson" data-page="4" data-kind="concept" aria-label="怎样创建列表？">
+  <div class="eyebrow"><span class="tag" data-edit>列表基础</span><span class="serial">05 / 21</span></div>
+  <h2 data-edit>怎样创建列表？</h2><p class="lead" data-edit>有成绩就直接填进方括号。还没收到成绩，可以先创建空列表。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">代码示例</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>empty = []</pre></div></div><div class="new-panel panel concept-panel"><h3 data-edit>认清方括号、逗号和元素</h3><ul class="lesson-points"><li data-edit>用一对英文方括号 [ ] 把元素括起来。</li><li data-edit>有多个元素时，用英文逗号 , 隔开。</li><li data-edit>方括号中没有元素时，[] 就是空列表。</li></ul></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 6 页 · 索引从 0 开始 -->
+<section class="slide lesson" data-page="5" data-kind="concept" aria-label="索引从 0 开始">
+  <div class="eyebrow"><span class="tag" data-edit>列表基础</span><span class="serial">06 / 21</span></div>
+  <h2 data-edit>索引从 0 开始</h2><p class="lead" data-edit>索引是元素的位置编号。先找到第几个元素，再说出它的索引。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">代码示例</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div></div><div class="new-panel panel concept-panel"><h3 data-edit>第 1、2、3 个元素对应索引 0、1、2</h3><div class="trace-values concept-values"><div class="trace-cell"><div class="position">第 1 个</div><div class="val">12</div><div class="idx">索引 0</div></div><div class="trace-cell"><div class="position">第 2 个</div><div class="val">18</div><div class="idx">索引 1</div></div><div class="trace-cell"><div class="position">第 3 个</div><div class="val">15</div><div class="idx">索引 2</div></div></div><p class="concept-caption" data-edit>18 是第二个元素，索引是 1。日常说“第几个”从 1 数，Python 的索引从 0 数。</p></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 7 页 · 用索引读取元素 -->
+<section class="slide lesson" data-page="6" data-kind="trace" aria-label="用索引读取元素">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">07 / 21</span></div>
+  <h2 data-edit>用索引读取元素</h2><p class="lead" data-edit>已知某个元素的位置，就能用方括号读出那里的值。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>print(records[<span class="syntax-num">1</span>])</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>列表名[索引]</pre><ul class="lesson-points"><li data-edit>把索引写进列表名后面的方括号。</li><li data-edit>records[1] 找到第二个位置，再取出那个位置的值。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 8 页 · 索引和元素值，分清楚 -->
+<section class="slide lesson" data-page="7" data-kind="reveal" aria-label="索引和元素值，分清楚">
+  <div class="eyebrow"><span class="tag" data-edit>观察与思考</span><span class="serial">08 / 21</span></div>
+  <h2 data-edit>索引和元素值，分清楚</h2><p class="lead" data-edit>方括号里的数字是位置编号。输出的是这个位置存放的值。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">先读代码，再想结果</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>print(records[<span class="syntax-num">0</span>])</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>print(records[<span class="syntax-num">2</span>])</pre></div></div><div class="new-panel panel"><h3 data-edit>第一行输出什么？第二行输出什么？</h3>
+      <button class="button" data-act="explain">查看讲解</button>
+      <p class="answer-copy" data-answer data-edit hidden>records[0] 读到第一个元素 12，records[2] 读到第三个元素 15。</p>
+      <pre class="answer-output" data-answer hidden>12
+15</pre></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 9 页 · 用索引修改元素 -->
+<section class="slide lesson" data-page="8" data-kind="trace" aria-label="用索引修改元素">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">09 / 21</span></div>
+  <h2 data-edit>用索引修改元素</h2><p class="lead" data-edit>复核发现，第二位同学的成绩应该是 20。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>records[<span class="syntax-num">1</span>] = <span class="syntax-num">20</span></pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>print(records)</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>列表名[索引] = 新值</pre><ul class="lesson-points"><li data-edit>等号左边说明要改哪个位置。</li><li data-edit>等号右边写要放进去的新值。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 10 页 · 用 append() 在末尾追加 -->
+<section class="slide lesson" data-page="9" data-kind="trace" aria-label="用 append() 在末尾追加">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">10 / 21</span></div>
+  <h2 data-edit>用 append() 在末尾追加</h2><p class="lead" data-edit>第四位同学跳了 21 下。把新成绩加到已有成绩后面。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>records.append(<span class="syntax-num">21</span>)</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>print(records)</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>列表名.append(新元素)</pre><ul class="lesson-points"><li data-edit>列表名后写一个点，再写 append。</li><li data-edit>把要追加的元素写进圆括号。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 11 页 · 什么时候改，什么时候加？ -->
+<section class="slide lesson" data-page="10" data-kind="reveal" aria-label="什么时候改，什么时候加？">
+  <div class="eyebrow"><span class="tag" data-edit>观察与思考</span><span class="serial">11 / 21</span></div>
+  <h2 data-edit>什么时候改，什么时候加？</h2><p class="lead" data-edit>看题目是在更正一个已有成绩，还是收到一条新成绩。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">先读代码，再想结果</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>records[<span class="syntax-num">1</span>] = <span class="syntax-num">20</span></pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>records.append(<span class="syntax-num">21</span>)</pre></div></div><div class="new-panel panel"><h3 data-edit>先改第二条，再追加一条，最后列表里有什么？</h3>
+      <button class="button" data-act="explain">查看讲解</button>
+      <p class="answer-copy" data-answer data-edit hidden>第二个位置改成 20，此时还是 3 个元素。追加 21 后，列表变成 4 个元素。</p>
+      <pre class="answer-output" data-answer hidden>[12, 20, 15, 21]</pre></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 12 页 · 用 sort() 给数字排序 -->
+<section class="slide lesson" data-page="11" data-kind="trace" aria-label="用 sort() 给数字排序">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">12 / 21</span></div>
+  <h2 data-edit>用 sort() 给数字排序</h2><p class="lead" data-edit>想把三条成绩按从小到大排列，方便比较。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>records.sort()</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>print(records)</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>列表名.sort()</pre><ul class="lesson-points"><li data-edit>这里的圆括号留空，数字默认从小到大排列。</li><li data-edit>sort() 会改变原列表的顺序，所以排序后打印 records。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 13 页 · 用 len() 查看列表长度 -->
+<section class="slide lesson" data-page="12" data-kind="trace" aria-label="用 len() 查看列表长度">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">13 / 21</span></div>
+  <h2 data-edit>用 len() 查看列表长度</h2><p class="lead" data-edit>把列表交给 len()，就知道它一共有几个元素。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>print(len(records))</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>empty = []</pre></div>
+<div class="source-line" data-line="4"><span class="no" aria-hidden="true">4</span><pre>print(len(empty))</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>len(列表名)</pre><ul class="lesson-points"><li data-edit>把列表名写在 len 的圆括号里。</li><li data-edit>len() 得到的是元素个数，空列表的长度是 0。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 14 页 · 列表长度和最后一个索引 -->
+<section class="slide lesson" data-page="13" data-kind="reveal" aria-label="列表长度和最后一个索引">
+  <div class="eyebrow"><span class="tag" data-edit>观察与思考</span><span class="serial">14 / 21</span></div>
+  <h2 data-edit>列表长度和最后一个索引</h2><p class="lead" data-edit>回到这张三条成绩的列表，看看索引和长度之间的关系。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">先读代码，再想结果</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre>print(len(records))</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>print(records[<span class="syntax-num">2</span>])</pre></div></div><div class="new-panel panel"><h3 data-edit>列表长度是几？哪个索引能读到最后一条？</h3>
+      <button class="button" data-act="explain">查看讲解</button>
+      <p class="answer-copy" data-answer data-edit hidden>长度是 3，索引从 0 开始，所以最后一个索引是 2。这里的 records[3] 超出了范围。</p>
+      <pre class="answer-output" data-answer hidden>索引：0、1、2
+输出：3、15</pre></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 15 页 · 让 for 从列表中逐个取值 -->
+<section class="slide lesson" data-page="14" data-kind="trace" aria-label="让 for 从列表中逐个取值">
+  <div class="eyebrow"><span class="tag" data-edit>代码演示</span><span class="serial">15 / 21</span></div>
+  <h2 data-edit>让 for 从列表中逐个取值</h2><p class="lead" data-edit>想把成绩一条一条打印出来，可以把列表直接写在 in 后面。</p>
+  <div class="lesson-main two-col"><div class="new-panel panel"><div class="source-label">逐行观察代码</div><div class="source-line" data-line="1"><span class="no" aria-hidden="true">1</span><pre>records = [<span class="syntax-num">12</span>, <span class="syntax-num">18</span>, <span class="syntax-num">15</span>]</pre></div>
+<div class="source-line" data-line="2"><span class="no" aria-hidden="true">2</span><pre><span class="syntax-kw">for</span> score <span class="syntax-kw">in</span> records:</pre></div>
+<div class="source-line" data-line="3"><span class="no" aria-hidden="true">3</span><pre>    print(score)</pre></div><div class="syntax-box"><div class="source-label">写法</div><pre>for 元素变量 in 列表名:</pre><ul class="lesson-points"><li data-edit>score 每次拿到一个元素值，顺序和列表中的顺序一样。</li><li data-edit>循环体里的 print(score) 每次打印当前的成绩。</li></ul></div></div><div class="new-panel panel trace-panel">
+      <div class="trace-top"><span>当前列表</span><span class="trace-count"></span></div>
+      <div class="trace-variable"></div><div class="trace-values"></div>
+      <div class="trace-original" hidden></div><p class="trace-note" aria-live="polite"></p>
+      <div class="source-label">运行输出</div><pre class="trace-output"></pre>
+      <div class="trace-actions"><button class="button" data-act="step">执行下一步</button><button class="button secondary" data-act="reset">重新演示</button>
+        <span class="trace-status" style="align-self:center"></span></div></div></div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 16 页 · 创建一份图书清单 -->
+<section class="slide lesson" data-page="15" data-kind="practice" aria-label="创建一份图书清单">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 1 题</span><span class="serial">16 / 21</span></div>
+  <h2 data-edit>创建一份图书清单</h2><p class="lead" data-edit>把三类书的数量放在同一个列表里。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>创建名为 books 的列表，按给定顺序保存三个数量。</li>
+<li data-edit>用一行代码打印整个列表。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>故事书 6 本，科普书 9 本，漫画 4 本</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">[6, 9, 4]</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 17 页 · 按索引查看跑步用时 -->
+<section class="slide lesson" data-page="16" data-kind="practice" aria-label="按索引查看跑步用时">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 2 题</span><span class="serial">17 / 21</span></div>
+  <h2 data-edit>按索引查看跑步用时</h2><p class="lead" data-edit>从记录中选出第二次和第四次用时。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>创建名为 times 的列表，保存这 4 个数字。</li>
+<li data-edit>用索引读取第二次和第四次的用时，分两行打印。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>4 次用时依次为 16、24、19、21 秒</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">24
+21</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 18 页 · 更正并补记降雨量 -->
+<section class="slide lesson" data-page="17" data-kind="practice" aria-label="更正并补记降雨量">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 3 题</span><span class="serial">18 / 21</span></div>
+  <h2 data-edit>更正并补记降雨量</h2><p class="lead" data-edit>先更正一项记录，再在末尾加入新记录。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>用 rain 列表保存前三天的记录。</li>
+<li data-edit>用索引把第二天的记录改为 5。</li>
+<li data-edit>在末尾追加第四天的记录 7，打印更新后的列表。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>前三天的降雨量依次为 8、3、11 毫米</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">[8, 5, 11, 7]</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 19 页 · 给文具价格排序 -->
+<section class="slide lesson" data-page="18" data-kind="practice" aria-label="给文具价格排序">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 4 题</span><span class="serial">19 / 21</span></div>
+  <h2 data-edit>给文具价格排序</h2><p class="lead" data-edit>把文具价格按从低到高排列，再找出最低价。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>创建名为 prices 的列表，保存 4 个价格。</li>
+<li data-edit>用 sort() 排序，打印排好序的整个列表。</li>
+<li data-edit>用索引读取最低的价格，另起一行打印。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>4 件文具的价格依次为 29、16、24、18 元</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">[16, 18, 24, 29]
+16</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 20 页 · 记录阅读时长并计数 -->
+<section class="slide lesson" data-page="19" data-kind="practice" aria-label="记录阅读时长并计数">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 5 题</span><span class="serial">20 / 21</span></div>
+  <h2 data-edit>记录阅读时长并计数</h2><p class="lead" data-edit>从空列表开始，依次记录 3 次阅读时间。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>创建名为 reading 的空列表。</li>
+<li data-edit>用三条语句把三个时长依次追加到列表。</li>
+<li data-edit>第一行打印整个列表，第二行用 len() 打印记录次数。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>3 次阅读分别用了 10、15、20 分钟</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">[10, 15, 20]
+3</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<!-- 第 21 页 · 用 for 逐条播报成绩 -->
+<section class="slide lesson" data-page="20" data-kind="practice" aria-label="用 for 逐条播报成绩">
+  <div class="eyebrow"><span class="tag" data-edit>编程实战 · 第 6 题</span><span class="serial">21 / 21</span></div>
+  <h2 data-edit>用 for 逐条播报成绩</h2><p class="lead" data-edit>让 for 直接从列表中依次取出每条成绩。</p>
+  <div class="lesson-main two-col">
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>动手写代码</h3>
+      <ol class="task-list"><li data-edit>创建名为 hits 的列表，按顺序保存 3 个数字。</li>
+<li data-edit>用 for 逐个取出列表元素，每行打印一项。</li></ol>
+      <div class="task-actions">
+        <button class="button secondary" data-act="hint">查看提示</button>
+        <button class="button" data-act="solution">查看参考代码</button>
+      </div>
+    </div>
+    <div class="panel new-panel coding-panel">
+      <h3 data-edit>已知数据</h3><p data-edit>3 位同学的投篮命中次数依次为 4、7、5</p>
+      <h3 class="output-heading" data-edit>预期输出</h3>
+      <pre class="sample-input">4
+7
+5</pre>
+    </div>
+  </div>
+  <div class="footer"><span>PYTHON · 第30课 · 初识列表</span></div>
+</section>
+<div class="modal-shell" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="modal-card">
+        <div class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button class="button secondary" id="closeModal">关闭 Esc</button></div>
+        <div class="modal-body" id="modalBody"></div>
+        </div>
+        </div>
+        </main>
+        </div>
+        <nav class="deck-controls" aria-label="课件播放控制">
+        <button id="prev" aria-label="上一页">←</button>
+        <span class="counter" id="counter"></span>
+        <button id="next" aria-label="下一页">→</button>
+        <button id="contents">目录</button>
+        <button id="fullscreen" aria-pressed="false">全屏 F</button></nav>
+        <div class="fullscreen-status" id="fullscreenStatus" role="status"></div>
+        <div class="edit-hotzone" id="editHotzone" title="编辑文字 E"></div>
+        <button class="edit-toggle" id="editToggle">编辑文字 E</button>
+        <script id="lessonData" type="application/json">{"id":"up","name":"第30课_初识列表","label":"第30课","pages":[{"kind":"cover","title":"初识列表","lead":"用 Python 保存和处理一组跳绳成绩。"},{"kind":"goals","title":"知识目标","lead":"围绕跳绳成绩表，看看完成每项任务要用到哪些知识。","goals":[["保存跳绳成绩",["列表、元素与记录顺序","方括号与逗号创建列表，[] 创建空列表"]],["查看成绩与条数",["索引从 0 开始，用 records[i] 读取一项","用 len(records) 统计元素，分清长度和末尾索引"]],["更正、补记和排序",["records[i] = x 修改，append(x) 在末尾追加","sort() 将原列表中的数字从小到大排列"]],["逐条播报成绩",["把列表直接写在 for 的 in 后面","循环变量按原顺序逐个取得元素"]]]},{"kind":"reveal","title":"为什么要用列表？","lead":"三位同学跳了 12、18、15 下。如果全班 40 人都要记录呢？","code":"r1 = 12\nr2 = 18\nr3 = 15","prompt":"如果每人都用一个变量，记全班要起多少个变量名？","result":"records = [12, 18, 15]","answer":"一人一个变量，就要起 40 个名字。把同一组成绩放在一个列表里，只用 records 这一个名字，就能读取、修改或追加成绩。"},{"kind":"concept","title":"什么是列表？","lead":"把三位同学的成绩按记录先后放在一起，就得到一组有顺序的数据。","code":"records = [12, 18, 15]","heading":"列表里的每项数据叫元素","points":["records 是我们给这组成绩起的变量名。","12、18、15 是三个元素，按写入的顺序排列。","两位同学都跳了 12 下，也可以分别记录。"],"diagram":[12,18,12],"caption":"例如 [12, 18, 12] 有 3 个元素，两个 12 各占一个位置。"},{"kind":"concept","title":"怎样创建列表？","lead":"有成绩就直接填进方括号。还没收到成绩，可以先创建空列表。","code":"records = [12, 18, 15]\nempty = []","heading":"认清方括号、逗号和元素","points":["用一对英文方括号 [ ] 把元素括起来。","有多个元素时，用英文逗号 , 隔开。","方括号中没有元素时，[] 就是空列表。"]},{"kind":"concept","title":"索引从 0 开始","lead":"索引是元素的位置编号。先找到第几个元素，再说出它的索引。","code":"records = [12, 18, 15]","heading":"第 1、2、3 个元素对应索引 0、1、2","diagram":[12,18,15],"indices":true,"caption":"18 是第二个元素，索引是 1。日常说“第几个”从 1 数，Python 的索引从 0 数。"},{"kind":"trace","title":"用索引读取元素","lead":"已知某个元素的位置，就能用方括号读出那里的值。","code":"records = [12, 18, 15]\nprint(records[1])","syntax":"列表名[索引]","tips":["把索引写进列表名后面的方括号。","records[1] 找到第二个位置，再取出那个位置的值。"],"states":[{"line":1,"values":[12,18,15],"note":"列表已有三个元素。先想一想：索引 1 是第几个位置？","active":-1,"output":"","variable":"records"},{"line":2,"values":[12,18,15],"note":"索引 1 对应第二个位置，读出 18。列表里的内容保持原样。","active":1,"output":"18","variable":"records"}]},{"kind":"reveal","title":"索引和元素值，分清楚","lead":"方括号里的数字是位置编号。输出的是这个位置存放的值。","code":"records = [12, 18, 15]\nprint(records[0])\nprint(records[2])","prompt":"第一行输出什么？第二行输出什么？","answer":"records[0] 读到第一个元素 12，records[2] 读到第三个元素 15。","result":"12\n15"},{"kind":"trace","title":"用索引修改元素","lead":"复核发现，第二位同学的成绩应该是 20。","code":"records = [12, 18, 15]\nrecords[1] = 20\nprint(records)","syntax":"列表名[索引] = 新值","tips":["等号左边说明要改哪个位置。","等号右边写要放进去的新值。"],"states":[{"line":1,"values":[12,18,15],"note":"先找出第二位同学的成绩，它在索引 1 的位置。","active":-1,"output":"","variable":"records"},{"line":2,"values":[12,20,15],"note":"索引 1 的值从 18 改成 20。列表仍然有 3 个元素。","active":1,"output":"","variable":"records"},{"line":3,"values":[12,20,15],"note":"用 print(records) 查看修改后的整张成绩表。","active":1,"output":"[12, 20, 15]","variable":"records"}]},{"kind":"trace","title":"用 append() 在末尾追加","lead":"第四位同学跳了 21 下。把新成绩加到已有成绩后面。","code":"records = [12, 18, 15]\nrecords.append(21)\nprint(records)","syntax":"列表名.append(新元素)","tips":["列表名后写一个点，再写 append。","把要追加的元素写进圆括号。"],"states":[{"line":1,"values":[12,18,15],"note":"当前有 3 个元素，最后一个是 15。","active":-1,"output":"","variable":"records"},{"line":2,"values":[12,18,15,21],"note":"21 加到了末尾，索引是 3。列表现在有 4 个元素。","active":3,"output":"","variable":"records"},{"line":3,"values":[12,18,15,21],"note":"用 print(records) 查看追加后的完整列表。","active":3,"output":"[12, 18, 15, 21]","variable":"records"}]},{"kind":"reveal","title":"什么时候改，什么时候加？","lead":"看题目是在更正一个已有成绩，还是收到一条新成绩。","code":"records = [12, 18, 15]\nrecords[1] = 20\nrecords.append(21)","prompt":"先改第二条，再追加一条，最后列表里有什么？","answer":"第二个位置改成 20，此时还是 3 个元素。追加 21 后，列表变成 4 个元素。","result":"[12, 20, 15, 21]"},{"kind":"trace","title":"用 sort() 给数字排序","lead":"想把三条成绩按从小到大排列，方便比较。","code":"records = [12, 18, 15]\nrecords.sort()\nprint(records)","syntax":"列表名.sort()","tips":["这里的圆括号留空，数字默认从小到大排列。","sort() 会改变原列表的顺序，所以排序后打印 records。"],"states":[{"line":1,"values":[12,18,15],"note":"当前顺序是 12、18、15。观察 18 和 15 的位置。","active":-1,"output":"","variable":"records"},{"line":2,"values":[12,15,18],"note":"排序后，15 来到索引 1，18 来到索引 2。元素个数仍然是 3。","active":1,"output":"","variable":"records"},{"line":3,"values":[12,15,18],"note":"打印 records，查看排序后的列表。","active":-1,"output":"[12, 15, 18]","variable":"records"}]},{"kind":"trace","title":"用 len() 查看列表长度","lead":"把列表交给 len()，就知道它一共有几个元素。","code":"records = [12, 18, 15]\nprint(len(records))\nempty = []\nprint(len(empty))","syntax":"len(列表名)","tips":["把列表名写在 len 的圆括号里。","len() 得到的是元素个数，空列表的长度是 0。"],"states":[{"line":1,"values":[12,18,15],"note":"先数一数，records 里有几个元素？","active":-1,"output":"","variable":"records"},{"line":2,"values":[12,18,15],"note":"12、18、15 各算一个，所以 len(records) 得到 3。","active":-1,"output":"3","variable":"records"},{"line":3,"values":[],"note":"empty 是空列表，里面一个元素也没有。","active":-1,"output":"3","variable":"empty"},{"line":4,"values":[],"note":"len(empty) 得到 0。","active":-1,"output":"3\n0","variable":"empty"}]},{"kind":"reveal","title":"列表长度和最后一个索引","lead":"回到这张三条成绩的列表，看看索引和长度之间的关系。","code":"records = [12, 18, 15]\nprint(len(records))\nprint(records[2])","prompt":"列表长度是几？哪个索引能读到最后一条？","answer":"长度是 3，索引从 0 开始，所以最后一个索引是 2。这里的 records[3] 超出了范围。","result":"索引：0、1、2\n输出：3、15"},{"kind":"trace","title":"让 for 从列表中逐个取值","lead":"想把成绩一条一条打印出来，可以把列表直接写在 in 后面。","code":"records = [12, 18, 15]\nfor score in records:\n    print(score)","syntax":"for 元素变量 in 列表名:","tips":["score 每次拿到一个元素值，顺序和列表中的顺序一样。","循环体里的 print(score) 每次打印当前的成绩。"],"states":[{"line":1,"values":[12,18,15],"note":"先看看三条成绩在列表里的顺序。","active":-1,"output":"","variable":"records"},{"line":3,"values":[12,18,15],"note":"第 1 次取到 12，score 的值是 12。","active":0,"output":"12","variable":"records"},{"line":3,"values":[12,18,15],"note":"第 2 次取到 18，score 的值是 18。","active":1,"output":"12\n18","variable":"records"},{"line":3,"values":[12,18,15],"note":"第 3 次取到 15，score 的值是 15。元素都取过了，循环结束。","active":2,"output":"12\n18\n15","variable":"records"}]},{"kind":"practice","title":"创建一份图书清单","lead":"把三类书的数量放在同一个列表里。","inputs":"故事书 6 本，科普书 9 本，漫画 4 本","tasks":["创建名为 books 的列表，按给定顺序保存三个数量。","用一行代码打印整个列表。"],"hint":"用一对方括号把三个数字括起来，用逗号隔开。","solution":"books = [6, 9, 4]\nprint(books)","expected":"[6, 9, 4]"},{"kind":"practice","title":"按索引查看跑步用时","lead":"从记录中选出第二次和第四次用时。","inputs":"4 次用时依次为 16、24、19、21 秒","tasks":["创建名为 times 的列表，保存这 4 个数字。","用索引读取第二次和第四次的用时，分两行打印。"],"hint":"列表索引从 0 开始。先找出第二次和第四次对应的索引。","solution":"times = [16, 24, 19, 21]\nprint(times[1])\nprint(times[3])","expected":"24\n21"},{"kind":"practice","title":"更正并补记降雨量","lead":"先更正一项记录，再在末尾加入新记录。","inputs":"前三天的降雨量依次为 8、3、11 毫米","tasks":["用 rain 列表保存前三天的记录。","用索引把第二天的记录改为 5。","在末尾追加第四天的记录 7，打印更新后的列表。"],"hint":"更正已有记录时给对应的索引赋值。添加一项时用 append()。","solution":"rain = [8, 3, 11]\nrain[1] = 5\nrain.append(7)\nprint(rain)","expected":"[8, 5, 11, 7]"},{"kind":"practice","title":"给文具价格排序","lead":"把文具价格按从低到高排列，再找出最低价。","inputs":"4 件文具的价格依次为 29、16、24、18 元","tasks":["创建名为 prices 的列表，保存 4 个价格。","用 sort() 排序，打印排好序的整个列表。","用索引读取最低的价格，另起一行打印。"],"hint":"从小到大排好后，最低的价格在列表的第一个位置。","solution":"prices = [29, 16, 24, 18]\nprices.sort()\nprint(prices)\nprint(prices[0])","expected":"[16, 18, 24, 29]\n16"},{"kind":"practice","title":"记录阅读时长并计数","lead":"从空列表开始，依次记录 3 次阅读时间。","inputs":"3 次阅读分别用了 10、15、20 分钟","tasks":["创建名为 reading 的空列表。","用三条语句把三个时长依次追加到列表。","第一行打印整个列表，第二行用 len() 打印记录次数。"],"hint":"每次 append() 添加一个数据。len() 得到的是列表里有几个元素。","solution":"reading = []\nreading.append(10)\nreading.append(15)\nreading.append(20)\nprint(reading)\nprint(len(reading))","expected":"[10, 15, 20]\n3"},{"kind":"practice","title":"用 for 逐条播报成绩","lead":"让 for 直接从列表中依次取出每条成绩。","inputs":"3 位同学的投篮命中次数依次为 4、7、5","tasks":["创建名为 hits 的列表，按顺序保存 3 个数字。","用 for 逐个取出列表元素，每行打印一项。"],"hint":"把列表名直接写在 in 后面。在缩进的循环体里打印当前取出的元素。","solution":"hits = [4, 7, 5]\nfor hit in hits:\n    print(hit)","expected":"4\n7\n5"}]}</script>
+        <script>
+/* All teaching states come from the embedded lesson data; no Python or network service is needed. */
+const lesson = JSON.parse(document.getElementById('lessonData').textContent);
+const slides = [...document.querySelectorAll('.lesson')];
+const stage = document.getElementById('deckStage');
+const modal = document.getElementById('modal');
+const states = lesson.pages.map(() => ({
+    step: 0,
+    choice: null,
+    line: null,
+    revealed: false
+}));
+let current = 0;
+let returnFocus = null;
+let editing = false;
+const byId = id => document.getElementById(id);
+function fitStage() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const x = (innerWidth - 1920 * scale) / 2;
+    const y = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+}
+function closeModal() {
+    if (modal.hidden) return;
+    modal.hidden = true;
+    slides[current].inert = false;
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus({
+        preventScroll: true
+    });
+}
+function go(index) {
+    closeModal();
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+        slide.setAttribute('aria-hidden', String(i !== current));
+        slide.inert = i !== current;
+    });
+    byId('counter').textContent = `${current + 1} / ${slides.length}`;
+    byId('prev').disabled = current === 0;
+    byId('next').disabled = current === slides.length - 1;
+}
+function openModal(title, text, code = false) {
+    returnFocus = document.activeElement;
+    byId('modalTitle').textContent = title;
+    const body = byId('modalBody');
+    body.replaceChildren();
+    const content = document.createElement(code ? 'pre' : 'p');
+    content.className = code ? 'solution' : 'prose';
+    content.textContent = text;
+    body.append(content);
+    modal.hidden = false;
+    slides[current].inert = true;
+    byId('closeModal').focus({
+        preventScroll: true
+    });
+}
+function openContents() {
+    openModal('本课目录', '');
+    const list = document.createElement('div');
+    list.className = 'toc-list';
+    lesson.pages.forEach((data, index) => {
+        const button = document.createElement('button');
+        // The teacher may edit a title without changing the embedded execution model.
+        const heading = slides[index].querySelector('h2[data-edit], h1[data-edit]').cloneNode(true);
+        heading.querySelectorAll('span').forEach(span => span.remove());
+        const title = heading.textContent.trim();
+        button.textContent = `${String(index + 1).padStart(2, '0')}　${title || data.title}`;
+        button.onclick = () => go(index);
+        list.append(button);
+    });
+    byId('modalBody').replaceChildren(list);
+}
+function valuesHTML(values, active = -1, animate = false, showIndices = true) {
+    if (!values.length) return '<div class="empty-list">[ ]　暂时没有元素</div>';
+    return values.map((value, index) => {
+        const selected = index === active;
+        const cls = `trace-cell ${selected ? 'selected' : ''} ${selected && animate ? 'change' : ''}`;
+        const label = showIndices ? `<div class="idx">索引 ${index}</div>` : '';
+        return `<div class="${cls}"><div class="val">${value}</div>${label}</div>`;
+    }).join('');
+}
+function renderTrace(index, animate = false) {
+    const slide = slides[index];
+    const data = lesson.pages[index];
+    const step = states[index].step;
+    const frame = data.states[step];
+    slide.querySelectorAll('.source-line').forEach(line => {
+        line.classList.toggle('current', +line.dataset.line === frame.line);
+    });
+    slide.querySelector('.trace-values').innerHTML = valuesHTML(frame.values, frame.active, animate);
+    slide.querySelector('.trace-count').textContent = `元素个数：${frame.values.length}`;
+    slide.querySelector('.trace-variable').textContent = frame.variable || '';
+    slide.querySelector('.trace-top > span:first-child').textContent = frame.variable || '当前列表';
+    slide.querySelector('.trace-note').textContent = frame.note;
+    slide.querySelector('.trace-output').textContent = frame.output || '尚无输出';
+    const original = slide.querySelector('.trace-original');
+    original.hidden = !frame.original;
+    original.textContent = frame.original ? `原列表：[${frame.original.join(', ')}]` : '';
+    const next = slide.querySelector('[data-act="step"]');
+    next.disabled = step === data.states.length - 1;
+    next.textContent = next.disabled ? '本段执行完毕' : '执行下一步';
+    slide.querySelector('.trace-status').textContent = `${step + 1} / ${data.states.length}`;
+}
+function resetSlide(index) {
+    const slide = slides[index];
+    const data = lesson.pages[index];
+    states[index] = {
+        step: 0,
+        choice: null,
+        line: null,
+        revealed: false
+    };
+    slide.classList.remove('explained');
+    slide.querySelectorAll('[data-answer]').forEach(el => {
+        el.hidden = true;
+    });
+    slide.querySelectorAll('.choice-option,.source-pick').forEach(el => {
+        el.classList.remove('chosen', 'selected');
+        el.setAttribute('aria-pressed', 'false');
+    });
+    slide.querySelectorAll('.feedback').forEach(el => {
+        el.textContent = '';
+    });
+    const button = slide.querySelector('[data-act="explain"]');
+    if (button) button.textContent = '查看讲解';
+    if (data.kind === 'trace') renderTrace(index);
+    if (data.kind === 'bug') {
+        slide.querySelector('.bug-locked').hidden = false;
+        slide.querySelector('.bug-reasons').hidden = true;
+        slide.querySelector('.bug-feedback').textContent = '先独立思考，再点击错误行。';
+        slide.querySelector('[data-act="fix"]').hidden = true;
+    }
+    if (data.kind === 'array') {
+        slide.querySelectorAll('.idx').forEach(el => {
+            el.hidden = !data.indices;
+        });
+    }
+}
+function choose(slide, data, option, index) {
+    states[index].choice = +option.dataset.option;
+    slide.querySelectorAll('.choice-option').forEach(other => {
+        other.classList.toggle('chosen', other === option);
+        other.setAttribute('aria-pressed', String(other === option));
+    });
+    const correct = states[index].choice === data.correct;
+    slide.querySelector('.choice-feedback').textContent = correct        ? `判断正确！${data.answer}` : '再想一想，先对照代码中的数据与操作。';
+    const output = slide.querySelector('.quiz-output');
+    if (output) output.hidden = !correct;
+    if (data.kind === 'bug') slide.querySelector('[data-act="fix"]').hidden = !correct;
+}
+slides.forEach((slide, index) => {
+    const data = lesson.pages[index];
+    resetSlide(index);
+    slide.addEventListener('click', event => {
+        if (editing) return;
+        const button = event.target.closest('[data-act]');
+        if (!button || !slide.contains(button)) return;
+        const action = button.dataset.act;
+        if (action === 'reset') resetSlide(index);
+        if (action === 'step' && states[index].step < data.states.length - 1) {
+            states[index].step++;
+            renderTrace(index, true);
+        }
+        if (action === 'explain') {
+            states[index].revealed = !states[index].revealed;
+            slide.classList.toggle('explained', states[index].revealed);
+            slide.querySelectorAll('[data-answer]').forEach(el => {
+                el.hidden = !states[index].revealed;
+            });
+            button.textContent = states[index].revealed ? '收起讲解' : '查看讲解';
+            if (data.kind === 'array') {
+                slide.querySelectorAll('.idx').forEach(el => {
+                    el.hidden = !states[index].revealed;
+                });
+            }
+        }
+        if (action === 'choose') choose(slide, data, button, index);
+        if (action === 'line') {
+            states[index].line = +button.dataset.line;
+            slide.querySelectorAll('.source-pick').forEach(other => {
+                other.classList.toggle('selected', other === button);
+                other.setAttribute('aria-pressed', String(other === button));
+            });
+            const correct = states[index].line === data.error;
+            slide.querySelector('.bug-feedback').textContent = correct                ? '错误行找对了！继续判断右侧的具体错误点。'                : '这行没有造成题目中的错误。沿着程序执行顺序，再检查一次。';
+            slide.querySelector('.bug-locked').hidden = correct;
+            slide.querySelector('.bug-reasons').hidden = !correct;
+            slide.querySelector('.choice-feedback').textContent = '';
+            slide.querySelector('[data-act="fix"]').hidden = true;
+            slide.querySelectorAll('.choice-option').forEach(el => {
+                el.classList.remove('chosen');
+                el.setAttribute('aria-pressed', 'false');
+            });
+        }
+        if (action === 'fix') openModal('修改后的参考代码', data.fix, true);
+        if (action === 'hint') openModal('提示', data.hint);
+        if (action === 'expected') openModal('样例输出', data.expected, true);
+        if (action === 'solution') openModal('参考代码 · 先独立完成再核对', data.solution, true);
+        if (action === 'compare-answer') openModal('怎样选择排序方式', data.answer);
+        if (action === 'summary') openModal('知识回顾', data.answer);
+    });
+});
+async function fullscreen() {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+        byId('fullscreenStatus').textContent = '';
+    }
+    catch {
+        byId('fullscreenStatus').textContent = '当前窗口限制了全屏，请在浏览器打开并按 F11。';
+    }
+}
+document.addEventListener('fullscreenchange', () => {
+    const on = !!document.fullscreenElement;
+    byId('fullscreen').textContent = on ? '退出全屏 F' : '全屏 F';
+    byId('fullscreen').setAttribute('aria-pressed', String(on));
+    fitStage();
+});
+byId('prev').onclick = () => go(current - 1);
+byId('next').onclick = () => go(current + 1);
+byId('contents').onclick = openContents;
+byId('fullscreen').onclick = fullscreen;
+byId('closeModal').onclick = closeModal;
+modal.addEventListener('click', event => {
+    if (event.target === modal) closeModal();
+});
+window.addEventListener('resize', fitStage);
+function toggleEditor() {
+    if (!modal.hidden) closeModal();
+    editing = !editing;
+    document.body.classList.toggle('editing', editing);
+    document.querySelectorAll('[data-edit]').forEach(el => {
+        el.contentEditable = String(editing);
+    });
+    byId('editToggle').classList.toggle('active', editing);
+    byId('editToggle').textContent = editing ? '结束编辑 E · Ctrl+S 保存' : '编辑文字 E';
+}
+function saveEdited() {
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('body').classList.remove('editing');
+    clone.querySelectorAll('[data-edit]').forEach(el => {
+        el.removeAttribute('contenteditable');
+    });
+    clone.querySelector('#modal').hidden = true;
+    clone.querySelector('#editToggle').className = 'edit-toggle';
+    clone.querySelector('#editToggle').textContent = '编辑文字 E';
+    const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], {
+        type: 'text/html;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = lesson.name + '_已编辑.html';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+document.addEventListener('keydown', event => {
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && key === 's' && editing) {
+        event.preventDefault();
+        saveEdited();
+        return;
+    }
+    if (!modal.hidden) {
+        if (key === 'escape') {
+            event.preventDefault();
+            closeModal();
+        }
+        if (key === 'tab') {
+            const focusable = [...modal.querySelectorAll('button:not(:disabled)')];
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
+            else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+        return;
+    }
+    if (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (key === 'f') {
+        event.preventDefault();
+        fullscreen();
+    }
+    if (key === 'e') {
+        event.preventDefault();
+        toggleEditor();
+    }
+    if (key === 'arrowright' || key === 'pagedown') {
+        event.preventDefault();
+        go(current + 1);
+    }
+    if (key === 'arrowleft' || key === 'pageup') {
+        event.preventDefault();
+        go(current - 1);
+    }
+    if (key === 'home') {
+        event.preventDefault();
+        go(0);
+    }
+    if (key === 'end') {
+        event.preventDefault();
+        go(slides.length - 1);
+    }
+    if (event.code === 'Space' && event.target.tagName !== 'BUTTON') {
+        event.preventDefault();
+        const nextStep = slides[current].querySelector('[data-act="step"]:not(:disabled)');
+        if (nextStep) nextStep.click();
+        else go(current + 1);
+    }
+});
+byId('editToggle').onclick = toggleEditor;
+byId('editHotzone').onclick = toggleEditor;
+let editTimer;
+[byId('editHotzone'), byId('editToggle')].forEach(element => {
+    element.addEventListener('mouseenter', () => {
+        clearTimeout(editTimer);
+        byId('editToggle').classList.add('show');
+    });
+    element.addEventListener('mouseleave', () => {
+        editTimer = setTimeout(() => {
+            if (!editing) byId('editToggle').classList.remove('show');
+        }, 400);
+    });
+});
+let touchStart = null;
+stage.addEventListener('touchstart', event => {
+    if (!modal.hidden || event.target.closest('button,[contenteditable="true"]')) return;
+    touchStart = {
+        x: event.changedTouches[0].clientX,
+        y: event.changedTouches[0].clientY
+    };
+}, {
+    passive: true
+});
+stage.addEventListener('touchend', event => {
+    if (!touchStart) return;
+    const dx = event.changedTouches[0].clientX - touchStart.x;
+    const dy = event.changedTouches[0].clientY - touchStart.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+    touchStart = null;
+}, {
+    passive: true
+});
+fitStage();
+go(0);
+
+</script>
+</body>
+</html>

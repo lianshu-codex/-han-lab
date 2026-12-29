@@ -1,0 +1,99 @@
+/* Keep the profile text in the open sky
+   and reserve the lower part of the artwork for the observatory and meadow. */
+.lab-home .lab-hero {
+  --scene-width: min(calc(100vw - 48px), 1600px);
+  --scene-height: max(400px, calc(var(--scene-width) / 2));
+  --scene-image: url('/lab/orbit/ridge.webp');
+  --sky-light: radial-gradient(ellipse 39% 45% at 35% 28%, #f6fbffb8, #effaff77 52%, transparent);
+  --ink: #102d52;
+  --muted: #193959;
+  --pencil: #194590;
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: var(--scene-width);
+  max-width: none;
+  min-height: var(--scene-height);
+  margin-inline: calc(50% - var(--scene-width) / 2);
+  padding: clamp(32px, 4.5vw, 76px) calc(var(--scene-width) * .19) calc(var(--scene-height) * .44);
+  grid-template-columns: minmax(0, 1fr) 33%;
+  gap: clamp(10px, 1.15vw, 18px) 5%;
+  align-content: start;
+  border-radius: 22px;
+  background: var(--sky-light), var(--scene-image) center bottom / cover no-repeat;
+}
+.lab-home .lab-hero h1 { font-size: clamp(3rem, 7.65vw, 7.1rem); }
+.lab-home .lab-hero-description {
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  font-weight: 500;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.lab-home .lab-hero .lab-profile-identity,
+.lab-home .lab-hero .lab-hero-description { text-shadow: 0 1px 4px #fff9; }
+.dark .lab-home .lab-hero {
+  --scene-image: url('/lab/orbit/ridge-night.webp');
+  --sky-light: radial-gradient(ellipse 42% 45% at 33% 29%, #04173799, transparent);
+  --ink: #fffdf7;
+  --muted: #edf5ff;
+  --pencil: #a4ccff;
+}
+.dark .lab-home .lab-hero .lab-profile-identity,
+.dark .lab-home .lab-hero .lab-hero-description { text-shadow: 0 1px 5px #02112d; }
+.dark .lab-hero .glitch-text::after { filter: brightness(1.6); }
+@media (max-width: 700px) {
+  .lab-home .lab-hero {
+    --scene-width: calc(100vw - 36px);
+    --scene-height: clamp(402px, calc(var(--scene-width) * 1.33), 620px);
+    --scene-image: url('/lab/orbit/ridge-small.webp');
+    --sky-light: radial-gradient(ellipse 87% 46% at 34% 24%, #edf9ffad, #edf9ff77 56%, transparent);
+    padding: clamp(26px, 8vw, 50px) 5.5% calc(var(--scene-height) * .44);
+    grid-template-areas: 'title portrait' 'identity portrait' 'description description';
+    grid-template-columns: minmax(0, 1fr) 31%;
+    gap: 12px 2%;
+    border-radius: 16px;
+  }
+  .lab-home .lab-hero h1 { font-size: 10.4vw; }
+  .lab-home .lab-hero-description { margin-top: 4px; max-width: 24em; }
+  .dark .lab-home .lab-hero {
+    --scene-image: url('/lab/orbit/ridge-small-night.webp');
+    --sky-light: radial-gradient(ellipse 85% 48% at 38% 28%, #021c4480, transparent);
+  }
+}
+
+/* Transparent SVG ornaments occupy only the free end of each heading. */
+.home-experience .lab-section-heading { --coast-icon: url('/lab/coast/shore.svg'); }
+.home-courses .lab-section-heading, .archive-hero h1 { --coast-icon: url('/lab/coast/sail.svg'); }
+#resume-preview .lab-section-heading, .section-page-intro { --coast-icon: url('/lab/coast/letter.svg'); }
+.research-byline { --coast-icon: url('/lab/coast/scope.svg'); }
+.lab-home .lab-section-heading, .research-byline, .archive-hero h1, .section-page-intro { position: relative; }
+.lab-home .lab-section-heading::after,
+.research-byline::after, .archive-hero h1::after, .section-page-intro::after {
+  content: '';
+  position: absolute;
+  right: 1%;
+  bottom: 0;
+  width: clamp(86px, 11vw, 145px);
+  height: 72px;
+  background: var(--coast-icon) right bottom / contain no-repeat;
+  pointer-events: none;
+}
+.research-byline::after { width: 88px; height: 59px; bottom: -4px; }
+.archive-hero h1::after { width: min(19vw, 215px); height: clamp(75px, 8.8vw, 116px); bottom: -12px; }
+.section-page-intro::after { width: min(32%, 204px); height: 140px; bottom: 35px; }
+@media (max-width: 700px) {
+  .lab-home .lab-section-heading::after { width: 89px; height: 48px; }
+  .archive-hero h1::after { width: min(31vw, 136px); height: 68px; }
+  .research-byline::after { width: 68px; height: 45px; }
+  .section-page-intro::after { width: 36%; height: 92px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-courses .lab-section-heading::after,
+  .archive-hero h1::after { animation: coast-swell 4s steps(30, end) infinite; }
+}
+@keyframes coast-swell {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  25% { transform: translateY(-3px) rotate(0); }
+  50% { transform: translateY(0) rotate(1.5deg); }
+  75% { transform: translateY(2px) rotate(0); }
+}

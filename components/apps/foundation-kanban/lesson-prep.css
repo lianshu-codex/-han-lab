@@ -1,0 +1,209 @@
+.lesson-prep {
+  --kb-bg: #f4f7fb;
+  --kb-surface: #fff;
+  --kb-soft: #e8eff8;
+  --kb-ink: #18283f;
+  --kb-muted: #52657a;
+  --kb-border: #d6e0ec;
+  --kb-border-strong: #9cb2ce;
+  --kb-green: #245898;
+  --prep-radius: 10px;
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+}
+
+.lesson-prep .kanban-shell {
+  max-width: 1536px;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 56px);
+}
+
+.lesson-prep .prep-topbar {
+  position: static;
+  align-items: center;
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--kb-border);
+}
+
+.prep-topbar h1 {
+  margin: 0;
+  font-size: clamp(1.65rem, 3.6vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.lesson-prep .kb-btn { min-height: 40px; padding-inline: 14px; font-size: .875rem; }
+.lesson-prep .kb-btn:hover { border-color: var(--kb-border-strong); }
+.lesson-prep .kb-btn.primary:hover { background: #1d477c; }
+.lesson-prep :focus-visible { outline: 2px solid var(--kb-green); outline-offset: 3px; }
+
+.lesson-prep .prep-toolbar {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  margin-bottom: 24px;
+  overflow: visible;
+  box-shadow: none;
+}
+
+.lesson-prep .search-box { width: min(100%, 330px); min-width: 0; }
+.lesson-prep .search-box input { width: 100%; min-height: 40px; padding-left: 53px; font-size: .875rem; }
+.lesson-prep .search-box span {
+  inset: 50% auto auto 12px;
+  transform: translateY(-50%);
+  padding: 0;
+  color: var(--kb-muted);
+  font-size: .8125rem;
+}
+.prep-backup { display: flex; flex-wrap: wrap; gap: 8px; }
+.lesson-prep .prep-backup button { width: auto; }
+.prep-save-error { color: var(--kb-red); font-size: .875rem; }
+
+.lesson-prep .kanban-board {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  min-height: 0;
+  padding: 2px 2px 12px;
+}
+
+.lesson-prep .kanban-column {
+  --prep-status: #59768f;
+  --prep-status-bg: #eaf0f6;
+  min-height: min(540px, 64svh);
+  max-height: max(390px, calc(100svh - 210px));
+  border-radius: var(--prep-radius);
+  background: #f8fafd;
+}
+
+.lesson-prep [data-column-id="in-progress"] {
+  --prep-status: #245898;
+  --prep-status-bg: #e6effd;
+}
+
+.lesson-prep [data-column-id="done"] {
+  --prep-status: #30614f;
+  --prep-status-bg: #e9f4ee;
+}
+
+.lesson-prep .column-head {
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: var(--prep-status-bg);
+  border-top: 3px solid var(--prep-status);
+}
+
+.column-head h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.prep-card-count {
+  min-width: 24px;
+  padding: 3px 7px;
+  border-radius: 14px;
+  color: var(--kb-ink);
+  background: var(--kb-surface);
+  font-size: .8125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-prep .column-cards { min-height: 125px; padding: 12px; }
+.lesson-prep .kanban-card { cursor: grab; padding: 14px; }
+.lesson-prep .kanban-card.dragging { cursor: grabbing; }
+.lesson-prep .kanban-card h3 { margin: 0; padding-right: 42px; }
+.prep-card-title {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lesson-prep .prep-card-title { cursor: grab; }
+.prep-card-title:hover { color: var(--kb-green); }
+.lesson-prep .kanban-card p { margin-top: 8px; color: var(--kb-muted); white-space: pre-line; }
+.lesson-prep .kanban-card footer { align-items: baseline; flex-wrap: wrap; }
+.lesson-prep .kanban-card time { font-size: .8125rem; }
+.lesson-prep .kanban-card .overdue { color: var(--kb-red); }
+.lesson-prep .empty-state { margin-top: 8px; color: var(--kb-muted); font-size: .875rem; }
+.lesson-prep .add-card {
+  margin: 0;
+  padding: 12px 16px;
+  border: 0;
+  border-top: 1px solid var(--kb-border);
+  border-radius: 0;
+  background: var(--kb-surface);
+  color: var(--kb-green);
+  font-size: .875rem;
+  text-align: left;
+}
+.lesson-prep .add-card:hover { background: var(--prep-status-bg); }
+
+.prep-dialog {
+  position: fixed;
+  inset: 0 0 0 auto;
+  max-width: none;
+  max-height: none;
+  width: min(480px, 100%);
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--kb-ink);
+  background: var(--kb-surface);
+  box-shadow: var(--kb-shadow);
+}
+.prep-dialog::backdrop { background: #17283e55; }
+.lesson-prep .card-drawer {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 100%;
+  padding: clamp(16px, 3.2vw, 28px);
+  gap: 18px;
+  border: 0;
+  box-shadow: none;
+}
+.drawer-head h2 { margin: 0; font-size: 1.4rem; }
+.lesson-prep .card-drawer label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--kb-muted);
+  font-size: .875rem;
+  font-weight: 600;
+}
+.lesson-prep .card-drawer :is(input, select, textarea) {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  font-weight: 400;
+}
+.prep-drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.prep-drawer-actions .danger { margin-right: auto; }
+
+@media (max-width: 760px) {
+  .lesson-prep .kanban-shell { padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
+  .lesson-prep .prep-toolbar { margin-bottom: 18px; }
+  .lesson-prep .search-box { width: 100%; }
+  .lesson-prep .kanban-board {
+    grid-template-columns: none;
+    grid-auto-columns: min(84vw, 330px);
+    overscroll-behavior-inline: contain;
+  }
+  .lesson-prep .kanban-column { min-height: 350px; max-height: max(390px, calc(100svh - 180px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-prep .kanban-card:hover,
+  .lesson-prep .kanban-card.dragging { transform: none; }
+}

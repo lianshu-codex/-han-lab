@@ -1,0 +1,2248 @@
+<!doctype html>
+<!--
+Python while 循环教学课件；双击打开，无网络依赖。
+固定舞台与执行状态机相互独立，修改代码示例时需要同步修改状态机。
+-->
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>初识 while 循环｜5 页交互课件</title>
+        <style>
+:root {
+    --pink: #FE90E8;
+    --blue: #C0F7FE;
+    --green: #99E885;
+    --yellow: #F7CB46;
+    --cream: #FFDC8B;
+    --black: #000000;
+    --white: #FFFFFF;
+    --offwhite: #FFFDF5;
+    --border: 4px solid var(--black);
+    --shadow: 8px 8px 0px var(--black);
+    --shadow-sm: 4px 4px 0px var(--black);
+    --radius: 0px;
+    --radius-sm: 4px;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    background: var(--offwhite);
+    color: var(--black);
+}
+/* Slide container */
+.slides-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    padding: 60px;
+    overflow: hidden;
+}
+.slide.active {
+    display: flex;
+}
+/* Dot grid background pattern */
+.dot-grid {
+    background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+/* Navigation */
+.nav-controls {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    gap: 12px;
+    z-index: 1000;
+}
+.nav-btn {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+}
+.nav-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nav-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+}
+.slide-counter {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 3px solid var(--black);
+    background: var(--white);
+    padding: 10px 18px;
+    box-shadow: var(--shadow-sm);
+}
+/* ============ UTILITY COMPONENTS ============ */
+.nb-card {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+.nb-card-flat {
+    border: var(--border);
+    background: var(--white);
+}
+.nb-label {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 6px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+.nb-label-pink {
+    background: var(--pink);
+}
+.nb-label-blue {
+    background: var(--blue);
+}
+.nb-label-green {
+    background: var(--green);
+}
+.nb-label-yellow {
+    background: var(--yellow);
+}
+.nb-label-cream {
+    background: var(--cream);
+}
+.nb-btn {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 14px 32px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.nb-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nb-heading-xl {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+.nb-heading-lg {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 64px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.nb-heading-md {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.5vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.nb-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.6;
+    font-weight: 500;
+}
+.nb-mono {
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+}
+/* Decorative elements */
+.deco-circle {
+    border-radius: 50%;
+    border: var(--border);
+}
+.deco-square {
+    border: var(--border);
+}
+.tilt-left {
+    transform: rotate(-8deg);
+}
+.tilt-right {
+    transform: rotate(8deg);
+}
+.corner-bracket {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--black);
+}
+.corner-bracket.tl {
+    border-right: none;
+    border-bottom: none;
+    top: 0;
+    left: 0;
+}
+.corner-bracket.tr {
+    border-left: none;
+    border-bottom: none;
+    top: 0;
+    right: 0;
+}
+.corner-bracket.bl {
+    border-right: none;
+    border-top: none;
+    bottom: 0;
+    left: 0;
+}
+.corner-bracket.br {
+    border-left: none;
+    border-top: none;
+    bottom: 0;
+    right: 0;
+}
+/* ============ SLIDE 1: TITLE HERO ============ */
+.slide-1 {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+}
+.slide-1 .hero-frame {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    border: var(--border);
+    background: var(--offwhite);
+    padding: 60px;
+    box-shadow: var(--shadow);
+}
+.slide-1 .hero-label {
+    margin-bottom: 24px;
+}
+.slide-1 .hero-title {
+    margin-bottom: 32px;
+}
+.slide-1 .hero-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 500px;
+}
+.slide-1 .deco-pink-rect {
+    position: absolute;
+    top: -30px;
+    right: 80px;
+    width: 100px;
+    height: 100px;
+    background: var(--pink);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(12deg);
+}
+.slide-1 .deco-green-circle {
+    position: absolute;
+    bottom: 60px;
+    right: 120px;
+    width: 60px;
+    height: 60px;
+    background: var(--green);
+    border: var(--border);
+    border-radius: 50%;
+}
+.slide-1 .deco-yellow-bar {
+    /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
+         the content area so it never collides with the subtitle. */
+    position: absolute;
+    bottom: -18px;
+    left: 80px;
+    width: 140px;
+    height: 36px;
+    background: var(--yellow);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-3deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 5;
+}
+.slide-1 .deco-dots {
+    position: absolute;
+    top: 60px;
+    left: 60px;
+    width: 120px;
+    height: 80px;
+    background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.4;
+}
+/* ============ SLIDE 2: TWO COLUMN INTRO ============ */
+.slide-2 {
+    background: var(--blue);
+    flex-direction: row;
+    gap: 48px;
+    align-items: center;
+}
+.slide-2 .col-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.slide-2 .col-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.slide-2 .intro-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+.slide-2 .intro-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+.slide-2 .intro-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-2 .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 3px solid var(--black);
+    padding: 10px 20px;
+    background: var(--yellow);
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* ============ SLIDE 3: THREE FEATURE CARDS ============ */
+.slide-3 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-3 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-3 .cards-row {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+}
+.slide-3 .feature-card {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+.slide-3 .feature-icon {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--black);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+.slide-3 .icon-pink {
+    background: var(--pink);
+}
+.slide-3 .icon-blue {
+    background: var(--blue);
+}
+.slide-3 .icon-green {
+    background: var(--green);
+}
+.slide-3 .feature-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+.slide-3 .feature-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-3 .card-deco {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+}
+/* ============ SLIDE 4: CHART / DATA ============ */
+.slide-4 {
+    background: var(--green);
+    flex-direction: column;
+    justify-content: center;
+    /* Reserve space for the shadow + the bottom-fixed nav chrome
+         so the chart-frame never butts up against the slide edge. */
+    padding-bottom: 110px;
+}
+.slide-4 .chart-frame {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    padding: 32px 40px;
+    width: calc(100% - 16px);
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Cap the frame so it always fits inside the slide content area
+         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+}
+.slide-4 .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.slide-4 .chart-legend {
+    display: flex;
+    gap: 16px;
+}
+.slide-4 .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+.slide-4 .legend-swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--black);
+}
+/* Chart body — chart on the left, stat boxes stacked on the right.
+       This is a flex row that fills the remaining space below the header. */
+.slide-4 .chart-body {
+    display: flex;
+    gap: 32px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    width: 100%;
+}
+/* SVG Chart — fills the left side of chart-body. Width auto-derives
+       from viewBox aspect; flex-1 lets it claim available width. */
+.chart-svg {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+}
+/* Data column — vertical stack of stat boxes on the right. */
+.slide-4 .data-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 0;
+}
+.slide-4 .data-box {
+    flex: 1 1 0;
+    min-height: 0;
+    border: 3px solid var(--black);
+    background: var(--cream);
+    padding: 18px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+.slide-4 .data-box .data-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+}
+.slide-4 .data-box .data-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+/* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
+.slide-5 {
+    background: var(--pink);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+.slide-5 .quote-frame {
+    border: var(--border);
+    background: var(--white);
+    padding: 60px 80px;
+    box-shadow: var(--shadow);
+    max-width: 1000px;
+    position: relative;
+}
+.slide-5 .quote-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 3.5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+.slide-5 .quote-author {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.slide-5 .deco-quote-marks {
+    position: absolute;
+    top: -30px;
+    left: 40px;
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--yellow);
+    -webkit-text-stroke: 3px var(--black);
+}
+.slide-5 .deco-stripes {
+    position: absolute;
+    bottom: 60px;
+    right: 60px;
+    width: 80px;
+    height: 80px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--black),
+        var(--black) 4px,
+        var(--green) 4px,
+        var(--green) 12px
+      );
+    border: 3px solid var(--black);
+}
+/* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
+.slide-6 {
+    background: var(--yellow);
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+}
+.slide-6 .split-visual {
+    flex: 1;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+}
+.slide-6 .split-visual .visual-box {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    border: 4px solid var(--white);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.slide-6 .split-visual .visual-box::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 100%;
+    height: 100%;
+    background: var(--blue);
+    border: 4px solid var(--white);
+    z-index: -1;
+}
+.slide-6 .split-visual .visual-label {
+    /* Top-right of the dark panel so it never collides with the
+         fixed slide-counter pill at bottom-left of the viewport. */
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    border: 3px solid var(--white);
+    background: var(--green);
+    color: var(--black);
+    padding: 8px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    transform: rotate(-4deg);
+}
+.slide-6 .split-content {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--offwhite);
+    border-left: var(--border);
+}
+.slide-6 .content-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.slide-6 .content-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-6 .content-list .list-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+}
+/* ============ SLIDE 7: TIMELINE / PROCESS ============ */
+.slide-7 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-7 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-7 .timeline {
+    display: flex;
+    gap: 0;
+    width: 100%;
+}
+.slide-7 .timeline-step {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    margin-right: -4px;
+}
+.slide-7 .timeline-step:first-child {
+    background: var(--blue);
+}
+.slide-7 .timeline-step:nth-child(2) {
+    background: var(--pink);
+}
+.slide-7 .timeline-step:nth-child(3) {
+    background: var(--green);
+}
+.slide-7 .timeline-step:nth-child(4) {
+    background: var(--yellow);
+    margin-right: 0;
+}
+.slide-7 .step-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.6;
+}
+.slide-7 .step-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.slide-7 .step-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-7 .step-connector {
+    position: absolute;
+    top: 50%;
+    right: -28px;
+    width: 28px;
+    height: 4px;
+    background: var(--black);
+    z-index: 10;
+    transform: translateY(-50%);
+}
+/* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
+.slide-8 {
+    background: var(--blue);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-8 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-8 .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+}
+.slide-8 .stat-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    position: relative;
+}
+.slide-8 .stat-card:nth-child(odd) {
+    transform: rotate(-2deg);
+}
+.slide-8 .stat-card:nth-child(even) {
+    transform: rotate(2deg);
+}
+.slide-8 .stat-number {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 64px);
+    line-height: 1;
+    margin-bottom: 12px;
+}
+.slide-8 .stat-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-8 .stat-deco {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--black);
+}
+/* ============ SLIDE 9: TEAM / GRID ============ */
+.slide-9 {
+    background: var(--cream);
+    flex-direction: column;
+    justify-content: center;
+    /* Extra bottom padding so the second card row clears the fixed
+         slide-counter (bottom-left) and nav-controls (bottom-right). */
+    padding-bottom: 110px;
+}
+.slide-9 .slide-header {
+    margin-bottom: 32px;
+}
+.slide-9 .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+.slide-9 .team-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.slide-9 .team-avatar {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--black);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+.slide-9 .team-card:nth-child(2) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-card:nth-child(3) .team-avatar {
+    background: var(--green);
+}
+.slide-9 .team-card:nth-child(4) .team-avatar {
+    background: var(--yellow);
+}
+.slide-9 .team-card:nth-child(5) .team-avatar {
+    background: var(--pink);
+}
+.slide-9 .team-card:nth-child(6) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+}
+.slide-9 .team-role {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-9 .team-bio {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+}
+/* ============ SLIDE 10: CLOSING ============ */
+.slide-10 {
+    background: var(--black);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+}
+.slide-10 .close-frame {
+    border: 4px solid var(--white);
+    background: var(--black);
+    padding: 60px 80px;
+    box-shadow: 12px 12px 0px var(--yellow);
+    position: relative;
+}
+.slide-10 .close-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 24px;
+}
+.slide-10 .close-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 40px;
+}
+.slide-10 .close-btn {
+    display: inline-block;
+    border: 3px solid var(--white);
+    padding: 16px 40px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: 6px 6px 0px var(--white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.slide-10 .close-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px var(--white);
+}
+.slide-10 .deco-star {
+    position: absolute;
+    top: -20px;
+    right: 60px;
+    width: 50px;
+    height: 50px;
+    background: var(--pink);
+    border: 3px solid var(--white);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-10 .deco-dots-bottom {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 100px;
+    height: 100px;
+    background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
+    background-size: 16px 16px;
+    opacity: 0.3;
+}
+/* Responsive adjustments */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    font-size: 20pt;
+}
+body {
+    font-family: var(--font), 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+}
+.deck-stage {
+    --slide-bg: var(--paper);
+}
+.slide {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    min-height: 0;
+    padding: 62px 88px 130px;
+    transform: none;
+    background: var(--paper);
+    display: block;
+    transition: opacity 1.2s ease, visibility 1.2s;
+    color: var(--ink);
+}
+.slide.active {
+    display: block;
+    transform: none;
+}
+.slide:not(.active) {
+    pointer-events: none;
+}
+button, select {
+    font-family: inherit;
+    font-size: 20pt;
+}
+button {
+    padding: 13px 22px;
+    border: 2px solid var(--ink);
+    background: var(--action);
+    color: var(--action-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+button:focus-visible, select:focus-visible {
+    outline: 5px solid var(--active);
+    outline-offset: 4px;
+}
+.chrome {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20pt;
+    align-items: center;
+}
+.course-tag {
+    padding: 8px 18px;
+    background: var(--soft);
+    font-weight: 700;
+}
+.lesson h2 {
+    font-size: 62px;
+    line-height: 1.2;
+    margin: 30px 0 38px;
+    color: var(--ink);
+}
+.lesson h3 {
+    font-size: 34px;
+    line-height: 1.4;
+    margin: 0 0 22px;
+}
+.lesson p, .lesson li {
+    font-size: 20pt;
+    color: var(--ink);
+    line-height: 1.7;
+}
+.layout-two {
+    display: grid;
+    grid-template-columns: 850px 840px;
+    gap: 54px;
+    align-items: start;
+}
+.panel {
+    padding: 32px;
+    background: var(--panel);
+    border: 3px solid var(--edge);
+}
+.code-list {
+    margin: 24px 0 0;
+}
+.code-row {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    border-left: 6px solid transparent;
+}
+.code-row strong {
+    width: 54px;
+    color: var(--muted);
+    font-size: 20pt;
+    font-weight: 400;
+    text-align: center;
+}
+.code-row code {
+    white-space: pre;
+    font-family: Consolas, monospace;
+    font-size: 38px;
+    line-height: 1.7;
+}
+.code-row.current {
+    background: var(--active);
+    color: var(--ink);
+    border-left-color: var(--ink);
+}
+.code-row.chosen {
+    background: var(--soft);
+    border-left-color: var(--edge);
+}
+.part-tabs {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+.part-tabs button {
+    flex: 1;
+    padding: 14px 10px;
+}
+.explanation {
+    margin-top: 20px;
+    padding: 22px 26px;
+    border: 2px solid var(--edge);
+    min-height: 130px;
+}
+.part-number {
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 12px 0 28px;
+}
+.part-focus h3 {
+    font-size: 44px;
+    margin-bottom: 24px;
+}
+.part-focus .syntax {
+    font: 40px/1.6 Consolas, monospace;
+    margin-bottom: 28px;
+}
+.part-focus .prompt {
+    font-size: 20pt;
+    margin: 30px 0;
+}
+.part-focus {
+    min-height: 590px;
+}
+.small-note {
+    margin-top: 28px;
+}
+.sim-controls {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+.simulation .panel {
+    min-height: 640px;
+}
+.sim-status {
+    min-height: 100px;
+    margin-top: 30px;
+}
+.state-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.state-box {
+    border: 2px solid var(--edge);
+    padding: 24px;
+    min-height: 170px;
+}
+.state-label {
+    font-size: 20pt;
+}
+.state-value {
+    display: block;
+    font: 700 68px/1.2 Consolas, monospace;
+    margin-top: 18px;
+}
+.output {
+    margin-top: 28px;
+    border: 2px solid var(--edge);
+    padding: 22px 24px;
+    min-height: 150px;
+}
+.output-values {
+    font: 38px/1.6 Consolas, monospace;
+    min-height: 65px;
+    padding-top: 12px;
+}
+.question {
+    margin-top: 24px;
+}
+.question button {
+    margin-top: 14px;
+}
+.answer {
+    visibility: hidden;
+    min-height: 65px;
+    padding-top: 16px;
+    font-size: 20pt;
+    line-height: 1.5;
+}
+.answer.open {
+    visibility: visible;
+}
+.nav {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    font-size: 20pt;
+}
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.nav button {
+    padding: 9px 20px;
+}
+.cover {
+    padding: 0;
+}
+.cover .cover-sub {
+    font-size: 20pt;
+    line-height: 1.8;
+}
+.concepts {
+    display: flex;
+    gap: 18px;
+    font-size: 20pt;
+    margin-top: 34px;
+}
+.concepts span {
+    padding: 10px 16px;
+    background: var(--soft);
+}
+.number-art {
+    position: absolute;
+    right: 105px;
+    top: 270px;
+    width: 620px;
+    text-align: center;
+}
+.number-art .range {
+    font: 800 144px/1.2 'Space Grotesk', Consolas, sans-serif;
+    letter-spacing: -7px;
+}
+.number-art .dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+}
+.number-art .dots span {
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    font: 40px Consolas;
+}
+.cover-footer {
+    position: absolute;
+    left: 110px;
+    bottom: 165px;
+    font-size: 20pt;
+    line-height: 1.7;
+}
+.cover .meta {
+    font-size: 20pt;
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide {
+        transition-duration: .2s;
+    }
+}
+@media print {
+    .nav {
+        display: none;
+    }
+    .answer {
+        visibility: visible;
+    }
+}
+:root {
+    --paper: #FFFDF5;
+    --ink: #000;
+    --panel: #fff;
+    --edge: #000;
+    --font: 'Inter';
+    --action: #F7CB46;
+    --action-ink: #000;
+    --active: #F7CB46;
+    --soft: #C0F7FE;
+    --accent: #000;
+    --muted: #555;
+}
+.slide-1 {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+}
+.slide-1.active {
+    display: flex;
+}
+.slide-1 .hero-frame {
+    width: 1700px;
+    max-width: none;
+    height: 730px;
+    padding: 76px;
+}
+.slide-1 .hero-label {
+    font-size: 20pt;
+    margin-bottom: 54px;
+}
+.slide-1 .hero-title {
+    font-size: 95px;
+    line-height: 1.35;
+    max-width: 1000px;
+    text-transform: none;
+}
+.slide-1 .hero-subtitle {
+    font-size: 20pt;
+    line-height: 1.8;
+    max-width: 910px;
+}
+.slide-1 .deco-yellow-bar {
+    width: 320px;
+    height: 56px;
+    font-size: 20pt;
+    bottom: -26px;
+}
+.slide-1 .deco-green-circle {
+    bottom: 50px;
+    right: 35px;
+}
+.number-art {
+    top: 350px;
+    right: 140px;
+    width: 550px;
+}
+.number-art .range {
+    font-size: 112px;
+    letter-spacing: -5px;
+}
+.number-art .dots span {
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+.number-art .cover-sub {
+    margin-top: 30px;
+    font-size: 20pt;
+}
+.panel, .state-box, .output {
+    box-shadow: 7px 7px #000;
+}
+.course-tag {
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+button {
+    box-shadow: 4px 4px #000;
+}
+.part-focus {
+    background: var(--green);
+}
+.nav button {
+    background: #fff;
+}
+
+[hidden] { display: none !important; }
+#bug-points { margin-top: 28px; }
+.practice-steps { margin: 22px 0 22px 36px; padding: 0; }
+#solution-toggle { margin-top: 24px; }
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle, .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const button = document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.className = 'deck-ink-button';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        const anchor = stage.querySelector('[data-deck-ink-anchor]');
+        if (anchor) {
+            anchor.after(button);
+        } else {
+            button.classList.add('deck-ink-floating');
+            stage.append(button);
+        }
+
+        stage.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+    </head>
+    <body>
+        <div class="deck-viewport">
+            <main class="deck-stage">
+                <!-- === 第1页：输出1～100的重复任务 === -->
+                <section class="slide slide-1 active">
+                    <div class="deco-dots"></div>
+                    <div class="hero-frame">
+                        <div class="corner-bracket tl"></div>
+                        <div class="corner-bracket tr"></div>
+                        <div class="corner-bracket bl"></div>
+                        <div class="corner-bracket br"></div>
+                        <div class="nb-label hero-label">PYTHON / 第19课</div>
+                        <h1 class="nb-heading-xl hero-title">从1到100<br>认识 while 循环</h1>
+                        <p class="hero-subtitle">怎样让电脑自动输出1～100？<br>从一个重复任务开始，读懂程序的执行规律。</p>
+                        <div class="deco-pink-rect"></div>
+                        <div class="deco-green-circle"></div>
+                        <div class="deco-yellow-bar">观察 → 预测 → 验证</div>
+                    </div>
+                    <div class="number-art">
+                        <div class="range">1 → 100</div>
+                        <div class="dots">
+                            <span>1</span>
+                            <span>2</span>
+                            <span>3</span>
+                            <span>…</span></div>
+                        <p class="cover-sub">一次写好，让程序重复执行。</p>
+                    </div>
+                </section>
+                <!-- === 第2页：用三个问题建立计数型 while 的基础格式 === -->
+                <!-- === 三个部分，拼成完整程序 === -->
+                <section class="slide lesson parts" aria-label="三个部分，拼成完整程序">
+                    <div class="chrome">
+                        <span class="course-tag">while 基础格式</span>
+                        <span>PYTHON / 第19课</span></div>
+                    <h2>三个部分，拼成完整程序</h2>
+                    <div class="layout-two">
+                        <div class="panel">
+                            <h3>先从输出1～5开始观察</h3>
+                            <div class="code-list">
+                                <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+                                <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+                                <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+                                <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+                            </div>
+                            <div class="part-tabs">
+                                <button data-act="part" data-part="0">初始化变量</button>
+                                <button data-act="part" data-part="1">比较表达式</button>
+                                <button data-act="part" data-part="2">更新变量</button></div>
+                            <div class="explanation" id="part-explanation">先选择一个部分，找到它在程序中的位置。</div>
+                        </div>
+                        <article class="panel part-focus">
+                            <div class="part-number" id="part-number">01 → 03</div>
+                            <h3 id="part-title">从哪里开始？什么时候继续？</h3>
+                            <div class="syntax" id="part-syntax">每轮怎样变化？</div>
+                            <p class="prompt" id="part-prompt">三个问题，对应计数型循环的三个部分。</p>
+                            <p id="part-note">print(i) 是要重复执行的任务。</p>
+                        </article>
+                    </div>
+                </section>
+                <!-- === 第3页：判断、输出、更新分开执行，避免一次点击掩盖变量变化 === -->
+                <!-- === 逐行执行，观察变量与输出 === -->
+                <section class="slide lesson simulation" aria-label="逐行执行，观察变量与输出">
+                    <div class="chrome">
+                        <span class="course-tag">先预测，再逐步验证</span>
+                        <span>PYTHON / 第19课</span></div>
+                    <h2>输出5以后，程序还会做什么？</h2>
+                    <div class="layout-two">
+                        <div class="panel">
+                            <h3>每次只关注正在执行的一行</h3>
+                            <div class="code-list">
+                                <div class="code-row" data-line="0"><strong>1</strong><code>i = 1</code></div>
+                                <div class="code-row" data-line="1"><strong>2</strong><code>while i &lt;= 5:</code></div>
+                                <div class="code-row" data-line="2"><strong>3</strong><code>    print(i)</code></div>
+                                <div class="code-row" data-line="3"><strong>4</strong><code>    i = i + 1</code></div>
+                            </div>
+                            <div class="sim-controls">
+                                <button data-act="step">下一步</button>
+                                <button data-act="round">执行一轮</button>
+                                <button data-act="reset">重置</button></div>
+                            <p class="sim-status" id="sim-status" aria-live="polite">尚未执行。先猜一猜：第一行会做什么？</p>
+                        </div>
+                        <div>
+                            <div class="state-grid">
+                                <div class="state-box">
+                                    <span class="state-label">当前变量 i</span><strong class="state-value" id="variable">—</strong></div>
+                                <div class="state-box">
+                                    <span class="state-label">最近一次判断</span><strong class="state-value" id="condition">—</strong></div>
+                            </div>
+                            <div class="output">
+                                <span class="state-label">已经输出的内容</span>
+                                <div class="output-values" id="output">尚无输出</div>
+                            </div>
+                            <div class="question">
+                                <p>最后一次输出的数，和退出时的 i 一样吗？</p>
+                                <button data-act="answer" aria-expanded="false">点击揭晓</button>
+                                <div class="answer" aria-hidden="true">最后输出5；更新到6后，再判断并退出。因此退出时 i = 6。</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="slide lesson" aria-label="找出循环停不下来的原因">
+                    <div class="chrome">
+                        <span class="course-tag">代码纠错</span>
+                        <span>PYTHON / WHILE</span>
+                    </div>
+                    <h2>为什么程序一直输出 1？</h2>
+                    <div class="layout-two">
+                        <div class="panel">
+                            <h3>目标是依次输出 1、2、3</h3>
+                            <div class="code-list">
+                                <div class="code-row"><strong>1</strong><code>i = 1</code></div>
+                                <div class="code-row"><strong>2</strong><code>while i &lt;= 3:</code></div>
+                                <div class="code-row"><strong>3</strong><code>    print(i)</code></div>
+                                <div class="code-row"><strong>4</strong><code>    i = i</code></div>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h3>先选具体的错误行</h3>
+                            <div class="sim-controls" aria-label="选择错误行">
+                                <button data-bug-line="1">第 1 行</button>
+                                <button data-bug-line="2">第 2 行</button>
+                                <button data-bug-line="3">第 3 行</button>
+                                <button data-bug-line="4">第 4 行</button>
+                            </div>
+                            <div id="bug-points" hidden>
+                                <h3>再选这一行的错误点</h3>
+                                <div class="sim-controls">
+                                    <button data-bug-point="same">i 没有变大</button>
+                                    <button data-bug-point="indent">缩进多了一层</button>
+                                </div>
+                            </div>
+                            <p id="bug-feedback" class="sim-status" aria-live="polite">想一想，每轮结束时 i 应该怎样变化？</p>
+                        </div>
+                    </div>
+                </section>
+                <section class="slide lesson" aria-label="从输出连续整数到输出偶数">
+                    <div class="chrome">
+                        <span class="course-tag">编程实战</span>
+                        <span>PYTHON / WHILE</span>
+                    </div>
+                    <h2>让程序输出 2、4、6、8、10</h2>
+                    <div class="layout-two">
+                        <div class="panel">
+                            <h3>独立写出一个 while 循环</h3>
+                            <ol class="practice-steps">
+                                <li>变量从哪个数开始？</li>
+                                <li>变量满足什么条件才继续输出？</li>
+                                <li>每一轮要增加多少？</li>
+                            </ol>
+                            <p>先自己写，运行后核对五个输出。</p>
+                            <button id="solution-toggle" aria-expanded="false" aria-controls="solution">查看参考代码</button>
+                        </div>
+                        <div id="solution" class="panel" hidden>
+                            <h3>一份参考写法</h3>
+                            <div class="code-list">
+                                <div class="code-row"><strong>1</strong><code>i = 2</code></div>
+                                <div class="code-row"><strong>2</strong><code>while i &lt;= 10:</code></div>
+                                <div class="code-row"><strong>3</strong><code>    print(i)</code></div>
+                                <div class="code-row"><strong>4</strong><code>    i += 2</code></div>
+                            </div>
+                            <p>输出 10 后，i 更新为 12。下一次判断为 False，循环退出。</p>
+                        </div>
+                    </div>
+                </section>
+                <nav class="nav" aria-label="翻页导航">
+                    <button id="demo-fullscreen" data-deck-ink-anchor type="button" aria-pressed="false">全屏 F</button>
+<button data-act="home">回到封面</button>
+                    <div class="nav-buttons">
+                        <button data-act="prev">← 上一页</button>
+                        <span id="page-count">1 / 5</span>
+                        <button data-act="next">下一页 →</button></div>
+                </nav>
+            </main>
+        </div>
+        <script>
+// 固定舞台与设计尺寸绑定；整体缩放能保留代码缩进和投影时的对齐关系。
+const slides = [...document.querySelectorAll('.slide')];
+const stage = document.querySelector('.deck-stage');
+const data = [    {
+    title: '从1到100，认识while循环'
+},    {
+    title: '三个部分，拼成完整程序'
+},    {
+    title: '逐步观察变量与输出'
+}, {
+    title: '代码纠错'
+}, {
+    title: '编程实战'
+}];
+let current = 0;
+let value = null;
+let phase = 'init';
+let lastCheck = null;
+let output = [];
+let lastLine = -1;
+let note = '尚未执行。先猜一猜：第一行会做什么？';
+function fit() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const left = (innerWidth - 1920 * scale) / 2;
+    const top = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+}
+addEventListener('resize', fit);
+fit();
+function go(index) {
+    current = Math.min(slides.length - 1, Math.max(0, index));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    document.querySelector('#page-count').textContent = `${current + 1} / ${slides.length}`;
+    document.querySelector('[data-act="prev"]').disabled = current === 0;
+    document.querySelector('[data-act="next"]').disabled = current === slides.length - 1;
+}
+function render() {
+    document.querySelector('#variable').textContent = value === null ? '—' : String(value);
+    document.querySelector('#condition').textContent = lastCheck === null ? '—' : (lastCheck ? 'True' : 'False');
+    document.querySelector('#output').textContent = output.length ? output.join('  ') : '尚无输出';
+    document.querySelector('#sim-status').textContent = note;
+    slides[2].querySelectorAll('.code-row').forEach((row, i) => {
+        row.classList.toggle('current', i === lastLine);
+    });
+    slides[2].querySelectorAll('[data-act="step"], [data-act="round"]').forEach(button => {
+        button.disabled = phase === 'done';
+    });
+}
+function step() {
+    if (phase === 'done') return;
+    if (phase === 'init') {
+        value = 1;
+        lastLine = 0;
+        phase = 'check';
+        note = '初始化：把开始值1保存给变量i。这一步只执行一次。';
+    }
+    else if (phase === 'check') {
+        lastLine = 1;
+        lastCheck = value <= 5;
+        phase = lastCheck ? 'print' : 'done';
+        note = lastCheck            ? `判断：${value} <= 5 成立，接下来执行循环体。`            : `判断：${value} <= 5 不成立，退出循环，不再输出或更新。`;
+    }
+    else if (phase === 'print') {
+        lastLine = 2;
+        output.push(value);
+        phase = 'update';
+        note = `输出：把当前值${value}显示出来。这一步还没有改变变量。`;
+    }
+    else {
+        lastLine = 3;
+        const old = value;
+        value = old + 1;
+        phase = 'check';
+        note = `更新：读取旧值${old}，加1，保存新值${value}。接着回到while重新判断。`;
+    }
+    render();
+}
+function round() {
+    // 一轮结束后停在下一次判断前，便于学生区分“更新到6”和“判断后退出”。
+    if (phase === 'init') step();
+    if (phase === 'check') step();
+    if (phase === 'print') step();
+    if (phase === 'update') step();
+}
+function reset() {
+    value = null;
+    phase = 'init';
+    lastCheck = null;
+    output = [];
+    lastLine = -1;
+    note = '尚未执行。先猜一猜：第一行会做什么？';
+    const answer = document.querySelector('.answer');
+    answer.classList.remove('open');
+    answer.setAttribute('aria-hidden', 'true');
+    const button = document.querySelector('[data-act="answer"]');
+    button.textContent = '点击揭晓';
+    button.setAttribute('aria-expanded', 'false');
+    render();
+}
+const parts = [    {
+    line: 0,
+    number: '01',
+    title: '初始化变量',
+    syntax: 'i = 1',
+    prompt: '从哪里开始？',
+    note: '位置：while之前。执行次数：一次。',
+    explanation: '把开始值1保存给变量i。它在循环开始前完成，不会每轮重新执行。'
+},    {
+    line: 1,
+    number: '02',
+    title: '比较表达式',
+    syntax: 'i <= 5',
+    prompt: '现在这个数，还应该输出吗？',
+    note: '每一轮开始前，都要重新判断。',
+    explanation: '条件成立才进入循环体；条件不成立就退出。while这一行末尾需要英文冒号。'
+},    {
+    line: 3,
+    number: '03',
+    title: '更新变量',
+    syntax: 'i = i + 1',
+    prompt: '怎样得到下一个数？',
+    note: '位置：本例的循环体内，与print(i)同级缩进。',
+    explanation: '读取旧值，计算旧值加1，再把新值保存回i。这是赋值，不是数学等式。'
+}];
+function choosePart(index) {
+    const part = parts[index];
+    slides[1].querySelectorAll('.code-row').forEach((row, i) => {
+        row.classList.toggle('chosen', i === part.line);
+    });
+    for (const key of ['number', 'title', 'syntax', 'prompt', 'note', 'explanation']) {
+        document.querySelector(`#part-${key}`).textContent = part[key];
+    }
+}
+stage.addEventListener('click', event => {
+    const button = event.target.closest('[data-act]');
+    if (!button || button.disabled) return;
+    const action = button.dataset.act;
+    if (action === 'next') go(current + 1);
+    else if (action === 'prev') go(current - 1);
+    else if (action === 'home') go(0);
+    else if (action === 'jump') go(Number(button.dataset.page));
+    else if (action === 'step') step();
+    else if (action === 'round') round();
+    else if (action === 'reset') reset();
+    else if (action === 'part') choosePart(Number(button.dataset.part));
+    else if (action === 'answer') {
+        const answer = document.querySelector('.answer');
+        const open = answer.classList.toggle('open');
+        answer.setAttribute('aria-hidden', String(!open));
+        button.setAttribute('aria-expanded', String(open));
+        button.textContent = open ? '收起答案' : '点击揭晓';
+    }
+});
+addEventListener('keydown', event => {
+    if (event.target.closest('input,textarea,select,[contenteditable=true]')) return;
+    if (event.key === ' ' && event.target.closest('button')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        go(current + 1);
+    }
+    else if (['ArrowLeft', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        go(current - 1);
+    }
+    else if (event.key === 'Home') go(0);
+    else if (event.key === 'End') go(slides.length - 1);
+});
+// 暴露只读状态与课堂同一执行入口，让测试结果确实覆盖教师点击使用的过程。
+window.previewAPI = {
+    go,
+    step,
+    round,
+    reset,
+    get state() {
+        return {
+            value,
+            phase,
+            lastCheck,
+            output: [...output],
+            lastLine
+        };
+    }
+};
+render();
+go(0);
+</script>
+
+<script>
+const fullscreenControl = document.getElementById('demo-fullscreen');
+async function toggleDemoFullscreen() {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch {
+        fullscreenControl.textContent = '请使用浏览器全屏';
+    }
+}
+fullscreenControl.addEventListener('click', toggleDemoFullscreen);
+document.addEventListener('fullscreenchange', () => {
+    const active = Boolean(document.fullscreenElement);
+    fullscreenControl.setAttribute('aria-pressed', String(active));
+    fullscreenControl.textContent = active ? '退出全屏 F' : '全屏 F';
+    window.dispatchEvent(new Event('resize'));
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'f' || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.target.closest?.('input, select, textarea, [contenteditable]')) return;
+    event.preventDefault();
+    toggleDemoFullscreen();
+});
+</script>
+
+<script>
+const bugFeedback = document.getElementById('bug-feedback');
+const bugPoints = document.getElementById('bug-points');
+document.querySelectorAll('[data-bug-line]').forEach(button => {
+    button.addEventListener('click', () => {
+        const correct = button.dataset.bugLine === '4';
+        bugPoints.hidden = !correct;
+        bugFeedback.textContent = correct ? '找到了第 4 行。现在判断这一行哪里写错了。'
+            : '这一行可以保留。再看看哪一行负责更新 i。';
+    });
+});
+document.querySelectorAll('[data-bug-point]').forEach(button => {
+    button.addEventListener('click', () => {
+        bugFeedback.textContent = button.dataset.bugPoint === 'same'
+            ? '正确。改为 i += 1，i 就会在每次输出后加 1。'
+            : '这行和 print(i) 都在循环体内，缩进正确。再看看 i 的值。';
+    });
+});
+const solutionToggle = document.getElementById('solution-toggle');
+const solution = document.getElementById('solution');
+solutionToggle.addEventListener('click', () => {
+    solution.hidden = !solution.hidden;
+    solutionToggle.setAttribute('aria-expanded', String(!solution.hidden));
+    solutionToggle.textContent = solution.hidden ? '查看参考代码' : '收起参考代码';
+});
+</script>
+</body>
+</html>

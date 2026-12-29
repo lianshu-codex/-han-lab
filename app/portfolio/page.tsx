@@ -1,58 +1,68 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { WorkList } from './WorkList';
-import { apps, agents, games } from './web-works';
-import { StarfieldBackground } from '../../components/upstream/StarfieldBackground';
+import { CoursePhotoWall } from './CoursePhotoWall';
+import { usePortfolioMotion } from '../../components/codrops/staggered3-dgrid-animations/portfolio-motion';
+import './photo-archive.css';
+import { agents } from './web-works';
+import { WorkflowShowcase } from './workflow-showcase';
+import { AiProjectShowcases } from './ai-project-showcase';
+import './ai-project-showcase.css';
 import { SiteHeader } from '../../components/SiteHeader';
+import { StarfieldBackground } from '../../components/upstream/StarfieldBackground';
 import { SiteFooter } from '../../components/SiteFooter';
+import { SiteChapterRail, type PageChapter } from '../../components/SiteChapterRail';
 import { pptGroups } from './teaching-works';
 import type { PortfolioWork } from './work-types';
 
-const pptCount = Object.values(pptGroups).reduce(
-  (total, items) => total + items.length,
-  0,
-);
-const pptCategories = Object.keys(pptGroups);
-const portfolioWorks = [...apps, ...agents, ...games, ...Object.values(pptGroups).flat()];
+const courseGroups = Object.entries(pptGroups);
+const allCourses = Object.values(pptGroups).flat();
+const courseGroupId = (category: string) => 'ppt-' + category.replaceAll(' ', '-');
+
+const portfolioWorks = [...agents, ...allCourses];
+const chapters: PageChapter[] = [
+  { id: 'top', title: '作品集' },
+  { id: 'ppt', title: '教学课件' },
+  { id: 'workflow', title: '教师备课工作流' },
+  { id: 'agents', title: 'AI 学习助手' },
+  { id: 'open-source', title: 'Ceiling' },
+  { id: 'contact', title: '联系我' },
+];
 
 export default function PortfolioPage() {
   const [preview, setPreview] = useState<
-    (PortfolioWork & { href: string }) | null
+    (PortfolioWork & { href: string; page?: number }) | null
   >(null);
-  const category = useSearchParams().get('category');
-  const pptCategory = category && Object.hasOwn(pptGroups, category) ? category : 'C++';
+  const archiveRef = useRef<HTMLElement>(null);
+  usePortfolioMotion(archiveRef);
+  useEffect(() => {
+    // Category links from the homepage and viewer still lead to the matching group.
+    const category = new URLSearchParams(window.location.search).get('category');
+    if (category) document.getElementById(courseGroupId(category))?.scrollIntoView({ behavior: 'instant' });
+  }, []);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closingPreview = useRef(false);
   useEffect(() => {
     const syncLocation = () => {
       closingPreview.current = false;
       const work = portfolioWorks.find((item) => item.href === window.history.state?.portfolioPreview);
-      setPreview(work?.href ? { ...work, href: work.href } : null);
+      setPreview(work?.href ? { ...work, href: work.href, page: window.history.state?.portfolioPage } : null);
     };
     syncLocation();
     window.addEventListener('popstate', syncLocation);
     return () => window.removeEventListener('popstate', syncLocation);
   }, []);
-  const selectCategory = (category: string) => {
-    if (category === pptCategory) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set('category', category);
-    url.hash = 'ppt';
-    window.history.pushState(window.history.state, '', url);
-  };
-  const openPreview = (item: PortfolioWork) => {
+  const openPreview = (item: PortfolioWork, page?: number) => {
     if (!item.href || closingPreview.current) return;
     const updateHistory = window.history.state?.portfolioPreview
       ? window.history.replaceState.bind(window.history)
       : window.history.pushState.bind(window.history);
     updateHistory(
-      { ...window.history.state, portfolioPreview: item.href },
+      { ...window.history.state, portfolioPreview: item.href, portfolioPage: page },
       '',
       window.location.href,
     );
-    setPreview({ ...item, href: item.href });
+    setPreview({ ...item, href: item.href, page });
   };
   const closePreview = useCallback(() => {
     if (closingPreview.current) return;
@@ -61,6 +71,7 @@ export default function PortfolioPage() {
       // Iframe history can consume Back without a parent popstate; dismiss the marker explicitly.
       const state = { ...window.history.state };
       delete state.portfolioPreview;
+      delete state.portfolioPage;
       window.history.replaceState(state, '', window.location.href);
     }
     setPreview(null);
@@ -95,97 +106,31 @@ export default function PortfolioPage() {
     <>
       <StarfieldBackground />
       <SiteHeader active="/portfolio" />
-      <main className="layout portfolio-page">
-        <header className="portfolio-intro">
-          <p className="eyebrow">
-            <span className="dot" /> HAND LAB ARCHIVE
-          </p>
-          <h1 className="name-aberration" data-text="作品集">
-            作品集
-          </h1>
-          <p>
-            课堂工具、互动游戏与教学课件。网页作品可在线体验，课件可以下载。
-          </p>
-        </header>
-        <section className="portfolio-section" id="apps">
-          <div className="section-heading">
-            <div>
-              <span>01</span>
-              <h2 className="title-aberration" data-text="应用">
-                应用
-              </h2>
-            </div>
-            <b>{apps.length}</b>
-          </div>
-          <WorkList items={apps} onPreview={openPreview} />
-        </section>
-        <section className="portfolio-section" id="agents">
-          <div className="section-heading">
-            <div>
-              <span>02</span>
-              <h2 className="title-aberration" data-text="Agent">
-                Agent
-              </h2>
-            </div>
-            <b>{agents.length}</b>
-          </div>
-          <WorkList items={agents} onPreview={openPreview} />
-        </section>
-        <section className="portfolio-section" id="games">
-          <div className="section-heading">
-            <div>
-              <span>03</span>
-              <h2 className="title-aberration" data-text="小游戏">
-                小游戏
-              </h2>
-            </div>
-            <b>{games.length}</b>
-          </div>
-          <WorkList items={games} onPreview={openPreview} />
-        </section>
-        <section className="portfolio-section" id="ppt">
-          <div className="section-heading">
-            <div>
-              <span>04</span>
-              <h2 className="title-aberration" data-text="PPT">
-                PPT
-              </h2>
-            </div>
-            <b>{pptCount}</b>
-          </div>
-          <div className="ppt-tabs" role="tablist" aria-label="PPT 分类">
-            {pptCategories.map((category, index) => (
-              <button
-                className={pptCategory === category ? 'selected' : ''}
-                type="button"
-                id={`ppt-tab-${index}`}
-                onClick={() => selectCategory(category)}
-                onKeyDown={(event) => {
-                  let nextIndex: number;
-                  if (event.key === 'ArrowRight') nextIndex = (index + 1) % pptCategories.length;
-                  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + pptCategories.length) % pptCategories.length;
-                  else if (event.key === 'Home') nextIndex = 0;
-                  else if (event.key === 'End') nextIndex = pptCategories.length - 1;
-                  else return;
-                  event.preventDefault();
-                  selectCategory(pptCategories[nextIndex]);
-                  document.getElementById(`ppt-tab-${nextIndex}`)?.focus();
-                }}
-                role="tab"
-                aria-selected={pptCategory === category}
-                aria-controls="ppt-panel"
-                tabIndex={pptCategory === category ? 0 : -1}
-                key={category}
-              >
-                {category}
-                <span>{pptGroups[category].length}</span>
-              </button>
+      <SiteChapterRail chapters={chapters} label="作品集" />
+      <main id="main-content" tabIndex={-1} className="photo-archive" ref={archiveRef}>
+        <header className="archive-hero" id="top">
+          <h1>作品集</h1>
+          <nav className="archive-nav" aria-label="作品集章节">
+            {chapters.slice(1, -1).map(({ id, title }) => (
+              <a key={id} href={'#' + id}>{title}</a>
             ))}
-          </div>
-          <div id="ppt-panel" role="tabpanel" aria-labelledby={`ppt-tab-${pptCategories.indexOf(pptCategory)}`}>
-            <WorkList items={pptGroups[pptCategory]} onPreview={openPreview} />
-          </div>
+          </nav>
+        </header>
+        <section className="archive-section" id="ppt">
+          <header className="archive-section-header">
+            <h2>教学课件</h2>
+            <p>全部 {allCourses.length} 个课件</p>
+          </header>
+          {courseGroups.map(([label, items]) => (
+            <div className="archive-course-group" id={courseGroupId(label)} key={label}>
+              <h3>{label}</h3>
+              <CoursePhotoWall category={label} items={items} onPreview={openPreview} />
+            </div>
+          ))}
         </section>
+        <WorkflowShowcase />
+        <AiProjectShowcases onOpenAssistant={() => openPreview(agents[0])} />
+        <div className="archive-end"><a href="#top">返回页首</a></div>
       </main>
       <SiteFooter />
       {preview && (
@@ -205,11 +150,14 @@ export default function PortfolioPage() {
               </button>
               <div className="preview-title">
                 <span>{preview.tag} · 网页预览</span>
-                <strong>{preview.title}</strong>
+                <strong>{preview.title}{preview.page ? ' · 第 ' + preview.page + ' 页' : ''}</strong>
               </div>
               <div className="preview-tools">
+                {preview.source && <a href={preview.source} target="_blank" rel="noreferrer">开源源码</a>}
+                {preview.download && <a href={preview.download} download>{preview.downloadLabel ?? '下载作品'}</a>}
+                {preview.attachments?.map(attachment => <a key={attachment.href} href={attachment.href} download>{attachment.label}</a>)}
                 <a
-                  href={`/portfolio/viewer?src=${encodeURIComponent(preview.href)}&title=${encodeURIComponent(preview.title)}`}
+                  href={`/portfolio/viewer?src=${encodeURIComponent(preview.href)}&title=${encodeURIComponent(preview.title)}${preview.page ? '&page=' + preview.page : ''}`}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -225,7 +173,7 @@ export default function PortfolioPage() {
               </div>
             </header>
             <iframe
-              src={preview.href}
+              src={preview.page ? preview.href + '#page=' + preview.page : preview.href}
               title={`${preview.title} 网页预览`}
               allow="fullscreen"
               allowFullScreen

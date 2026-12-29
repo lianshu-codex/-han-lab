@@ -1,0 +1,3029 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数论基础（四）——整除的性质与应用</title>
+<style>
+
+:root {
+    --pink: #FE90E8;
+    --blue: #C0F7FE;
+    --green: #99E885;
+    --yellow: #F7CB46;
+    --cream: #FFDC8B;
+    --black: #000000;
+    --white: #FFFFFF;
+    --offwhite: #FFFDF5;
+    --border: 4px solid var(--black);
+    --shadow: 8px 8px 0px var(--black);
+    --shadow-sm: 4px 4px 0px var(--black);
+    --radius: 0px;
+    --radius-sm: 4px;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    background: var(--offwhite);
+    color: var(--black);
+}
+/* Slide container */
+.slides-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    padding: 60px;
+    overflow: hidden;
+}
+.slide.active {
+    display: flex;
+}
+/* Dot grid background pattern */
+.dot-grid {
+    background-image: radial-gradient(circle, var(--black) 1.2px, transparent 1.2px);
+    background-size: 24px 24px;
+}
+/* Navigation */
+.nav-controls {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    gap: 12px;
+    z-index: 1000;
+}
+.nav-btn {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    box-shadow: var(--shadow-sm);
+}
+.nav-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nav-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px var(--black);
+}
+.slide-counter {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    z-index: 1000;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 3px solid var(--black);
+    background: var(--white);
+    padding: 10px 18px;
+    box-shadow: var(--shadow-sm);
+}
+/* ============ UTILITY COMPONENTS ============ */
+.nb-card {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+.nb-card-flat {
+    border: var(--border);
+    background: var(--white);
+}
+.nb-label {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 6px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+.nb-label-pink {
+    background: var(--pink);
+}
+.nb-label-blue {
+    background: var(--blue);
+}
+.nb-label-green {
+    background: var(--green);
+}
+.nb-label-yellow {
+    background: var(--yellow);
+}
+.nb-label-cream {
+    background: var(--cream);
+}
+.nb-btn {
+    display: inline-block;
+    border: 3px solid var(--black);
+    padding: 14px 32px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.nb-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px var(--black);
+}
+.nb-heading-xl {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+.nb-heading-lg {
+    font-family: 'Inter', sans-serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 64px);
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+.nb-heading-md {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.5vw, 40px);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.nb-body {
+    font-family: 'Inter', sans-serif;
+    font-size: clamp(16px, 1.2vw, 20px);
+    line-height: 1.6;
+    font-weight: 500;
+}
+.nb-mono {
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+}
+/* Decorative elements */
+.deco-circle {
+    border-radius: 50%;
+    border: var(--border);
+}
+.deco-square {
+    border: var(--border);
+}
+.tilt-left {
+    transform: rotate(-8deg);
+}
+.tilt-right {
+    transform: rotate(8deg);
+}
+.corner-bracket {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--black);
+}
+.corner-bracket.tl {
+    border-right: none;
+    border-bottom: none;
+    top: 0;
+    left: 0;
+}
+.corner-bracket.tr {
+    border-left: none;
+    border-bottom: none;
+    top: 0;
+    right: 0;
+}
+.corner-bracket.bl {
+    border-right: none;
+    border-top: none;
+    bottom: 0;
+    left: 0;
+}
+.corner-bracket.br {
+    border-left: none;
+    border-top: none;
+    bottom: 0;
+    right: 0;
+}
+/* ============ SLIDE 1: TITLE HERO ============ */
+.slide-1 {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: var(--cream);
+    position: relative;
+}
+.slide-1 .hero-frame {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    border: var(--border);
+    background: var(--offwhite);
+    padding: 60px;
+    box-shadow: var(--shadow);
+}
+.slide-1 .hero-label {
+    margin-bottom: 24px;
+}
+.slide-1 .hero-title {
+    margin-bottom: 32px;
+}
+.slide-1 .hero-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    max-width: 500px;
+}
+.slide-1 .deco-pink-rect {
+    position: absolute;
+    top: -30px;
+    right: 80px;
+    width: 100px;
+    height: 100px;
+    background: var(--pink);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(12deg);
+}
+.slide-1 .deco-green-circle {
+    position: absolute;
+    bottom: 60px;
+    right: 120px;
+    width: 60px;
+    height: 60px;
+    background: var(--green);
+    border: var(--border);
+    border-radius: 50%;
+}
+.slide-1 .deco-yellow-bar {
+    /* Sits as a tab on the bottom edge of the hero-frame, OUTSIDE
+         the content area so it never collides with the subtitle. */
+    position: absolute;
+    bottom: -18px;
+    left: 80px;
+    width: 140px;
+    height: 36px;
+    background: var(--yellow);
+    border: var(--border);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-3deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 5;
+}
+.slide-1 .deco-dots {
+    position: absolute;
+    top: 60px;
+    left: 60px;
+    width: 120px;
+    height: 80px;
+    background-image: radial-gradient(circle, var(--black) 2px, transparent 2px);
+    background-size: 20px 20px;
+    opacity: 0.4;
+}
+/* ============ SLIDE 2: TWO COLUMN INTRO ============ */
+.slide-2 {
+    background: var(--blue);
+    flex-direction: row;
+    gap: 48px;
+    align-items: center;
+}
+.slide-2 .col-left {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+.slide-2 .col-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.slide-2 .intro-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+.slide-2 .intro-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+}
+.slide-2 .intro-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-2 .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 3px solid var(--black);
+    padding: 10px 20px;
+    background: var(--yellow);
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 600;
+}
+/* ============ SLIDE 3: THREE FEATURE CARDS ============ */
+.slide-3 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-3 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-3 .cards-row {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+}
+.slide-3 .feature-card {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    position: relative;
+}
+.slide-3 .feature-icon {
+    width: 64px;
+    height: 64px;
+    border: 3px solid var(--black);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+.slide-3 .icon-pink {
+    background: var(--pink);
+}
+.slide-3 .icon-blue {
+    background: var(--blue);
+}
+.slide-3 .icon-green {
+    background: var(--green);
+}
+.slide-3 .feature-card h3 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+}
+.slide-3 .feature-card p {
+    font-size: 15px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.slide-3 .card-deco {
+    position: absolute;
+    top: -12px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+}
+/* ============ SLIDE 4: CHART / DATA ============ */
+.slide-4 {
+    background: var(--green);
+    flex-direction: column;
+    justify-content: center;
+    /* Reserve space for the shadow + the bottom-fixed nav chrome
+         so the chart-frame never butts up against the slide edge. */
+    padding-bottom: 110px;
+}
+.slide-4 .chart-frame {
+    border: var(--border);
+    background: var(--white);
+    box-shadow: var(--shadow);
+    padding: 32px 40px;
+    width: calc(100% - 16px);
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Cap the frame so it always fits inside the slide content area
+         (slide is 100vh - 60 top - 110 bottom = ~70vh available). */
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow: hidden;
+}
+.slide-4 .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+}
+.slide-4 .chart-legend {
+    display: flex;
+    gap: 16px;
+}
+.slide-4 .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+}
+.slide-4 .legend-swatch {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--black);
+}
+/* Chart body — chart on the left, stat boxes stacked on the right.
+       This is a flex row that fills the remaining space below the header. */
+.slide-4 .chart-body {
+    display: flex;
+    gap: 32px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-items: stretch;
+    width: 100%;
+}
+/* SVG Chart — fills the left side of chart-body. Width auto-derives
+       from viewBox aspect; flex-1 lets it claim available width. */
+.chart-svg {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+}
+/* Data column — vertical stack of stat boxes on the right. */
+.slide-4 .data-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 0 0 240px;
+    width: 240px;
+    min-width: 0;
+}
+.slide-4 .data-box {
+    flex: 1 1 0;
+    min-height: 0;
+    border: 3px solid var(--black);
+    background: var(--cream);
+    padding: 18px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+.slide-4 .data-box .data-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+}
+.slide-4 .data-box .data-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+/* ============ SLIDE 5: BIG STATEMENT / QUOTE ============ */
+.slide-5 {
+    background: var(--pink);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+}
+.slide-5 .quote-frame {
+    border: var(--border);
+    background: var(--white);
+    padding: 60px 80px;
+    box-shadow: var(--shadow);
+    max-width: 1000px;
+    position: relative;
+}
+.slide-5 .quote-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(28px, 3.5vw, 52px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+}
+.slide-5 .quote-author {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.slide-5 .deco-quote-marks {
+    position: absolute;
+    top: -30px;
+    left: 40px;
+    font-size: 120px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--yellow);
+    -webkit-text-stroke: 3px var(--black);
+}
+.slide-5 .deco-stripes {
+    position: absolute;
+    bottom: 60px;
+    right: 60px;
+    width: 80px;
+    height: 80px;
+    background: repeating-linear-gradient(
+        45deg,
+        var(--black),
+        var(--black) 4px,
+        var(--green) 4px,
+        var(--green) 12px
+      );
+    border: 3px solid var(--black);
+}
+/* ============ SLIDE 6: SPLIT IMAGE + TEXT ============ */
+.slide-6 {
+    background: var(--yellow);
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
+}
+.slide-6 .split-visual {
+    flex: 1;
+    background: var(--black);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    position: relative;
+    overflow: hidden;
+}
+.slide-6 .split-visual .visual-box {
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1;
+    border: 4px solid var(--white);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.slide-6 .split-visual .visual-box::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 100%;
+    height: 100%;
+    background: var(--blue);
+    border: 4px solid var(--white);
+    z-index: -1;
+}
+.slide-6 .split-visual .visual-label {
+    /* Top-right of the dark panel so it never collides with the
+         fixed slide-counter pill at bottom-left of the viewport. */
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    border: 3px solid var(--white);
+    background: var(--green);
+    color: var(--black);
+    padding: 8px 16px;
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    transform: rotate(-4deg);
+}
+.slide-6 .split-content {
+    flex: 1;
+    padding: 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 28px;
+    background: var(--offwhite);
+    border-left: var(--border);
+}
+.slide-6 .content-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.slide-6 .content-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-6 .content-list .list-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--black);
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', monospace;
+    font-weight: 700;
+    font-size: 14px;
+}
+/* ============ SLIDE 7: TIMELINE / PROCESS ============ */
+.slide-7 {
+    background: var(--offwhite);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-7 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-7 .timeline {
+    display: flex;
+    gap: 0;
+    width: 100%;
+}
+.slide-7 .timeline-step {
+    flex: 1;
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    margin-right: -4px;
+}
+.slide-7 .timeline-step:first-child {
+    background: var(--blue);
+}
+.slide-7 .timeline-step:nth-child(2) {
+    background: var(--pink);
+}
+.slide-7 .timeline-step:nth-child(3) {
+    background: var(--green);
+}
+.slide-7 .timeline-step:nth-child(4) {
+    background: var(--yellow);
+    margin-right: 0;
+}
+.slide-7 .step-num {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    margin-bottom: 16px;
+    opacity: 0.6;
+}
+.slide-7 .step-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.slide-7 .step-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+}
+.slide-7 .step-connector {
+    position: absolute;
+    top: 50%;
+    right: -28px;
+    width: 28px;
+    height: 4px;
+    background: var(--black);
+    z-index: 10;
+    transform: translateY(-50%);
+}
+/* ============ SLIDE 8: STATISTICS / NUMBERS ============ */
+.slide-8 {
+    background: var(--blue);
+    flex-direction: column;
+    justify-content: center;
+}
+.slide-8 .slide-header {
+    margin-bottom: 48px;
+}
+.slide-8 .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+}
+.slide-8 .stat-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    position: relative;
+}
+.slide-8 .stat-card:nth-child(odd) {
+    transform: rotate(-2deg);
+}
+.slide-8 .stat-card:nth-child(even) {
+    transform: rotate(2deg);
+}
+.slide-8 .stat-number {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 64px);
+    line-height: 1;
+    margin-bottom: 12px;
+}
+.slide-8 .stat-label {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-8 .stat-deco {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--black);
+}
+/* ============ SLIDE 9: TEAM / GRID ============ */
+.slide-9 {
+    background: var(--cream);
+    flex-direction: column;
+    justify-content: center;
+    /* Extra bottom padding so the second card row clears the fixed
+         slide-counter (bottom-left) and nav-controls (bottom-right). */
+    padding-bottom: 110px;
+}
+.slide-9 .slide-header {
+    margin-bottom: 32px;
+}
+.slide-9 .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    width: 100%;
+}
+.slide-9 .team-card {
+    border: var(--border);
+    background: var(--white);
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+.slide-9 .team-avatar {
+    width: 72px;
+    height: 72px;
+    border: 3px solid var(--black);
+    background: var(--pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    text-transform: uppercase;
+}
+.slide-9 .team-card:nth-child(2) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-card:nth-child(3) .team-avatar {
+    background: var(--green);
+}
+.slide-9 .team-card:nth-child(4) .team-avatar {
+    background: var(--yellow);
+}
+.slide-9 .team-card:nth-child(5) .team-avatar {
+    background: var(--pink);
+}
+.slide-9 .team-card:nth-child(6) .team-avatar {
+    background: var(--blue);
+}
+.slide-9 .team-name {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    text-transform: uppercase;
+}
+.slide-9 .team-role {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.slide-9 .team-bio {
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+}
+/* ============ SLIDE 10: CLOSING ============ */
+.slide-10 {
+    background: var(--black);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+}
+.slide-10 .close-frame {
+    border: 4px solid var(--white);
+    background: var(--black);
+    padding: 60px 80px;
+    box-shadow: 12px 12px 0px var(--yellow);
+    position: relative;
+}
+.slide-10 .close-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: clamp(40px, 5vw, 80px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 24px;
+}
+.slide-10 .close-subtitle {
+    font-family: 'Space Grotesk', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--cream);
+    margin-bottom: 40px;
+}
+.slide-10 .close-btn {
+    display: inline-block;
+    border: 3px solid var(--white);
+    padding: 16px 40px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--black);
+    background: var(--yellow);
+    box-shadow: 6px 6px 0px var(--white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.slide-10 .close-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0px var(--white);
+}
+.slide-10 .deco-star {
+    position: absolute;
+    top: -20px;
+    right: 60px;
+    width: 50px;
+    height: 50px;
+    background: var(--pink);
+    border: 3px solid var(--white);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.slide-10 .deco-dots-bottom {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 100px;
+    height: 100px;
+    background-image: radial-gradient(circle, var(--white) 2px, transparent 2px);
+    background-size: 16px 16px;
+    opacity: 0.3;
+}
+/* Responsive adjustments */
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+    .deck-controls {
+        display: none !important;
+    }
+}
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+* {
+    box-sizing: border-box;
+}
+html, body {
+    margin: 0;
+    font-size: 20pt;
+}
+body {
+    font-family: var(--font), 'Microsoft YaHei', sans-serif;
+    color: var(--ink);
+}
+.deck-stage {
+    --slide-bg: var(--paper);
+}
+.slide {
+    position: absolute;
+    width: 1920px;
+    height: 1080px;
+    min-height: 0;
+    padding: 62px 88px 130px;
+    transform: none;
+    background: var(--paper);
+    display: block;
+    transition: opacity 1.2s ease, visibility 1.2s;
+    color: var(--ink);
+}
+.slide.active {
+    display: block;
+    transform: none;
+}
+.slide:not(.active) {
+    pointer-events: none;
+}
+button, select {
+    font-family: inherit;
+    font-size: 20pt;
+}
+button {
+    padding: 13px 22px;
+    border: 2px solid var(--ink);
+    background: var(--action);
+    color: var(--action-ink);
+    font-weight: 700;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+button:focus-visible, select:focus-visible {
+    outline: 5px solid var(--active);
+    outline-offset: 4px;
+}
+.chrome {
+    display: flex;
+    justify-content: space-between;
+    font-size: 20pt;
+    align-items: center;
+}
+.course-tag {
+    padding: 8px 18px;
+    background: var(--soft);
+    font-weight: 700;
+}
+.lesson h2 {
+    font-size: 62px;
+    line-height: 1.2;
+    margin: 30px 0 38px;
+    color: var(--ink);
+}
+.lesson h3 {
+    font-size: 34px;
+    line-height: 1.4;
+    margin: 0 0 22px;
+}
+.lesson p, .lesson li {
+    font-size: 20pt;
+    color: var(--ink);
+    line-height: 1.7;
+}
+.layout-two {
+    display: grid;
+    grid-template-columns: 850px 840px;
+    gap: 54px;
+    align-items: start;
+}
+.panel {
+    padding: 32px;
+    background: var(--panel);
+    border: 3px solid var(--edge);
+}
+.code-list {
+    margin: 24px 0 0;
+}
+.code-row {
+    display: flex;
+    align-items: center;
+    min-height: 70px;
+    border-left: 6px solid transparent;
+}
+.code-row strong {
+    width: 54px;
+    color: var(--muted);
+    font-size: 20pt;
+    font-weight: 400;
+    text-align: center;
+}
+.code-row code {
+    white-space: pre;
+    font-family: Consolas, monospace;
+    font-size: 38px;
+    line-height: 1.7;
+}
+.code-row.current {
+    background: var(--active);
+    color: var(--ink);
+    border-left-color: var(--ink);
+}
+.code-row.chosen {
+    background: var(--soft);
+    border-left-color: var(--edge);
+}
+.part-tabs {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+.part-tabs button {
+    flex: 1;
+    padding: 14px 10px;
+}
+.explanation {
+    margin-top: 20px;
+    padding: 22px 26px;
+    border: 2px solid var(--edge);
+    min-height: 130px;
+}
+.part-number {
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 12px 0 28px;
+}
+.part-focus h3 {
+    font-size: 44px;
+    margin-bottom: 24px;
+}
+.part-focus .syntax {
+    font: 40px/1.6 Consolas, monospace;
+    margin-bottom: 28px;
+}
+.part-focus .prompt {
+    font-size: 20pt;
+    margin: 30px 0;
+}
+.part-focus {
+    min-height: 590px;
+}
+.small-note {
+    margin-top: 28px;
+}
+.sim-controls {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+.simulation .panel {
+    min-height: 640px;
+}
+.sim-status {
+    min-height: 100px;
+    margin-top: 30px;
+}
+.state-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+.state-box {
+    border: 2px solid var(--edge);
+    padding: 24px;
+    min-height: 170px;
+}
+.state-label {
+    font-size: 20pt;
+}
+.state-value {
+    display: block;
+    font: 700 68px/1.2 Consolas, monospace;
+    margin-top: 18px;
+}
+.output {
+    margin-top: 28px;
+    border: 2px solid var(--edge);
+    padding: 22px 24px;
+    min-height: 150px;
+}
+.output-values {
+    font: 38px/1.6 Consolas, monospace;
+    min-height: 65px;
+    padding-top: 12px;
+}
+.question {
+    margin-top: 24px;
+}
+.question button {
+    margin-top: 14px;
+}
+.answer {
+    visibility: hidden;
+    min-height: 65px;
+    padding-top: 16px;
+    font-size: 20pt;
+    line-height: 1.5;
+}
+.answer.open {
+    visibility: visible;
+}
+.nav {
+    position: absolute;
+    left: 88px;
+    right: 88px;
+    bottom: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    font-size: 20pt;
+}
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.nav button {
+    padding: 9px 20px;
+}
+.cover {
+    padding: 0;
+}
+.cover .cover-sub {
+    font-size: 20pt;
+    line-height: 1.8;
+}
+.concepts {
+    display: flex;
+    gap: 18px;
+    font-size: 20pt;
+    margin-top: 34px;
+}
+.concepts span {
+    padding: 10px 16px;
+    background: var(--soft);
+}
+.number-art {
+    position: absolute;
+    right: 105px;
+    top: 270px;
+    width: 620px;
+    text-align: center;
+}
+.number-art .range {
+    font: 800 144px/1.2 'Space Grotesk', Consolas, sans-serif;
+    letter-spacing: -7px;
+}
+.number-art .dots {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 40px;
+}
+.number-art .dots span {
+    width: 86px;
+    height: 86px;
+    display: grid;
+    place-items: center;
+    font: 40px Consolas;
+}
+.cover-footer {
+    position: absolute;
+    left: 110px;
+    bottom: 165px;
+    font-size: 20pt;
+    line-height: 1.7;
+}
+.cover .meta {
+    font-size: 20pt;
+}
+@media (prefers-reduced-motion: reduce) {
+    .slide {
+        transition-duration: .2s;
+    }
+}
+@media print {
+    .nav {
+        display: none;
+    }
+    .answer {
+        visibility: visible;
+    }
+}
+:root {
+    --paper: #FFFDF5;
+    --ink: #000;
+    --panel: #fff;
+    --edge: #000;
+    --font: 'Inter';
+    --action: #F7CB46;
+    --action-ink: #000;
+    --active: #F7CB46;
+    --soft: #C0F7FE;
+    --accent: #000;
+    --muted: #555;
+}
+.slide-1 {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+}
+.slide-1.active {
+    display: flex;
+}
+.slide-1 .hero-frame {
+    width: 1700px;
+    max-width: none;
+    height: 730px;
+    padding: 76px;
+}
+.slide-1 .hero-label {
+    font-size: 20pt;
+    margin-bottom: 54px;
+}
+.slide-1 .hero-title {
+    font-size: 95px;
+    line-height: 1.35;
+    max-width: 1000px;
+    text-transform: none;
+}
+.slide-1 .hero-subtitle {
+    font-size: 20pt;
+    line-height: 1.8;
+    max-width: 910px;
+}
+.slide-1 .deco-yellow-bar {
+    width: 320px;
+    height: 56px;
+    font-size: 20pt;
+    bottom: -26px;
+}
+.slide-1 .deco-green-circle {
+    bottom: 50px;
+    right: 35px;
+}
+.number-art {
+    top: 350px;
+    right: 140px;
+    width: 550px;
+}
+.number-art .range {
+    font-size: 112px;
+    letter-spacing: -5px;
+}
+.number-art .dots span {
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+.number-art .cover-sub {
+    margin-top: 30px;
+    font-size: 20pt;
+}
+.panel, .state-box, .output {
+    box-shadow: 7px 7px #000;
+}
+.course-tag {
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+}
+button {
+    box-shadow: 4px 4px #000;
+}
+.part-focus {
+    background: var(--green);
+}
+.nav button {
+    background: #fff;
+}
+/* 组件尺寸继续以预览舞台为基准，避免整套课件换页时视觉位置跳动。 */
+.lesson h2 {
+    font-size: 56px;
+}
+.lesson-content {
+    height: 720px;
+}
+.lesson-content .layout-two {
+    grid-template-columns: 850px 840px;
+}
+.tag {
+    display: inline-block;
+    padding: 8px 17px;
+    border: 3px solid #000;
+    box-shadow: 4px 4px #000;
+    font-size: 20pt;
+    font-weight: 700;
+}
+.blue {
+    background: var(--blue);
+}
+.pink {
+    background: var(--pink);
+}
+.green {
+    background: var(--green);
+}
+.yellow {
+    background: var(--yellow);
+}
+.three {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 30px;
+}
+.info-card h3 {
+    margin: 27px 0 20px;
+}
+.info-card {
+    min-height: 310px;
+}
+.info-card p {
+    line-height: 1.85;
+}
+.statement {
+    padding: 25px 30px;
+    border: 3px solid #000;
+    box-shadow: 6px 6px #000;
+    margin: 30px 0;
+    font-size: 30px;
+    line-height: 1.7;
+    font-weight: 700;
+}
+.prediction {
+    margin-top: 27px;
+    border-top: 3px dashed #000;
+    padding-top: 20px;
+}
+.prediction p {
+    margin: 0 0 16px;
+}
+.prediction .answer {
+    padding: 16px 20px;
+    background: var(--green);
+    border: 2px solid #000;
+    margin-top: 18px;
+    font-size: 20pt;
+    min-height: 76px;
+}
+.prediction.open .answer {
+    visibility: visible;
+}
+.number-track {
+    display: flex;
+    gap: 28px;
+    margin: 20px 0 44px;
+    justify-content: center;
+}
+.number-track span {
+    width: 125px;
+    height: 125px;
+    display: grid;
+    place-items: center;
+    background: var(--green);
+    border: 3px solid #000;
+    box-shadow: 5px 5px #000;
+    font: 700 65px Consolas,monospace;
+}
+.number-track.small {
+    gap: 18px;
+    margin: 44px 0;
+}
+.number-track.small span {
+    width: 122px;
+    height: 122px;
+}
+.large-code {
+    font: 60px/1.6 Consolas,monospace;
+    margin: 35px 0;
+    white-space: nowrap;
+}
+.lead {
+    margin: 30px 0;
+}
+.variable-vessel {
+    border: 4px solid #000;
+    background: var(--blue);
+    box-shadow: 9px 9px #000;
+    padding: 45px;
+    text-align: center;
+    min-height: 430px;
+}
+.variable-vessel>div {
+    font: 700 160px/1.3 Consolas,monospace;
+    margin: 24px 0;
+}
+.format-stack {
+    display: grid;
+    gap: 22px;
+}
+.format-stack .panel {
+    min-height: 0;
+    padding: 22px 28px;
+}
+.format-stack h3 {
+    font-size: 32px;
+    margin: 17px 0 10px;
+}
+.format-stack .tag {
+    padding: 5px 13px;
+}
+.choice-buttons {
+    display: flex;
+    gap: 17px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+.condition-result {
+    background: var(--pink);
+    min-height: 395px;
+}
+#condition-math {
+    font: 54px/1.7 Consolas,monospace;
+    margin: 30px 0;
+}
+#condition-outcome {
+    font-size: 34px;
+    line-height: 1.8;
+}
+.answers-row .answer {
+    min-height: 145px;
+}
+.update-chain {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0;
+}
+.update-chain span {
+    background: var(--blue);
+    border: 3px solid #000;
+    padding: 20px 15px;
+    font-size: 20pt;
+}
+.update-chain b {
+    font-size: 32px;
+}
+.caption {
+    font-size: 20pt;
+    line-height: 1.6;
+    margin-top: 24px;
+}
+.execution .panel {
+    min-height: 590px;
+}
+.execution .code-list {
+    margin: 0;
+}
+.execution .sim-status {
+    min-height: 120px;
+}
+.execution .output {
+    min-height: 175px;
+    background: #fff;
+}
+.output-values {
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+.output-count {
+    font-size: 20pt;
+    margin: 10px 0 0;
+}
+.route {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 28px;
+}
+.route span {
+    padding: 12px 24px;
+    border: 3px solid #000;
+    background: var(--blue);
+    font-size: 20pt;
+    font-weight: 700;
+}
+.route b {
+    font-size: 32px;
+}
+.execution-tip {
+    margin-top: 23px;
+}
+.code-row.selected {
+    background: var(--blue);
+    border-left-color: #000;
+}
+.selectable .code-row {
+    cursor: pointer;
+}
+.code-list {
+    margin-top: 12px;
+}
+.task-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 65px;
+}
+.task-layout ul {
+    margin: 38px 0;
+    padding-left: 38px;
+}
+.lesson li {
+    margin-bottom: 22px;
+}
+.lesson ol {
+    padding-left: 38px;
+}
+.check-list {
+    display: grid;
+    gap: 30px;
+    margin: 32px 0;
+}
+.check-list label {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 20pt;
+}
+.check-list input {
+    width: 30px;
+    height: 30px;
+    accent-color: #000;
+}
+.nav {
+    border-top: 2px solid #000;
+    padding-top: 16px;
+    bottom: 30px;
+}
+.nav-left {
+    display: flex;
+    gap: 14px;
+}
+.nav button {
+    font-size: 20pt;
+}
+.overlay {
+    position: absolute;
+    inset: 75px 95px 110px;
+    background: var(--offwhite);
+    border: 4px solid #000;
+    box-shadow: 12px 12px #000;
+    padding: 44px;
+    z-index: 70;
+    visibility: hidden;
+    pointer-events: none;
+}
+.overlay.open {
+    visibility: visible;
+    pointer-events: auto;
+}
+.overlay h2 {
+    font-size: 44px;
+    margin: 0 0 28px;
+}
+.overlay .close {
+    position: absolute;
+    right: 30px;
+    top: 25px;
+}
+.notes-body {
+    white-space: pre-wrap;
+    font-size: 28px;
+    line-height: 1.8;
+    max-height: 590px;
+    overflow: auto;
+}
+.directory-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 20px;
+}
+.directory-grid button {
+    text-align: left;
+    box-shadow: none;
+    font-size: 20pt;
+    padding: 6px 13px;
+}
+.directory-grid button.current {
+    background: var(--green);
+}
+.notes-links {
+    display: flex;
+    gap: 35px;
+    margin-top: 25px;
+    font-size: 20pt;
+}
+.hotzone {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 70px;
+    height: 70px;
+    z-index: 100;
+}
+.editor-tools {
+    position: fixed;
+    top: 10px;
+    left: 12px;
+    display: flex;
+    gap: 12px;
+    z-index: 101;
+    visibility: hidden;
+}
+.editor-tools.show {
+    visibility: visible;
+}
+.editor-tools button {
+    font-size: 16px;
+    padding: 8px 12px;
+}
+[contenteditable=true] {
+    outline: 3px dashed #a24582;
+    outline-offset: 5px;
+}
+/* 答案占位保留在初态，揭晓时不会把后面的教学内容推到导航区。 */
+.lesson .panel {
+    padding: 28px;
+}
+.lesson .code-row {
+    min-height: 64px;
+}
+.lesson .code-row code {
+    line-height: 1.6;
+}
+.lesson .caption {
+    margin-top: 18px;
+}
+.prediction {
+    margin-top: 22px;
+    padding-top: 16px;
+}
+.prediction .answer {
+    padding: 14px 20px;
+    margin-top: 14px;
+}
+.format-stack .panel {
+    padding: 18px 28px;
+}
+.format-stack h3 {
+    margin: 13px 0 8px;
+}
+.variable-vessel {
+    padding: 36px;
+}
+.variable-vessel>div {
+    margin: 20px 0;
+}
+.statement {
+    padding: 20px 30px;
+    margin: 24px 0;
+}
+[data-page="6"] .prediction {
+    margin-top: 16px;
+    padding-top: 12px;
+}
+@media print {
+    .nav, .overlay, .hotzone, .editor-tools {
+        display: none !important;
+    }
+    .answer {
+        visibility: visible !important;
+        position: static;
+    }
+    .slide.cover {
+        display: flex;
+    }
+}
+/* 函数名比单个计数变量长，执行位置采用正文大小，避免把名称挤出状态框。 */
+.function-position {
+    display:block;
+    font:700 34px/1.5 Consolas,'Microsoft YaHei',sans-serif;
+    margin-top:18px;
+}
+.function-sim .code-row {
+    min-height:56px;
+}
+.function-sim .code-row code {
+    font-size:32px;
+    line-height:1.5;
+}
+.function-sim .panel {
+    padding:24px;
+}
+.function-sim .output {
+    background:#fff;
+}
+.function-sim .output-values {
+    white-space:pre-line;
+    min-height:100px;
+    font-size:34px;
+}
+.function-sim .statement {
+    font-size:20pt;
+    line-height:1.6;
+    min-height:136px;
+}
+.function-sim .route span {
+    font-size:20pt;
+    padding:10px 18px;
+}
+.function-sim .sim-controls {
+    margin-top:24px;
+}
+.function-sim .choice-buttons {
+    gap:12px;
+    margin-top:22px;
+}
+.function-sim .choice-buttons button {
+    padding:10px 12px;
+    font-size:20pt;
+}
+.call-visual {
+    display:grid;
+    justify-items:center;
+    gap:18px;
+    font-size:32px;
+}
+.call-visual div {
+    width:700px;
+    padding:27px;
+    border:3px solid #000;
+    background:var(--green);
+    text-align:center;
+    box-shadow:5px 5px #000;
+}
+.input-label {
+    display:flex;
+    gap:25px;
+    align-items:center;
+    margin-top:40px;
+    font-size:20pt;
+}
+.input-label input {
+    width:330px;
+    font-size:20pt;
+    border:3px solid #000;
+    padding:12px;
+}
+.parameter-call {
+    display:flex;
+    font:64px/1.7 Consolas,monospace;
+    gap:6px;
+    margin:35px 0;
+}
+.parameter-call span.active {
+    background:var(--yellow);
+    outline:3px solid #000;
+}
+.list-count {
+    margin-top:30px;
+}
+.concept-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+}
+.concept-grid .prediction {
+    margin-top:0;
+}
+.concept-grid .answer {
+    min-height:78px;
+}
+.lesson .code-list {
+    margin-top:10px;
+}
+.lesson .large-code {
+    font-size:56px;
+}
+.slide-1 .hero-title {
+    font-size:93px;
+}
+.slide-1 .hero-subtitle {
+    max-width:900px;
+}
+.slide-1 .number-art .range {
+    font-size:100px;
+    letter-spacing:-5px;
+}
+.slide-1 .number-art {
+    right:145px;
+    width:550px;
+}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* Lesson components reuse the BlockFrame cover, tags, panel edges and palette. */
+:root {--stage-bg:#161410}
+[hidden] {display:none !important}
+.deck-stage {font-family:Inter,"Microsoft YaHei UI","Microsoft YaHei",sans-serif;transition:none !important}
+.slide {transition:opacity .22s ease; pointer-events:none}
+.slide.active {pointer-events:auto}
+.slide.slide-1 {background:var(--cream)}
+.slide-1 .hero-title {letter-spacing:-.035em}
+.slide-1 .number-art .range {font-size:104px;line-height:1.1;letter-spacing:0}
+.slide-1 .hero-subtitle {max-width:900px}
+.slide-1 .deco-yellow-bar {width:335px}
+.lesson.lesson-math {
+    background:var(--offwhite);
+    padding:57px 106px 143px;
+}
+.lesson-math h2 {margin:17px 0 24px;font-size:60px;line-height:1.16}
+.lesson-math .chrome {font-size:25px}
+.lesson-math .chrome .course-tag {padding:8px 17px;background:var(--cream)}
+.lesson-math .lesson-content {
+    position:absolute;
+    inset:218px 106px 130px;
+    width:auto;
+    height:auto;
+}
+.lesson-math .lesson-content > :first-child {margin-top:0}
+.lesson-math .lesson-content > :last-child {margin-bottom:0}
+.lesson-math p {font-size:35px;line-height:1.42;margin:16px 0}
+.lesson-math .nt-grid {display:grid;gap:25px;align-items:stretch}
+.nt-grid.two,.nt-grid.paired-tables {grid-template-columns:repeat(2,minmax(0,1fr))}
+.nt-grid.goals {grid-template-columns:repeat(3,minmax(0,1fr))}
+.lesson-math .nt-card {padding:23px 26px;min-width:0}
+.lesson-math .nt-card .tag {font-size:29px;line-height:1.18}
+.lesson-math .nt-card > :last-child {margin-bottom:0}
+.lesson-math .goals .nt-card {min-height:196px}
+.lesson-math .goals p {margin:22px 0 0}
+.lesson-math .lead {margin:18px 0}
+.lesson-math .nt-footnote {font-size:30px;margin-top:27px}
+.lesson-math .problem-intro {font-size:38px;margin:0 0 20px}
+.math {
+    font-family:Arial,"Microsoft YaHei UI","Cambria Math",sans-serif;
+    font-style:normal;
+    font-variant-numeric:lining-nums tabular-nums;
+    white-space:nowrap;
+    letter-spacing:.005em;
+}
+.math var {font-style:normal}
+.digits {
+    display:inline-block;
+    line-height:1.02;
+    text-decoration:overline;
+    text-decoration-thickness:2px;
+    text-decoration-skip-ink:none;
+    padding:0 .065em;
+}
+.equation {font-size:47px;line-height:1.24;margin:20px 0}
+.equation.hero-formula {font-size:89px;text-align:center;margin:32px 0}
+.equation.small-equation {font-size:39px;line-height:1.2;margin:12px 0}
+.lesson-math .nt-note {
+    font-size:34px;line-height:1.35;margin:15px 0 22px;
+    padding:15px 23px;border:3px solid #000;box-shadow:5px 5px #000;
+}
+.lesson-math .nt-card .nt-note {margin-bottom:0}
+.lesson-math mark {
+    background:var(--green);color:var(--ink);padding:0 .1em;
+    border-bottom:2px solid #000;box-decoration-break:clone;
+}
+.lesson-math mark.pink {background:var(--pink)}
+.chain-figure {display:block;width:100%;margin:26px 0 13px;font-family:"Microsoft YaHei UI",sans-serif}
+.step-block[aria-hidden="true"] {visibility:hidden;pointer-events:none}
+.step-block[aria-hidden="false"] {visibility:visible;animation:step-in .22s ease-out both}
+@keyframes step-in {from {opacity:0;transform:translateY(7px)} to {opacity:1;transform:translateY(0)}}
+.step-actions {display:flex;align-items:center;gap:13px;margin:19px 0 0}
+.step-actions button,.quiz-buttons button,.nt-overlay button {
+    border:3px solid #000;padding:9px 16px;color:#000;cursor:pointer;
+    background:var(--yellow);font:700 28px/1.26 Inter,"Microsoft YaHei",sans-serif;
+}
+.step-actions button:hover,.quiz-buttons button:hover,.nt-overlay button:hover {background:var(--cream)}
+.step-actions button:disabled {background:var(--offwhite);opacity:.6;cursor:default}
+.step-actions [data-reset] {background:#fff}
+.step-count {font-size:26px;padding-left:6px}
+.nt-table {width:100%;border-collapse:collapse;margin:8px 0 14px;background:#fff;table-layout:auto;text-align:center;font-size:31px;line-height:1.2}
+.nt-table :is(th,td) {border:3px solid #000;padding:9px 13px}
+.nt-table th {background:var(--cream);font-weight:800}
+.nt-table tbody tr:nth-child(even) td {background:var(--offwhite)}
+.nt-table td:last-child {font-weight:650}
+.proof-product .nt-table {font-size:28px}
+.proof-product .nt-table :is(th,td) {padding:7px 10px}
+.proof-product .nt-card .step-block p {font-size:32px;margin:12px 0}
+.proof-place .nt-card p,.fill-example .nt-card p {font-size:33px}
+.fill-example .nt-card p {margin:11px 0}
+.fill-example .nt-grid {margin-bottom:14px}
+.count-tail .nt-table {font-size:30px}
+.count-tail .nt-table :is(th,td) {padding:8px 11px}
+.nt-break {
+    border:4px solid #000;background:var(--cream);
+    box-shadow:9px 9px #000;padding:65px 50px;
+    text-align:center;display:grid;justify-items:center;gap:4px;
+}
+.break-slide .lesson-content {inset-inline:235px}
+.break-minute {font-size:166px;font-weight:900;line-height:1.36}
+.break-minute span {font-size:79px}
+.break-slide .nt-break p {margin:0}
+.lesson-math .student-work {
+    position:relative;height:700px;padding:41px 58px;
+    background:var(--offwhite);
+}
+.exercise .student-work .student-prompt {font-size:54px;line-height:1.65;margin:29px 0 0;max-width:1530px}
+.scratch-figure {position:absolute;left:51px;bottom:29px;width:185px;height:134px}
+.practice-check {position:absolute;left:300px;right:50px;bottom:40px;border-top:3px dashed #000;padding-top:8px}
+.practice-check p {font-weight:750;font-size:30px;margin:8px 0 12px}
+.quiz-buttons {display:flex;flex-wrap:wrap;gap:14px}
+.quiz-buttons button {background:var(--offwhite)}
+.quiz-buttons button[aria-pressed="true"] {background:var(--pink)}
+.quiz-buttons button[data-choice="right"][aria-pressed="true"] {background:var(--green)}
+.practice-check output {display:block;min-height:38px;font-size:27px;margin-top:12px;font-weight:600}
+.summary .goals .nt-card {min-height:176px}
+.summary .lesson-content > .nt-note {margin-top:26px}
+
+/* Shared liquid-glass presentation controls sit outside the authored content. */
+.deck-tools {
+    position:absolute;z-index:111;left:50%;bottom:23px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:8px;padding:9px 12px;white-space:nowrap;
+    border-radius:54px;border:2px solid #ffffffe6;
+    background:linear-gradient(155deg,#fffffff0,#f5f3efbe 52%,#ffffffdf);
+    box-shadow:0 8px 25px #26201c33,inset 0 2px 3px #fff;
+    backdrop-filter:blur(18px) saturate(1.45);
+    color:#191719;font:700 28px/1.12 Inter,"Microsoft YaHei UI",sans-serif;
+}
+.deck-tools button,.restore-tools {
+    flex:none;border:0;border-radius:31px;box-shadow:none;
+    padding:12px 18px;cursor:pointer;color:inherit;font:inherit;
+    background:transparent;
+}
+.deck-tools button:hover,.restore-tools:hover {background:#ded5b4}
+.deck-tools button:disabled {opacity:.38;cursor:default}
+.deck-tools output {min-width:110px;text-align:center;font-size:26px;font-variant-numeric:tabular-nums}
+.deck-tools #deck-ink-toggle {
+    position:static;margin:0;min-height:0;border:0;border-radius:31px;
+    padding:12px 18px;background:transparent;font:inherit;
+}
+.deck-tools #deck-ink-toggle:hover {background:#ded5b4}
+.restore-tools {
+    position:absolute;z-index:111;bottom:26px;left:50%;transform:translateX(-50%);
+    background:#fffdf2e8;font:700 27px Inter,"Microsoft YaHei UI",sans-serif;
+    border:1px solid #ded5b4;box-shadow:0 6px 18px #2f271b24;
+}
+.nt-overlay {
+    position:absolute;z-index:115;inset:82px 110px 130px;
+    background:var(--offwhite);border:4px solid #000;box-shadow:10px 10px #000;
+    padding:30px 38px;overflow:auto;
+}
+.nt-overlay header {display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.nt-overlay h2,.nt-overlay h3 {margin:0;font-size:46px;font-weight:900}
+.nt-overlay h3 {font-size:38px}
+.nt-overlay > p {font-size:38px;line-height:1.7;margin-top:25px}
+.nt-overlay p.edit-hint {font-size:29px;margin-top:40px;border-top:3px dashed #000;padding-top:24px}
+.directory-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.directory-list button {background:#fff;text-align:left;line-height:1.25;min-height:78px}
+.directory-list button[aria-current="page"] {background:var(--green)}
+#edit-indicator {
+    position:absolute;z-index:35;right:105px;bottom:28px;
+    border:2px solid #000;background:#fff;padding:8px 11px;font-size:23px;
+}
+[data-edit][contenteditable="true"]:focus {outline:3px dashed #000;outline-offset:4px}
+@media (prefers-reduced-motion:reduce) {.slide,.step-block {animation:none !important;transition:none !important}}
+@media print {
+    .deck-tools,.restore-tools,.nt-overlay,.step-actions,#edit-indicator,.quiz-buttons {display:none !important}
+    .step-block[aria-hidden="true"] {visibility:visible}
+}
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle, .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const button = document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.className = 'deck-ink-button';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        const anchor = stage.querySelector('[data-deck-ink-anchor]');
+        if (anchor) {
+            anchor.after(button);
+        } else {
+            button.classList.add('deck-ink-floating');
+            stage.append(button);
+        }
+
+        stage.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" style="--deck-ink-toolbar-bottom:120px;--deck-ink-z:112">
+<section aria-label="整除的性质与应用" class="slide slide-1 active" data-notes="六年级数论课。前 15 分钟讲三条知识点，之后进入五组例题。封面和知识目标并入开场，整节共 90 分钟。" data-page="1">
+<div class="deco-dots"></div>
+<div class="hero-frame">
+<div class="corner-bracket tl"></div>
+<div class="corner-bracket tr"></div>
+<div class="corner-bracket bl"></div>
+<div class="corner-bracket br"></div>
+<div class="nb-label hero-label">数论基础（四）</div>
+<h1 aria-label="整除的性质与应用" class="nb-heading-xl hero-title" data-edit="">整除的性质<br/>与应用</h1>
+<p class="hero-subtitle" data-edit="">小学六年级 · 90 分钟</p>
+<div class="deco-pink-rect"></div>
+<div class="deco-green-circle"></div>
+<div class="deco-yellow-bar">拆分 → 配凑 → 筛选</div>
+</div>
+<div class="number-art">
+<div class="range"><span class="math">5 ∣ 35</span></div>
+<div class="dots"><span>整</span><span>除</span><span>推</span><span>理</span></div>
+<p class="cover-sub">因数在左，倍数在右。</p>
+</div>
+</section>
+<section class="slide lesson lesson-math " data-page="2" aria-label="这节课要学会什么？" data-notes="带学生快速浏览目标。将这页并入整除定义的 5 分钟。">
+  <div class="chrome"><span class="course-tag">知识目标</span><span>数论 / 整除</span></div>
+  <h2 data-edit>这节课要学会什么？</h2>
+  <div class="lesson-content"><div class="nt-grid goals"><article class="panel nt-card "><span class="tag green">整除定义与符号</span><p data-edit class="">知道“因数在左，倍数在右”，能在除法、乘法和整除符号间转换。</p></article><article class="panel nt-card "><span class="tag blue">传递性</span><p data-edit class="">由两条已知整除关系推出第三条。</p></article><article class="panel nt-card "><span class="tag pink">组合性</span><p data-edit class="">用整数组合推广已经学过的合性和差性。</p></article><article class="panel nt-card "><span class="tag yellow">拆分与配凑</span><p data-edit class="">在待证式中构造已知条件，完成代数式证明。</p></article><article class="panel nt-card "><span class="tag green">综合整除判断</span><p data-edit class="">联系奇偶性、合性、差性、末尾性和拆分性。</p></article><article class="panel nt-card "><span class="tag blue">数字填空与计数</span><p data-edit class="">用位值、整除特征、条件筛选和分类统计解决数字题。</p></article></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="3" aria-label="整除的定义与符号" data-notes="累计 0–5 分钟。先读“4 能整除 8”，再改读“8 能被 4 整除”，指着符号确认方向。强调商必须是整数，0 不能作除数。">
+  <div class="chrome"><span class="course-tag">知识讲解 · 5 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>整除的定义与符号</h2>
+  <div class="lesson-content"><div class="nt-grid two"><article class="panel nt-card "><span class="tag yellow">怎样读</span><p data-edit class="lead">整数 b 除以非零整数 a，商是整数且余数为 0，就说 b 能被 a 整除，或 a 能整除 b。</p><div data-edit class="equation hero-formula"><span class="math"><var>a</var> ∣ <var>b</var></span></div><div data-edit class="nt-note green">因数在左，倍数在右。</div></article><article class="panel nt-card "><span class="tag blue">怎样写</span><div data-edit class="equation "><span class="math">2 ∣ 4　　4 ∣ 8　　3 ∣ 9</span></div><p data-edit class="">例如 8÷4＝2，也就是 8＝4×2。</p><p data-edit class="">如果 <span class="math"><var>a</var>∣<var>b</var></span>，就存在整数 k，使 <span class="math"><var>b</var>＝<var>ak</var></span>。</p><p data-edit class="">反过来，若 <span class="math"><var>b</var>＝<var>ak</var></span> 且 <span class="math"><var>a</var>≠0</span>，就有 <span class="math"><var>a</var>∣<var>b</var></span>。</p></article></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="4" aria-label="整除关系可以传下去" data-notes="累计 5–8 分钟。只请学生沿箭头读一遍 2∣4、4∣8、2∣8，再用乘法解释中间量如何代入。">
+  <div class="chrome"><span class="course-tag">知识讲解 · 3 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>整除关系可以传下去</h2>
+  <div class="lesson-content"><div class="nt-grid two"><article class="panel nt-card "><span class="tag green">看箭头</span><svg class="chain-figure" viewBox="0 0 950 330" role="img" aria-labelledby="chain-caption">
+<title id="chain-caption">2 整除 4，4 整除 8，因此 2 整除 8</title>
+<defs><marker id="chain-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4"
+orient="auto"><path d="M0 0L8 4L0 8Z" fill="#000"/></marker></defs>
+<g fill="none" stroke="#000" stroke-width="5" marker-end="url(#chain-arrow)">
+<path d="M130 170V267H810V175"/><path d="M230 100h150"/><path d="M570 100h150"/></g>
+<g fill="#000" text-anchor="middle" font-size="30"><text x="300" y="68">整除</text>
+<text x="645" y="68">整除</text><text x="475" y="253">所以 2 整除 8</text></g>
+<g stroke="#000" stroke-width="4"><rect x="50" y="52" width="158" height="100" fill="#99E885"/>
+<rect x="390" y="52" width="158" height="100" fill="#C0F7FE"/>
+<rect x="730" y="52" width="158" height="100" fill="#FE90E8"/></g>
+<g fill="#000" text-anchor="middle" font-weight="800" font-size="62"><text x="129" y="125">2</text>
+<text x="469" y="125">4</text><text x="809" y="125">8</text></g>
+</svg></article><article class="panel nt-card "><span class="tag pink">传递性</span><div data-edit class="equation "><span class="math"><var>a</var> ∣ <var>b</var>，<var>b</var> ∣ <var>c</var> ⟹ <var>a</var> ∣ <var>c</var></span></div><p data-edit class="">若 b＝ak，c＝bℓ，那么 c＝a(kℓ)。</p><p data-edit class="">k、ℓ 都是整数，所以 c 仍是 a 的倍数。</p><div data-edit class="nt-note blue">因数能一路追到最后一个倍数。</div></article></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="5" aria-label="整除的组合性" data-notes="累计 8–15 分钟。系数可以为负数或 0。通过两项同含因数 a 说明原因，不扩展为其他性质章节。">
+  <div class="chrome"><span class="course-tag">知识讲解 · 7 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>整除的组合性</h2>
+  <div class="lesson-content"><div data-edit class="nt-note yellow">若 <span class="math"><var>a</var>∣<var>b</var></span> 且 <span class="math"><var>a</var>∣<var>c</var></span>，那么对任意整数 m、n，都有 <span class="math"><var>a</var>∣(<var>mb</var>＋<var>nc</var>)</span>。</div><div class="nt-grid two"><article class="panel nt-card "><span class="tag green">从合性、差性推广</span><p data-edit class=""><span class="math"><var>m</var>＝1，<var>n</var>＝1</span>　得到合性 <span class="math"><var>a</var>∣(<var>b</var>＋<var>c</var>)</span>。</p><p data-edit class=""><span class="math"><var>m</var>＝1，<var>n</var>＝−1</span>　得到差性 <span class="math"><var>a</var>∣(<var>b</var>−<var>c</var>)</span>。</p><p data-edit class="">系数换成其他整数，仍可作相应倍数的加减。</p></article><article class="panel nt-card "><span class="tag blue">为什么成立</span><p data-edit class="">设 <span class="math"><var>b</var>＝<var>ak</var>，<var>c</var>＝<var>aℓ</var></span>，其中 k、ℓ 是整数。</p><div data-edit class="equation "><span class="math"><var>mb</var>＋<var>nc</var>＝<var>a</var>(<var>mk</var>＋<var>nℓ</var>)</span></div><p data-edit class="">括号里是整数，因此整个式子是 a 的倍数。</p></article></div><p data-edit class="nt-footnote">取整数倍后可以相加减。遇到缩小或除法，要先确认能写成原项的整数倍，或另验整除关系。</p></div>
+</section>
+<section class="slide lesson lesson-math " data-page="6" aria-label="整除组合性与代数式变形" data-notes="累计 15–25 分钟。先问“要配出几个 x−y 才能用完 x 项”。强调按原式核对 y 的系数，最后才写整除结论。">
+  <div class="chrome"><span class="course-tag">例题 1 · 10 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>整除组合性与代数式变形</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">已知 x、y 是整数，且 <span class="math">5∣(<var>x</var>−<var>y</var>)</span>，求证：</p><div class="nt-grid two"><article class="panel nt-card "><span class="tag blue">（1）</span><div data-edit class="equation "><span class="math">5∣(6<var>x</var>−11<var>y</var>)</span></div><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="equation small-equation"><span class="math">6<var>x</var>−11<var>y</var>＝6<mark>(<var>x</var>−<var>y</var>)</mark>−<mark class="pink">5<var>y</var></mark></span></div><p data-edit class="">先配出 6(x−y)，原式还要减去 5y。两项都能被 5 整除。</p></div></article><article class="panel nt-card "><span class="tag pink">（2）</span><div data-edit class="equation "><span class="math">5∣(3<var>x</var>＋2<var>y</var>)</span></div><div class="step-block " data-step="2" aria-hidden="true" inert><div data-edit class="equation small-equation"><span class="math">3<var>x</var>＋2<var>y</var>＝3<mark>(<var>x</var>−<var>y</var>)</mark>＋<mark class="pink">5<var>y</var></mark></span></div><p data-edit class="">先配出 3(x−y)，原式还要加上 5y。两项的和仍能被 5 整除。</p></div></article></div><div class="step-actions"><button type="button" data-reveal>揭示第（1）问</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math proof-product" data-page="7" aria-label="多个因数的整除证明" data-notes="累计 25–37 分钟。第一问观察连续三个数；第二问连续的只有 n 与 n＋1，要把 3 的情况分成三类。整数 n 即使为负，除以 3 的余数仍取 0、1、2。">
+  <div class="chrome"><span class="course-tag">例题 2 · 12 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>多个因数的整除证明</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">若 n 为整数，求证：</p><div class="nt-grid two"><article class="panel nt-card "><span class="tag green">（1）</span><div data-edit class="equation "><span class="math">6∣<var>n</var>(<var>n</var>＋1)(<var>n</var>＋2)</span></div><div class="step-block " data-step="1" aria-hidden="true" inert><p data-edit class="">连续三个整数中至少有一个偶数，也恰有一个 3 的倍数。</p><p data-edit class="">所以乘积能被 2 和 3 整除。2 和 3 没有大于 1 的公因数，乘积能被 6 整除。</p></div></article><article class="panel nt-card "><span class="tag blue">（2）</span><div data-edit class="equation "><span class="math">6∣<var>n</var>(<var>n</var>＋1)(2<var>n</var>＋1)</span></div><div class="step-block " data-step="2" aria-hidden="true" inert><p data-edit class="">n 与 n＋1 必有一个偶数，乘积能被 2 整除。</p><table class="nt-table"><thead><tr><th scope="col">n 除以 3 的余数</th><th scope="col">能被 3 整除的因数</th></tr></thead><tbody><tr><td>0</td><td>n</td></tr><tr><td>1</td><td>2n＋1（余数部分 2×1＋1＝3）</td></tr><tr><td>2</td><td>n＋1（余数部分 2＋1＝3）</td></tr></tbody></table><p data-edit class="">乘积也能被 3 整除，因此能被 6 整除。</p></div></article></div><div class="step-actions"><button type="button" data-reveal>揭示第（1）问</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math proof-place" data-page="8" aria-label="用位值拆出已知条件" data-notes="累计 37–47 分钟。请学生指出横线表示数位拼接。比较两问：先把高位写成位值项，再拆出已知条件，其余部分用末尾性和组合性处理。">
+  <div class="chrome"><span class="course-tag">例题 3 · 10 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>用位值拆出已知条件</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">各字母均为 0～9 的数字。</p><div class="nt-grid two"><article class="panel nt-card "><span class="tag pink">（1）能否被 4 整除</span><p data-edit class="">若 <span class="math">2<var>a</var>＋<var>b</var>＝16</span>，则三位数 <span class="math digits" aria-label="数字组成的整数 5ab">5<var>ab</var></span> 能否被 4 整除？</p><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="equation small-equation"><span class="math digits" aria-label="数字组成的整数 5ab">5<var>ab</var></span><span class="math">＝500＋10<var>a</var>＋<var>b</var></span></div><div data-edit class="equation small-equation"><span class="math">＝500＋8<var>a</var>＋<mark>(2<var>a</var>＋<var>b</var>)</mark></span></div><div data-edit class="equation small-equation"><span class="math">＝516＋8<var>a</var></span></div><p data-edit class="">516＝4×129，8a 也能被 4 整除，所以一定能。</p></div></article><article class="panel nt-card "><span class="tag green">（2）能否被 8 整除</span><p data-edit class="">若 <span class="math">4<var>b</var>＋2<var>c</var>＋<var>d</var>＝32</span>，则四位数 <span class="math digits" aria-label="数字组成的整数 3bcd">3<var>bcd</var></span> 能否被 8 整除？</p><div class="step-block " data-step="2" aria-hidden="true" inert><div data-edit class="equation small-equation"><span class="math digits" aria-label="数字组成的整数 3bcd">3<var>bcd</var></span><span class="math">＝3000＋100<var>b</var>＋10<var>c</var>＋<var>d</var></span></div><div data-edit class="equation small-equation"><span class="math">＝3000＋96<var>b</var>＋8<var>c</var>＋<mark>(4<var>b</var>＋2<var>c</var>＋<var>d</var>)</mark></span></div><div data-edit class="equation small-equation"><span class="math">＝3032＋96<var>b</var>＋8<var>c</var></span></div><p data-edit class="">3032＝8×379，96b 和 8c 也都是 8 的倍数，所以一定能。</p></div></article></div><div class="step-actions"><button type="button" data-reveal>揭示第（1）问</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math fill-example" data-page="9" aria-label="99 的整除特征与数字填空" data-notes="累计 52–60 分钟。99＝9×11，9 与 11 没有大于 1 的公因数。从左到右编号，奇数位和为 11＋a，偶数位和为 8＋b。联立时用“两式相加得 2a”解释表中的小数。">
+  <div class="chrome"><span class="course-tag">例题 4 · 8 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>99 的整除特征与数字填空</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">已知整数 <span class="math digits" aria-label="数字组成的整数 13ab456">13<var>ab</var>456</span> 能被 99 整除，其中 a、b 均为 0～9 的数字。求 <span class="math"><var>a</var>＝____，<var>b</var>＝____</span>。</p><div class="step-block " data-step="1" aria-hidden="true" inert><div class="nt-grid two"><article class="panel nt-card "><span class="tag blue">先看能否被 9 整除</span><p data-edit class="">99＝9×11。各位数字和为 <span class="math">19＋<var>a</var>＋<var>b</var></span>，范围是 19～37。</p><p data-edit class="">9 的倍数只能是 27 或 36，所以 <span class="math"><var>a</var>＋<var>b</var>＝8 或 17</span>。</p></article><article class="panel nt-card "><span class="tag pink">再看能否被 11 整除</span><p data-edit class="">奇位和减偶位和为 <span class="math">(11＋<var>a</var>)−(8＋<var>b</var>)＝3＋<var>a</var>−<var>b</var></span>，范围是 −6～12。</p><p data-edit class="">11 的倍数只能是 0 或 11，所以 <span class="math"><var>a</var>−<var>b</var>＝−3 或 8</span>。</p></article></div></div><div class="step-block " data-step="2" aria-hidden="true" inert><table class="nt-table"><thead><tr><th scope="col">a＋b</th><th scope="col">a−b＝−3</th><th scope="col">a−b＝8</th></tr></thead><tbody><tr><td>8</td><td>a＝2.5，排除</td><td>a＝8，b＝0</td></tr><tr><td>17</td><td>a＝7，b＝10，排除</td><td>a＝12.5，排除</td></tr></tbody></table><div data-edit class="nt-note green">唯一解是 <span class="math"><var>a</var>＝8，<var>b</var>＝0</span>。<span class="math digits" aria-label="数字组成的整数 1380456">1380456</span> 同时能被 9 和 11 整除，也能被 99 整除。</div></div><div class="step-actions"><button type="button" data-reveal>揭示两个条件</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="10" aria-label="同一个条件，未知数放在不同数位" data-notes="累计 60–72 分钟，本组共 12 分钟。先比较 a 的位置，再提示两问数位和相同。由 3 和 4 没有大于 1 的公因数，两个条件合起来等价于能被 12 整除。">
+  <div class="chrome"><span class="course-tag">例题 5 · 12 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>同一个条件，未知数放在不同数位</h2>
+  <div class="lesson-content"><div class="nt-grid two"><article class="panel nt-card "><span class="tag blue">（1）首位和个位</span><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 a2026b"><var>a</var>2026<var>b</var></span> 能被 12 整除，这样的六位数有几个？</p><p data-edit class="">a 取 1～9，b 取 0～9。</p></article><article class="panel nt-card "><span class="tag pink">（2）十位和个位</span><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 2026ab">2026<var>ab</var></span> 能被 12 整除，这样的六位数有几个？</p><p data-edit class="">a、b 均取 0～9。</p></article></div><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="nt-note green">12＝3×4。先看末两位能否被 4 整除，再看各位和 <span class="math">10＋<var>a</var>＋<var>b</var></span> 能否被 3 整除。</div></div><div class="step-actions"><button type="button" data-reveal>揭示共同思路</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="11" aria-label="按个位 b 分类" data-notes="例题 5 的第（1）问。从 60 开始每加 4 确定个位，用数位和的范围列出对应 3 的倍数。核对 0 不能进入 a 的候选。">
+  <div class="chrome"><span class="course-tag">例题 5 · 第（1）问</span><span>数论 / 整除</span></div>
+  <h2 data-edit>按个位 b 分类</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 a2026b"><var>a</var>2026<var>b</var></span>，首位 a 不能为 0。</p><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="nt-note blue">末两位是 <span class="math digits" aria-label="数字组成的整数 6b">6<var>b</var></span>，能被 4 整除的只有 60、64、68，所以 b 取 0、4、8。</div></div><div class="step-block " data-step="2" aria-hidden="true" inert><table class="nt-table"><thead><tr><th scope="col">个位 b</th><th scope="col">数位和</th><th scope="col">能使数位和被 3 整除的 a</th><th scope="col">个数</th></tr></thead><tbody><tr><td>0</td><td>10＋a</td><td>2、5、8</td><td>3</td></tr><tr><td>4</td><td>14＋a</td><td>1、4、7</td><td>3</td></tr><tr><td>8</td><td>18＋a</td><td>3、6、9</td><td>3</td></tr></tbody></table><div data-edit class="nt-note green">三类互不重复，共 <span class="math">3＋3＋3＝9</span> 个。</div></div><div class="step-actions"><button type="button" data-reveal>先筛个位</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math count-tail" data-page="12" aria-label="按十位 a 分类" data-notes="例题 5 的第（2）问。每行再用 10＋a＋b 筛 3 的倍数。a＝1、7 两行没有解，其余每行一个。强调 a＝0 时整个数仍以 2 开头，08 也可作末两位。">
+  <div class="chrome"><span class="course-tag">例题 5 · 第（2）问</span><span>数论 / 整除</span></div>
+  <h2 data-edit>按十位 a 分类</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 2026ab">2026<var>ab</var></span> 的末两位是 <span class="math digits" aria-label="数字组成的整数 ab"><var>ab</var></span>。</p><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="nt-note blue">末两位＝8a＋(2a＋b)。a 为偶数时，b 取 0、4、8。a 为奇数时，b 取 2、6。</div></div><div class="step-block " data-step="2" aria-hidden="true" inert><div class="nt-grid paired-tables"><table class="nt-table"><thead><tr><th scope="col">十位 a</th><th scope="col">按 4 筛出的 b</th><th scope="col">按数位和再筛</th></tr></thead><tbody><tr><td>0</td><td>0、4、8</td><td>8</td></tr><tr><td>1</td><td>2、6</td><td>—</td></tr><tr><td>2</td><td>0、4、8</td><td>0</td></tr><tr><td>3</td><td>2、6</td><td>2</td></tr><tr><td>4</td><td>0、4、8</td><td>4</td></tr></tbody></table><table class="nt-table"><thead><tr><th scope="col">十位 a</th><th scope="col">按 4 筛出的 b</th><th scope="col">按数位和再筛</th></tr></thead><tbody><tr><td>5</td><td>2、6</td><td>6</td></tr><tr><td>6</td><td>0、4、8</td><td>8</td></tr><tr><td>7</td><td>2、6</td><td>—</td></tr><tr><td>8</td><td>0、4、8</td><td>0</td></tr><tr><td>9</td><td>2、6</td><td>2</td></tr></tbody></table></div><div data-edit class="nt-note green">共有 8 个。第（1）问先筛固定十位下的 b，第（2）问按 a 的奇偶确定 b 的候选。</div></div><div class="step-actions"><button type="button" data-reveal>先看末两位</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math exercise" data-page="13" aria-label="习题 1｜数字填空" data-notes="累计 72–85 分钟，两题及讲评共 13 分钟。约 5 分钟给第 1 题、5 分钟给第 2 题，剩余时间核对分类和答案。学生先自行列出两条整除条件。">
+  <div class="chrome"><span class="course-tag">课堂独立练习 · 两题共 13 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>习题 1｜数字填空</h2>
+  <div class="lesson-content"><article class="panel student-work"><div class="tag green">独立思考</div><p data-edit class="student-prompt">如果六位数 <span class="math digits" aria-label="数字组成的整数 2026xy">2026<var>xy</var></span> 能被 99 整除，则<br><span class="math"><var>x</var>＝________，<var>y</var>＝________</span>。</p><svg class="scratch-figure" viewBox="0 0 240 170" role="img" aria-labelledby="scratch-caption-13">
+<title id="scratch-caption-13">用笔记录推理草稿</title>
+<path d="M17 38H147V158H17Z" fill="#000"/>
+<path d="M10 29H143V151H10Z" stroke="#000" stroke-width="4" fill="#fffdf5"/>
+<path d="M31 63H112M31 89H112M31 115H85" stroke="#000" stroke-width="4" stroke-dasharray="7 7"/>
+<path d="M117 118L186 30l25 20-69 89-32 10z" stroke="#000" stroke-width="4" fill="#99e885"/>
+<path d="M185 32l10-13 25 20-10 13z" stroke="#000" stroke-width="4" fill="#fe90e8"/>
+<path d="M113 147l20-6-14-11z" fill="#000"/>
+</svg></article></div>
+</section>
+<section class="slide lesson lesson-math exercise" data-page="14" aria-label="习题 2｜分类计数" data-notes="做完再点击思路自查。题目的首位固定为 2，a 和 b 均可取 0。提示只选筛选顺序，计数由学生独立完成。">
+  <div class="chrome"><span class="course-tag">课堂独立练习 · 两题共 13 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>习题 2｜分类计数</h2>
+  <div class="lesson-content"><article class="panel student-work"><div class="tag green">独立思考</div><p data-edit class="student-prompt">六位数 <span class="math digits" aria-label="数字组成的整数 2a01b8">2<var>a</var>01<var>b</var>8</span> 能被 12 整除，这样的六位数有几个？</p><div class="practice-check" data-quiz>
+<p>思路自查　哪项能最快限制 b 的取值？</p>
+<div class="quiz-buttons">
+<button type="button" data-choice="wrong" aria-pressed="false">先看各位数字和</button>
+<button type="button" data-choice="right" aria-pressed="false">先查末两位</button>
+</div><output aria-live="polite" data-feedback></output>
+</div><svg class="scratch-figure" viewBox="0 0 240 170" role="img" aria-labelledby="scratch-caption-14">
+<title id="scratch-caption-14">用笔记录推理草稿</title>
+<path d="M17 38H147V158H17Z" fill="#000"/>
+<path d="M10 29H143V151H10Z" stroke="#000" stroke-width="4" fill="#fffdf5"/>
+<path d="M31 63H112M31 89H112M31 115H85" stroke="#000" stroke-width="4" stroke-dasharray="7 7"/>
+<path d="M117 118L186 30l25 20-69 89-32 10z" stroke="#000" stroke-width="4" fill="#99e885"/>
+<path d="M185 32l10-13 25 20-10 13z" stroke="#000" stroke-width="4" fill="#fe90e8"/>
+<path d="M113 147l20-6-14-11z" fill="#000"/>
+</svg></article></div>
+</section>
+<section class="slide lesson lesson-math fill-example" data-page="15" aria-label="把 99 拆成 9 和 11" data-notes="讲评时重点检查是否漏掉交错差为 −11 的情况。用数字 0～9 的限制快速排除 (0，9)。">
+  <div class="chrome"><span class="course-tag">课堂练习 · 习题 1 解析</span><span>数论 / 整除</span></div>
+  <h2 data-edit>把 99 拆成 9 和 11</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 2026xy">2026<var>xy</var></span> 能被 99 整除。把 99 写成 9×11。</p><div class="step-block " data-step="1" aria-hidden="true" inert><div class="nt-grid two"><article class="panel nt-card "><span class="tag blue">9 的条件</span><p data-edit class="">数位和是 <span class="math">10＋<var>x</var>＋<var>y</var></span>，在 10～28 之间。</p><p data-edit class="">只能是 18 或 27，因此 <span class="math"><var>x</var>＋<var>y</var>＝8 或 17</span>。</p></article><article class="panel nt-card "><span class="tag pink">11 的条件</span><p data-edit class="">奇位和减偶位和是 <span class="math">(4＋<var>x</var>)−(6＋<var>y</var>)＝<var>x</var>−<var>y</var>−2</span>，在 −11～7 之间。</p><p data-edit class="">只能是 −11 或 0，因此 <span class="math"><var>x</var>−<var>y</var>＝−9 或 2</span>。</p></article></div></div><div class="step-block " data-step="2" aria-hidden="true" inert><table class="nt-table"><thead><tr><th scope="col">x−y</th><th scope="col">如何继续筛选</th></tr></thead><tbody><tr><td>−9</td><td>只能是 (0，9)，但 x＋y＝9，不符合。</td></tr><tr><td>2</td><td>若 x＋y＝17，则 2x＝19，排除。若 x＋y＝8，则 2x＝10，得到 (5，3)。</td></tr></tbody></table><div data-edit class="nt-note green">所以 <span class="math"><var>x</var>＝5，<var>y</var>＝3</span>，得到 <span class="math digits" aria-label="数字组成的整数 202653">202653</span>。</div></div><div class="step-actions"><button type="button" data-reveal>揭示两个条件</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math " data-page="16" aria-label="按十位 b 的可能值统计" data-notes="a 在第 2 位，可以为 0。b＝4 时特别容易漏掉 a＝0。请学生检查五组末两位恰好为 08、28、48、68、88。">
+  <div class="chrome"><span class="course-tag">课堂练习 · 习题 2 解析</span><span>数论 / 整除</span></div>
+  <h2 data-edit>按十位 b 的可能值统计</h2>
+  <div class="lesson-content"><p data-edit class="problem-intro">六位数 <span class="math digits" aria-label="数字组成的整数 2a01b8">2<var>a</var>01<var>b</var>8</span> 能被 12 整除。</p><div class="step-block " data-step="1" aria-hidden="true" inert><div data-edit class="nt-note blue">末两位是 10b＋8＝8(b＋1)＋2b。要能被 4 整除，b 必须是偶数。</div></div><div class="step-block " data-step="2" aria-hidden="true" inert><table class="nt-table"><thead><tr><th scope="col">b</th><th scope="col">数位和</th><th scope="col">符合 3 的整除条件的 a</th><th scope="col">个数</th></tr></thead><tbody><tr><td>0</td><td>11＋a</td><td>1、4、7</td><td>3</td></tr><tr><td>2</td><td>13＋a</td><td>2、5、8</td><td>3</td></tr><tr><td>4</td><td>15＋a</td><td>0、3、6、9</td><td>4</td></tr><tr><td>6</td><td>17＋a</td><td>1、4、7</td><td>3</td></tr><tr><td>8</td><td>19＋a</td><td>2、5、8</td><td>3</td></tr></tbody></table><div data-edit class="nt-note green">五类互不重复，共 <span class="math">3＋3＋4＋3＋3＝16</span> 个。</div></div><div class="step-actions"><button type="button" data-reveal>先筛末两位</button><button type="button" data-reset hidden>复位</button><output class="step-count" aria-live="polite"></output></div></div>
+</section>
+<section class="slide lesson lesson-math summary" data-page="17" aria-label="碰到整除题，可以怎么想？" data-notes="累计 85–90 分钟。让学生用例题说明每种方法各用在哪一步，最后回到“同一除数的倍数作整数组合”的核心。">
+  <div class="chrome"><span class="course-tag">课堂总结 · 5 分钟</span><span>数论 / 整除</span></div>
+  <h2 data-edit>碰到整除题，可以怎么想？</h2>
+  <div class="lesson-content"><div class="nt-grid goals"><article class="panel nt-card "><span class="tag green">写关系</span><p data-edit class="">定义与符号：a∣b，即 b 是 a 的整数倍，a≠0。</p></article><article class="panel nt-card "><span class="tag blue">传下去</span><p data-edit class="">传递性：a∣b、b∣c，所以 a∣c。</p></article><article class="panel nt-card "><span class="tag pink">组合</span><p data-edit class="">同一除数的倍数可作整数倍的加减。</p></article><article class="panel nt-card "><span class="tag yellow">拆分配凑</span><p data-edit class="">把式子拆成已知条件和容易判断的项。</p></article><article class="panel nt-card "><span class="tag blue">看乘积</span><p data-edit class="">分别从各因数找所需的整除条件。</p></article><article class="panel nt-card "><span class="tag pink">拆条件、分类</span><p data-edit class="">拆开复杂除数，利用位值填数字并分类计数。</p></article></div><div data-edit class="nt-note green">整除题可以用变形、拆分、组合和条件筛选解决。</div></div>
+</section>
+
+<nav class="deck-tools" aria-label="放映工具">
+  <button type="button" id="previous">上一页</button><output id="counter" aria-live="polite"></output>
+  <button type="button" id="next">下一页</button><button type="button" id="directory" aria-controls="directory-panel">目录</button>
+  <button type="button" id="notes" aria-controls="speaker-panel" title="教师备注（N）">教师备注</button>
+  <button type="button" id="fullscreen" data-deck-ink-anchor title="全屏（F）">全屏</button>
+  <button type="button" id="hide" title="隐藏工具栏（H）">隐藏</button>
+</nav>
+<button type="button" class="restore-tools" hidden>显示工具栏</button>
+<aside id="directory-panel" class="nt-overlay" aria-label="课件目录" hidden>
+  <header><h2>课件目录</h2><button type="button" data-close>关闭</button></header><div class="directory-list"></div>
+</aside>
+<aside id="speaker-panel" class="nt-overlay" aria-label="教师备注" hidden>
+  <header><h2>教师备注</h2><button type="button" data-close>关闭</button></header>
+  <h3 id="speaker-title"></h3><p id="speaker-notes"></p>
+  <p class="edit-hint">按 E 可临时编辑本页文字，编辑时按 Ctrl＋S 下载当前课件。</p>
+</aside>
+<div id="edit-indicator" role="status" hidden>文字编辑 · Esc 完成 · Ctrl＋S 下载</div>
+
+</main></div>
+<script>
+const stage = document.querySelector('.deck-stage');
+const slides = [...document.querySelectorAll('.slide')];
+const toolbar = document.querySelector('.deck-tools');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const counter = document.querySelector('#counter');
+const fullscreenButton = document.querySelector('#fullscreen');
+const restore = document.querySelector('.restore-tools');
+const directory = document.querySelector('#directory-panel');
+const directoryList = document.querySelector('.directory-list');
+const speaker = document.querySelector('#speaker-panel');
+const editIndicator = document.querySelector('#edit-indicator');
+let current = 0;
+let activeDialog = null;
+let dialogTrigger = null;
+let editing = false;
+
+function fitStage() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const left = (innerWidth - 1920 * scale) / 2;
+    const top = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = 'translate(' + left + 'px,' + top + 'px) scale(' + scale + ')';
+}
+function closeOverlay(wantFocus = true) {
+    if (!activeDialog) return;
+    activeDialog.hidden = true;
+    dialogTrigger?.setAttribute('aria-expanded', 'false');
+    if (wantFocus && !dialogTrigger?.closest('[hidden]')) dialogTrigger?.focus();
+    activeDialog = null;
+    dialogTrigger = null;
+}
+function openOverlay(panel, trigger) {
+    if (panel === activeDialog) {
+        closeOverlay();
+        return;
+    }
+    closeOverlay(false);
+    activeDialog = panel;
+    dialogTrigger = trigger;
+    trigger.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    if (panel === directory) directoryList.children[current].focus();
+    else panel.querySelector('[data-close]').focus();
+}
+function setEditing(enabled) {
+    editing = enabled;
+    editIndicator.hidden = !enabled;
+    slides.forEach((slide, index) => {
+        slide.querySelectorAll('[data-edit]').forEach(field => {
+            if (enabled && index === current) field.contentEditable = 'true';
+            else field.removeAttribute('contenteditable');
+        });
+    });
+    if (enabled) slides[current].querySelector('[data-edit]')?.focus();
+}
+function go(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide,i) => {
+        slide.classList.toggle('active', i === current);
+        slide.setAttribute('aria-hidden', String(i !== current));
+        slide.inert = i !== current;
+    });
+    [...directoryList.children].forEach((button,i) => {
+        if (i === current) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
+    });
+    previous.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    counter.value = String(current + 1).padStart(2,'0') + ' / ' + slides.length;
+    document.querySelector('#speaker-title').textContent = slides[current].getAttribute('aria-label');
+    document.querySelector('#speaker-notes').textContent = slides[current].dataset.notes;
+    if (editing) setEditing(false);
+    closeOverlay(false);
+}
+function toggleToolbar(hide) {
+    if (hide) {
+        closeOverlay(false);
+        const pen = toolbar.querySelector('#deck-ink-toggle[aria-pressed="true"]');
+        pen?.click();
+    }
+    toolbar.hidden = hide;
+    restore.hidden = !hide;
+}
+async function toggleFullscreen() {
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch {
+        counter.value = '浏览器全屏请按 F11';
+    }
+}
+function downloadDeck() {
+    const clone = document.documentElement.cloneNode(true);
+    const inkIds = ['deck-ink-canvas','deck-ink-toolbar','deck-ink-toggle'];
+    inkIds.forEach(id => clone.querySelector('#'+id)?.remove());
+    clone.querySelectorAll('[contenteditable]').forEach(element => element.removeAttribute('contenteditable'));
+    clone.querySelectorAll('.slide').forEach((slide,i) => {
+        slide.classList.toggle('active', i === 0);
+        slide.removeAttribute('aria-hidden');
+        slide.removeAttribute('inert');
+        slide.querySelectorAll('[data-step]').forEach(step => {
+            step.setAttribute('aria-hidden','true');
+            step.setAttribute('inert','');
+        });
+        const reveal = slide.querySelector('[data-reveal]');
+        if (reveal) {
+            reveal.textContent = reveal.dataset.initialLabel;
+            reveal.disabled = false;
+            slide.querySelector('[data-reset]').hidden = true;
+            slide.querySelector('.step-count').textContent = '';
+        }
+        slide.querySelectorAll('[data-choice]').forEach(option => option.setAttribute('aria-pressed','false'));
+        const feedback = slide.querySelector('[data-feedback]');
+        if (feedback) feedback.textContent = '';
+    });
+    clone.querySelector('.directory-list').replaceChildren();
+    clone.querySelectorAll('.nt-overlay,.restore-tools,#edit-indicator').forEach(element => element.hidden = true);
+    clone.querySelector('.deck-tools').hidden = false;
+    const url = URL.createObjectURL(new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '数论基础四_整除的性质与应用_BlockFrame.html';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+slides.forEach((slide,index) => {
+    const entry = document.createElement('button');
+    entry.type = 'button';
+    entry.textContent = String(index + 1).padStart(2,'0') + '　' + slide.getAttribute('aria-label');
+    entry.addEventListener('click', () => {go(index);document.querySelector('#directory').focus();});
+    directoryList.append(entry);
+
+    const reveal = slide.querySelector('[data-reveal]');
+    const reset = slide.querySelector('[data-reset]');
+    if (reveal) {
+        const steps = [...slide.querySelectorAll('[data-step]')];
+        const labels = [...new Set(steps.map(step => Number(step.dataset.step)))].sort((a,b) => a-b);
+        const state = slide.querySelector('.step-count');
+        const first = reveal.textContent;
+        reveal.dataset.initialLabel = first;
+        let visibleCount = 0;
+        const update = () => {
+            steps.forEach(step => {
+                const visible = Number(step.dataset.step) <= (labels[visibleCount - 1] || 0);
+                step.setAttribute('aria-hidden', String(!visible));
+                step.inert = !visible;
+            });
+            state.textContent = visibleCount ? visibleCount + ' / ' + labels.length : '';
+            reveal.disabled = visibleCount === labels.length;
+            reveal.textContent = visibleCount === 0 ? first : reveal.disabled ? '已全部揭示' : '揭示下一步';
+            reset.hidden = !visibleCount;
+        };
+        reveal.addEventListener('click', () => {visibleCount += 1;update();});
+        reset.addEventListener('click', () => {visibleCount = 0;update();reveal.focus();});
+        update();
+    }
+
+    const quiz = slide.querySelector('[data-quiz]');
+    if (quiz) {
+        const choices = [...quiz.querySelectorAll('[data-choice]')];
+        const feedback = quiz.querySelector('[data-feedback]');
+        choices.forEach(choice => choice.addEventListener('click', () => {
+            choices.forEach(button => button.setAttribute('aria-pressed', String(button === choice)));
+            feedback.textContent = choice.dataset.choice === 'right'
+                ? '对，末两位只含 b，先筛 b，再用数位和求 a。'
+                : '数位和同时含 a、b。再找一个只含 b 的条件。';
+        }));
+    }
+});
+
+previous.addEventListener('click', () => go(current - 1));
+next.addEventListener('click', () => go(current + 1));
+document.querySelector('#directory').addEventListener('click', event => openOverlay(directory,event.currentTarget));
+document.querySelector('#notes').addEventListener('click', event => openOverlay(speaker,event.currentTarget));
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeOverlay()));
+document.querySelector('#hide').addEventListener('click', () => toggleToolbar(true));
+restore.addEventListener('click', () => {toggleToolbar(false);document.querySelector('#hide').focus();});
+fullscreenButton.addEventListener('click', toggleFullscreen);
+addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', () => {
+    fitStage();
+    fullscreenButton.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+});
+document.addEventListener('keydown',event => {
+    if (event.isComposing || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && key === 's' && editing) {
+        event.preventDefault();
+        downloadDeck();
+        return;
+    }
+    if (event.ctrlKey || event.metaKey) return;
+    if (key === 'escape' && activeDialog) {closeOverlay();return;}
+    if (editing) {
+        if (key === 'escape') setEditing(false);
+        return;
+    }
+    if (event.target.isContentEditable || event.target.matches('input,textarea,select')) return;
+    if (key === 'f') {event.preventDefault();toggleFullscreen();}
+    else if (key === 'n') openOverlay(speaker,document.querySelector('#notes'));
+    else if (key === 'h') toggleToolbar(!toolbar.hidden);
+    else if (key === 'e' && !activeDialog) setEditing(true);
+    else if (!activeDialog && (['arrowright','arrowdown','pagedown'].includes(key) ||
+            (key === ' ' && event.target.tagName !== 'BUTTON'))) {
+        event.preventDefault();
+        go(current + 1);
+    } else if (!activeDialog && ['arrowleft','arrowup','pageup'].includes(key)) {
+        event.preventDefault();
+        go(current - 1);
+    } else if (!activeDialog && key === 'home') go(0);
+    else if (!activeDialog && key === 'end') go(slides.length - 1);
+});
+let touchStart = null;
+stage.addEventListener('touchstart',event => {
+    if (!event.target.closest('button,canvas,.nt-overlay,[contenteditable]')) touchStart = event.changedTouches[0].clientX;
+}, {passive:true});
+stage.addEventListener('touchend',event => {
+    if (touchStart === null) return;
+    const distance = event.changedTouches[0].clientX - touchStart;
+    touchStart = null;
+    if (!editing && !activeDialog && Math.abs(distance) > 60) go(current - Math.sign(distance));
+}, {passive:true});
+fitStage();
+const requestedPage = Number(new URLSearchParams(location.hash.slice(1)).get('page'));
+go(Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage - 1 : 0);
+
+</script>
+</body>
+</html>

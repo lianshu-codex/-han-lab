@@ -1,0 +1,1254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3课 · 乘法分配律基础课</title>
+<style>
+
+:root {
+            --bg: #F0C8A0;
+            --bg-alt: #E8B88E;
+            --text: #1A1A1A;
+            --accent: #1A1A1A;
+            --light: #F7DEC6;
+        }
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* Keep controls legible independently of the scaled stage. */
+body > .deck-toolbar,
+body > .deck-toolbar-restore {
+    position: fixed;
+    z-index: 2147483001;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    border: 1px solid #ffffffc9;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffffffed, #e6effbe0);
+    backdrop-filter: blur(18px) saturate(150%);
+    color: #172133;
+    box-shadow: 0 6px 22px #17243b38, inset 0 1px 0 #fff;
+    font: 550 14px/1.2 system-ui, sans-serif;
+}
+
+body > .deck-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    white-space: nowrap;
+}
+
+.deck-toolbar > button,
+.deck-directory > button {
+    padding: 0 9px;
+    border: 1px solid #39548124;
+    border-radius: 9px;
+    background: #ffffff9c;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.deck-toolbar > button,
+body > .deck-toolbar-restore {
+    min-height: 36px;
+}
+
+body > .deck-toolbar-restore {
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.deck-toolbar > button:disabled {
+    color: #596575;
+    cursor: default;
+}
+
+.deck-toolbar > button:not(:disabled):hover,
+.deck-directory > button:hover,
+.deck-toolbar-restore:hover {
+    background: #fff;
+}
+
+.deck-toolbar > button[aria-pressed="true"],
+.deck-toolbar > button[aria-expanded="true"],
+.deck-directory > [aria-current="page"] {
+    background: #dbeafe;
+    color: #17417a;
+}
+
+.deck-toolbar :focus-visible,
+.deck-toolbar-restore:focus-visible {
+    outline: 2px solid #2851a3;
+    outline-offset: 1px;
+}
+
+.deck-directory {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 16px));
+    max-height: min(55vh, 26rem);
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+    border-radius: 12px;
+    background: #f5f9ff;
+    box-shadow: 0 6px 18px #17243b38;
+}
+
+.deck-directory > button {
+    min-height: 32px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body > .deck-toolbar[hidden],
+body > .deck-toolbar-restore[hidden],
+.deck-directory[hidden] {
+    display: none;
+}
+
+@media (max-width: 360px) {
+    .deck-toolbar > button { padding-inline: 5px; }
+}
+
+@media print {
+    body > .deck-toolbar,
+    body > .deck-toolbar-restore { display: none !important; }
+}
+
+
+/* Classroom layouts share a grid so the same example can be compared across designs. */
+* { box-sizing: border-box; }
+body { font-family: var(--body); }
+button { font-family: inherit; }
+.slide {
+  padding: 90px 122px 104px;
+  color: var(--ink);
+  transition: opacity .48s ease, visibility .48s ease;
+}
+.slide[aria-hidden="true"] { pointer-events: none; }
+.slide > * { position: relative; }
+.kicker { margin: 0 0 24px; color: var(--soft); font-size: 30px; font-weight: 650; letter-spacing: .11em; }
+h1,h2,p { margin: 0; }
+h1,h2 { font-family: var(--display); font-weight: 760; }
+h1 { font-size: 142px; line-height: 1.15; letter-spacing: -.045em; }
+h2 { font-size: 76px; line-height: 1.16; letter-spacing: -.025em; }
+.lead { margin-top: 24px; font-size: 38px; line-height: 1.48; }
+.cover { display: grid; align-content: center; }
+.cover .kicker { margin-bottom: 40px; }
+.cover .lead { margin-top: 42px; font-size: 46px; }
+.cover-path { display: flex; gap: 30px; flex-wrap: wrap; margin-top: 65px; font-size: 30px; }
+.cover-path span { padding: 13px 0; border-top: 2px solid var(--rule); }
+.cover-path span + span { margin-left: 18px; }
+.cover-art { pointer-events: none; position: absolute; }
+.lesson-header { margin-bottom: 44px; }
+.lesson-grid { display: grid; grid-template-columns: 1.18fr .82fr; gap: 40px; }
+.teaching-panel { min-width: 0; border: 2px solid var(--rule); padding: 28px 36px; background: var(--panel); }
+.panel-label { font-size: 27px; font-weight: 650; letter-spacing: .06em; color: var(--soft); }
+.formula { font-family: var(--math); font-variant-numeric: lining-nums tabular-nums; font-size: 67px; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+.question { line-height: 1.18; margin: 24px 0 30px; }
+.step-list { display: grid; gap: 17px; }
+.step { padding-top: 13px; border-top: 2px solid var(--rule); }
+.step .formula { font-size: 49px; line-height: 1.2; }
+.step .reason { font-size: 26px; line-height: 1.35; margin-top: 6px; color: var(--soft); }
+.step[hidden], .feedback[hidden] { display: none; }
+.step:not([hidden]) { animation: step-in .26s ease-out both; }
+@keyframes step-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+.focus-factor { color: var(--em); }
+.prompt-panel { padding: 31px 34px; border-top: 3px solid var(--rule); }
+.prompt-panel h3 { margin: 0 0 21px; font-size: 36px; line-height: 1.25; }
+.prompt-panel p { font-size: 33px; line-height: 1.55; }
+.prompt-panel p + p { margin-top: 19px; }
+.ask { display: inline-block; margin-top: 29px; padding: 14px 24px; border: 2px solid var(--strong-rule); background: transparent; color: var(--ink); font-size: 27px; font-weight: 700; cursor: pointer; }
+.ask:hover,.option:hover { background: var(--hover); }
+.ask:disabled { opacity: .46; cursor: default; }
+.ask:focus-visible,.option:focus-visible { outline: 4px solid var(--em); outline-offset: 5px; }
+.options { display: flex; gap: 20px; }
+.option { padding: 13px 23px; background: transparent; border: 2px solid var(--strong-rule); color: var(--ink); cursor: pointer; font: 700 37px/1.2 var(--math); }
+.option[aria-pressed="true"] { border-color: var(--em); background: var(--hover); }
+.feedback { margin: 16px 0 0; font-size: 27px; line-height: 1.37; color: var(--ink); }
+.feedback[data-result="correct"] { color: var(--em); font-weight: 700; }
+.quiz-panel .question { margin: 14px 0 28px; font-size: 79px; }
+.quiz-panel .step-list { margin-top: 18px; }
+.quiz-panel .step .formula { font-size: 45px; }
+.quiz-layout { grid-template-columns: 1.22fr .78fr; }
+@media (prefers-reduced-motion: reduce) { .slide, .step { transition: none !important; animation: none !important; } }
+
+
+/* Peach paper, hand-drawn frames, and thick offset edges from the Playful layouts. */
+:root {
+  --slide-bg: var(--bg); --stage-bg: #29201b; --ink: var(--text); --soft: #3e3028;
+  --em: #823431; --rule: #624e42; --strong-rule: #2a221e; --panel: var(--light); --hover: #fff3e1;
+  --display: "Microsoft YaHei","PingFang SC",sans-serif; --body: var(--display);
+  --math: "Segoe UI","Microsoft YaHei",sans-serif;
+}
+.slide { padding-left: 131px; padding-right: 131px; }
+.cover { justify-items: center; text-align: center; }
+.cover .headline { padding: 51px 84px 62px; background: var(--light); border: 4px solid var(--ink); border-radius: 52px 80px 57px 88px / 58px 47px 68px 49px; box-shadow: 14px 13px 0 var(--ink); transform: rotate(-2deg); }
+.cover .kicker { margin-bottom: 19px; }
+.cover .lead { margin-top: 44px; }
+.cover-path { justify-content: center; margin-top: 48px; }
+.cover-path span { border: 3px solid var(--ink); border-radius: 38px; margin: 0 !important; padding-inline: 27px; background: var(--light); }
+.cover-art { inset: 92px 86px 132px; background: radial-gradient(circle at 11% 18%,var(--ink) 0 7px,transparent 8px), radial-gradient(circle at 90% 78%,var(--ink) 0 8px,transparent 9px); }
+.cover-art::before,.cover-art::after { content: ""; position: absolute; width: 128px; height: 98px; border: 3px solid var(--ink); border-radius: 57% 43% 62% 40%; }
+.cover-art::before { top: 7%; right: 9%; transform: rotate(-18deg); }
+.cover-art::after { bottom: 12%; left: 8%; transform: rotate(21deg); }
+.lesson-header .kicker { width: max-content; padding: 8px 19px; border: 3px solid var(--ink); border-radius: 34px; background: var(--light); }
+.lesson-header { margin-bottom: 43px; }
+.teaching-panel { border: 3px solid var(--ink); border-radius: 26px 44px 32px 38px / 45px 27px 45px 24px; box-shadow: 8px 8px 0 var(--ink); }
+.prompt-panel { border: 3px solid var(--ink); border-radius: 44px 22px 33px 24px; background: var(--bg-alt); }
+.ask,.option { border-radius: 15px; border-width: 3px; background: var(--light); }
+
+
+
+/* Worked problems, comparison pages, and independent practice layouts. */
+.step-copy { font-size: 38px; font-weight: 700; line-height: 1.24; }
+.recognize-question { margin: -4px 0 29px; font-size: 37px; line-height: 1.48; font-weight: 650; }
+.recognize-main .step-copy { font-size: 37px; }
+.recognize-main .step { padding-block: 20px 5px; }
+.rule-panel { padding: 49px 74px 40px; }
+.rule-formula { margin: 12px 0 35px; font-size: 98px; text-align: center; }
+.route { display: grid; grid-template-columns: 150px 189px 1fr; align-items: center; gap: 24px; padding: 23px 0; border-top: 2px solid var(--rule); }
+.route-label { padding: 10px 0; text-align: center; border: 3px solid var(--ink); border-radius: 36px; background: var(--bg); font-size: 41px; font-weight: 700; }
+.route-arrow { position: relative; height: 4px; margin-inline: 15px; background: var(--ink); }
+.route-arrow::after { content: ""; position: absolute; width: 23px; height: 23px; top: -11px; border-top: 4px solid var(--ink); border-right: 4px solid var(--ink); }
+.route-arrow.right::after { right: 1px; rotate: 45deg; }
+.route-arrow.left::after { left: 1px; rotate: -135deg; }
+.route-explain { font-size: 35px; font-weight: 600; line-height: 1.4; }
+.wrong-work { margin: 0 0 14px; padding: 11px 19px 13px; border: 2px dashed var(--rule); border-radius: 16px 20px 14px 18px; background: #f2cfac; }
+.wrong-work .formula { font-size: 40px; line-height: 1.15; }
+.wrong-label { margin-bottom: 6px; font-size: 23px; font-weight: 650; color: var(--soft); }
+.teaching-panel:has(.wrong-work) .question { margin-block: 13px 16px; font-size: 61px; }
+.teaching-panel:has(.wrong-work) .step-list { gap: 11px; }
+.teaching-panel:has(.wrong-work) .step { padding-top: 9px; }
+.teaching-panel:has(.wrong-work) .step .formula { font-size: 43px; }
+.teaching-panel:has(.wrong-work) .step .reason { font-size: 24px; margin-top: 3px; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0 25px; }
+.comparison .question { padding: 15px 11px; border: 2px solid var(--rule); border-radius: 16px; font-size: 47px; text-align: center; margin: 0; }
+.pair-grid, .summary-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 38px; }
+.compact-card { padding: 27px 31px 28px; }
+.compact-card .question { font-size: 51px; margin: 18px 0 10px; }
+.compact-card .text-question { margin: 15px 0 13px; font-size: 39px; line-height: 1.4; font-weight: 700; }
+.compact-card .card-prompt { font-size: 31px; line-height: 1.44; }
+.compact-card .ask { margin: 20px 0 21px; font-size: 24px; padding: 9px 19px; }
+.compact-card .step-list { gap: 12px; }
+.compact-card .step { padding-top: 9px; }
+.compact-card .step .formula, .compact-card .step-copy { font-size: 40px; }
+.compact-card .step .reason { font-size: 24px; }
+.mixed-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 31px; }
+.mixed-card { min-height: 466px; padding: 28px 24px 24px; }
+.mixed-card .formula { font-size: 48px; margin: 5px 0 24px; }
+.mixed-card .options { flex-direction: column; gap: 13px; }
+.mixed-card .option { font-size: 29px; padding: 11px 12px; text-align: left; }
+.option[data-result="retry"] { border-style: dashed; }
+.mixed-card .feedback { font-size: 26px; }
+.summary-card { padding: 24px 31px 25px; }
+.summary-card h3 { margin: 11px 0 10px; font-size: 48px; line-height: 1.18; }
+.summary-condition, .summary-action { font-size: 30px; line-height: 1.38; }
+.summary-condition { color: var(--soft); }
+
+/* Text editing stays outside the presentation chrome until deliberately enabled. */
+.edit-hotzone { position: fixed; z-index: 1800; top: 0; left: 0; width: 76px; height: 64px; cursor: pointer; }
+.edit-controls { position: fixed; z-index: 1801; top: 10px; left: 10px; display: flex; gap: 6px; opacity: 0; visibility: hidden; }
+.edit-controls.show, .edit-controls.active { opacity: 1; visibility: visible; }
+.edit-controls button, .edit-message { padding: 7px 10px; border: 1px solid #2a221e; border-radius: 8px; color: #24211f; background: #fff2df; font: 600 14px "Microsoft YaHei",sans-serif; }
+.edit-controls button { cursor: pointer; }
+.edit-controls [hidden], .edit-message[hidden] { display: none; }
+.edit-message { position: fixed; z-index: 1801; top: 56px; left: 10px; }
+.editing [contenteditable]:hover, .editing [contenteditable]:focus { outline: 3px dashed #81513d; outline-offset: 5px; }
+@media print { .edit-hotzone,.edit-controls,.edit-message { display: none !important; } }
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle:not([data-deck-ink-toggle]), .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle:not([data-deck-ink-toggle])[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:not([data-deck-ink-toggle]):focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+
+.deck-toolbar > .deck-ink-toolbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-color {
+    width: 24px;
+    height: 24px;
+}
+
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const sharedButton = document.querySelector('.deck-toolbar [data-deck-ink-toggle]');
+        const button = sharedButton || document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        if (!sharedButton) {
+            button.className = 'deck-ink-button';
+            const anchor = stage.querySelector('[data-deck-ink-anchor]');
+            if (anchor) {
+                anchor.after(button);
+            } else {
+                button.classList.add('deck-ink-floating');
+                stage.append(button);
+            }
+        }
+
+        const toolPanelHost = sharedButton?.closest('.deck-toolbar') || stage;
+        toolPanelHost.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<section class="slide cover active" data-label="乘法分配律" aria-hidden="false">
+  <div class="cover-art" aria-hidden="true"></div>
+  <div class="headline">
+    <p class="kicker" data-editable>四年级数学 · 基础课</p>
+    <h1 data-editable>乘法分配律</h1>
+    <p class="lead" data-editable>怎样把算式变得好算？</p>
+  </div>
+  <div class="cover-path"><span data-editable>藏一法</span><span data-editable>寻找倍数关系</span><span data-editable>拆分法</span></div>
+</section>
+
+
+<section class="slide lesson" data-label="复习：加法的展开与合并" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>乘法分配律</p><h2 data-editable>同一个等式，可以从两边看</h2></header><div class="teaching-panel rule-panel"><p class="formula rule-formula" data-editable><span class="focus-factor">a</span>×(b＋c)　＝　<span class="focus-factor">a</span>×b＋<span class="focus-factor">a</span>×c</p><div class="route"><span class="route-label" data-editable>展开</span><span aria-hidden="true" class="route-arrow right"></span><p class="route-explain" data-editable>从左往右。括号里的两项分别乘 a，再相加。</p></div><div class="route"><span class="route-label" data-editable>合并</span><span aria-hidden="true" class="route-arrow left"></span><p class="route-explain" data-editable>从右往左。把相同因数 a 提出来，把 b 和 c 加在括号里。</p></div></div></section>
+
+<section class="slide lesson" data-label="复习：减法易错点" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>乘法分配律</p><h2 data-editable>减法也可以展开和合并</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>判断这一步</p><p class="formula question" data-editable>a×(b−c)＝a×b−c</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable><span class="focus-factor">a</span>×(b−c)＝<span class="focus-factor">a</span>×b−<span class="focus-factor">a</span>×c</p><p class="reason" data-editable>展开：从左往右，两项都要乘 a。</p></div><div class="step" data-step hidden><p class="formula" data-editable><span class="focus-factor">a</span>×b−<span class="focus-factor">a</span>×c＝<span class="focus-factor">a</span>×(b−c)</p><p class="reason" data-editable>合并：从右往左，提出相同因数 a，减号留在括号里。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先找漏掉的因数</h3><p data-editable>减去的是 c 个，还是 c 份 a？</p><p data-editable>把两个乘积合并时，括号里该保留什么符号？</p><button class="ask" type="button" data-advance data-label-open="揭晓下一步">揭晓下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="基础合并：加法合并" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>基础合并</p><h2 data-editable>加法合并</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>试一试</p><p class="formula question" data-editable>37×26＋37×74</p><div class="step-list"><div class="step" data-step hidden><p class="step-copy" data-editable>相同因数是 37</p><p class="reason" data-editable>原式表示 26 份 37 加上 74 份 37。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝37×(26＋74)</p><p class="reason" data-editable>把相同因数 37 写在括号外面。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝37×100＝3700</p><p class="reason" data-editable>先算括号，再乘 37。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先观察</h3><p data-editable>相同的因数是哪个数？</p><p data-editable>把两项合并后，括号里该写什么？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="基础合并：减法合并" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>基础合并</p><h2 data-editable>减法合并</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>试一试</p><p class="formula question" data-editable>85×63−85×53</p><div class="step-list"><div class="step" data-step hidden><p class="step-copy" data-editable>相同因数是 85</p><p class="reason" data-editable>原式表示从 63 份 85 中减去 53 份 85。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝85×(63−53)</p><p class="reason" data-editable>两项相减，括号里保留减号。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝85×10＝850</p><p class="reason" data-editable>先算相差多少份，再乘 85。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先观察</h3><p data-editable>相同的因数是哪个数？</p><p data-editable>减去 53 份后，还剩多少份？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：使用场景" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>哪一项可以看成一份？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel recognize-main"><p class="panel-label" data-editable>先看这个算式</p><p class="formula question" data-editable>68×99＋68</p><p class="recognize-question" data-editable>单独出现的 68，和乘积里的哪个数一样？</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable><span class="focus-factor">68</span>×99＋<span class="focus-factor">68</span></p><p class="reason" data-editable>一项是乘积，另一项正好等于乘积里的因数 68。</p></div><div class="step" data-step hidden><p class="step-copy" data-editable>可以先把单独的一项看成 1 份。</p><p class="reason" data-editable>加上一份或减去一份，都可以这样观察。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>观察提示</h3><p data-editable>先找乘积里的两个因数，再看单独这一项能不能和其中一个配对。</p><button class="ask" type="button" data-advance data-label-open="揭晓判断依据">揭晓判断依据</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：把单独的一项写成一份" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>把单独的一项写成一份</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题一</p><p class="formula question" data-editable>68×99＋68</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>68＝<span class="focus-factor">68</span>×1</p><p class="reason" data-editable>乘以 1，数的大小不变。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">68</span>×99＋<span class="focus-factor">68</span>×1</p><p class="reason" data-editable>两项都出现了因数 68。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝68×(99＋1)＝6800</p><p class="reason" data-editable>99 份加 1 份，一共 100 份。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先观察</h3><p data-editable>前一项有 99 份 68。</p><p data-editable>后一项单独写一个 68，它有几份？</p><button class="ask" type="button" data-advance data-label-open="揭晓下一步">揭晓下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：括号里该写 54，还是 1？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>括号里该写 54，还是 1？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题二 · 改错</p><p class="formula question" data-editable>54＋19×54</p><div class="wrong-work"><p class="wrong-label" data-editable>一位同学这样写</p><p class="formula" data-editable>＝54×(54＋19)</p></div><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>原式＝1×<span class="focus-factor">54</span>＋19×<span class="focus-factor">54</span></p><p class="reason" data-editable>第一个 54 表示 1 份。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝(1＋19)×54＝1080</p><p class="reason" data-editable>括号里加的是两项的份数。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先找出写错的数</h3><p data-editable>单独的数写在前面，也要先看它表示几份。</p><p data-editable>左边与右边各有几份 54？</p><button class="ask" type="button" data-advance data-label-open="核对改法">核对改法</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：减去一个 125，是多少份？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>减去一个 125，是多少份？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>当堂练习一</p><p class="formula question" data-editable>125×41−125</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">125</span>×41−<span class="focus-factor">125</span>×1</p><p class="reason" data-editable>后一项是 1 份 125。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝125×(41−1)</p><p class="reason" data-editable>括号里保留减号。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝125×40＝5000</p><p class="reason" data-editable>从 41 份中减去 1 份。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先独立写第一步</h3><p data-editable>先补上单独这一项看不见的乘数。</p><p data-editable>合并后，括号里写哪两个数？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：选式辨析" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>哪一式可以直接用藏一法？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>当堂练习二</p><div class="comparison"><p class="formula question" data-editable>42×9＋42</p><p class="formula question" data-editable>42×9＋43</p></div><div class="step-list"><div class="step" data-step hidden><p class="step-copy" data-editable>选择 42×9＋42</p><p class="reason" data-editable>单独的 42 与乘积里的因数 42 相同。</p></div><div class="step" data-step hidden><p class="formula" data-editable>42×9＋<span class="focus-factor">42</span>×1＝42×(9＋1)</p><p class="reason" data-editable>多出的 42 是 1 份 42。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝42×10＝420</p></div></div></div><aside class="prompt-panel"><h3 data-editable>两式对比</h3><p data-editable>两式只差最后一项。找找哪一个单独的数也在前面的乘积里出现。</p><p data-editable>选好以后，再写成一个乘法算式。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="藏一法：机动巩固" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>藏一法</p><h2 data-editable>用藏一法算一算</h2></header><div class="pair-grid"><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>计算题一</p><p class="formula question" data-editable>43×20＋43</p><p class="card-prompt" data-editable>找出相同因数，再把原式合并成一个乘法算式。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝43×20＋43×1</p><p class="reason" data-editable>单独的 43 是 1 份 43。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝43×(20＋1)＝903</p><p class="reason" data-editable>20 份加 1 份，一共是 21 份。</p></div></div></article><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>计算题二</p><p class="formula question" data-editable>47×28−47</p><p class="card-prompt" data-editable>先想要减掉几份 47，再简算。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝47×28−47×1</p><p class="reason" data-editable>减去 47，就是减去 1 份 47。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝47×(28−1)＝1269</p><p class="reason" data-editable>先算 28−1，再乘 47。</p></div></div></article></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：使用场景" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>哪些因数一眼能看出倍数？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel recognize-main"><p class="panel-label" data-editable>先看这个算式</p><p class="formula question" data-editable>48×37＋24×26</p><p class="recognize-question" data-editable>从两个乘积中各挑一个数，试着找到一对有倍数关系的数。</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>48＝<span class="focus-factor">24</span>×2</p><p class="reason" data-editable>48 是 24 的 2 倍。</p></div><div class="step" data-step hidden><p class="step-copy" data-editable>两个乘积里都可以出现 24。</p><p class="reason" data-editable>把 48 改写成 24×2，其他因数仍然保留。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>观察提示</h3><p data-editable>先找一个数是另一个数的 2 倍或 3 倍的情况。把大数换一种写法，就可能出现相同因数。</p><button class="ask" type="button" data-advance data-label-open="揭晓判断依据">揭晓判断依据</button></aside></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：怎样让两项有相同因数？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>怎样让两项有相同因数？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题一</p><p class="formula question" data-editable>48×37＋24×26</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>48＝<span class="focus-factor">24</span>×2</p><p class="reason" data-editable>48 是 24 的 2 倍。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">24</span>×74＋<span class="focus-factor">24</span>×26</p><p class="reason" data-editable>用乘法结合律，把 (24×2)×37 改写为 24×(2×37)。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝24×(74＋26)＝2400</p><p class="reason" data-editable>合并相同因数，括号里正好是 100。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先观察</h3><p data-editable>48 和 24 有什么关系？</p><p data-editable>把 48 改写以后，哪个因数会在两项里同时出现？</p><button class="ask" type="button" data-advance data-label-open="揭晓下一步">揭晓下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：改写 56 时，×2 去哪了？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>改写 56 时，×2 去哪了？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题二 · 改错</p><p class="formula question" data-editable>56×18−28×6</p><div class="wrong-work"><p class="wrong-label" data-editable>一位同学这样写</p><p class="formula" data-editable>56×18＝28×18</p></div><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>56×18＝(28×2)×18</p><p class="reason" data-editable>漏掉 ×2，第一项的积就变了。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">28</span>×36−<span class="focus-factor">28</span>×6</p><p class="reason" data-editable>重新结合时，2 与 18 先相乘。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝28×(36−6)＝840</p><p class="reason" data-editable>相同因数写一次，括号里保留减号。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先找丢掉的因数</h3><p data-editable>把 56 写成 28×2，乘 18 时要保留哪些因数？</p><p data-editable>两个乘积之间原来是什么符号？</p><button class="ask" type="button" data-advance data-label-open="核对改法">核对改法</button></aside></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：先找倍数，再合并" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>先找倍数，再合并</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>当堂练习一</p><p class="formula question" data-editable>42×31＋21×38</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>42＝21×2，2×31＝62</p><p class="reason" data-editable>把 42 改写成 21×2 后，再用 2 乘 31。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">21</span>×62＋<span class="focus-factor">21</span>×38</p><p class="reason" data-editable>把 2 乘进另一因数，露出相同因数 21。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝21×(62＋38)＝2100</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先独立计算</h3><p data-editable>42 是 21 的几倍？</p><p data-editable>怎样让两个乘积都有因数 21？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：换成 3 倍，还能合并吗？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>换成 3 倍，还能合并吗？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>当堂练习二</p><p class="formula question" data-editable>75×16＋25×52</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>75＝25×3，3×16＝48</p><p class="reason" data-editable>把 75 拆出的 3 乘进 16。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝<span class="focus-factor">25</span>×48＋<span class="focus-factor">25</span>×52</p><p class="reason" data-editable>两个乘积的相同因数是 25。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝25×(48＋52)＝2500</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先独立写第一步</h3><p data-editable>先写出 75 和 25 的倍数关系。</p><p data-editable>找出合并后括号里的两个数。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="寻找倍数关系：机动巩固" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>寻找倍数关系</p><h2 data-editable>倍数也能藏在后面一项</h2></header><div class="pair-grid"><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>解释两个积</p><p class="formula question" data-editable>36×25＋18×50</p><p class="card-prompt" data-editable>这两个乘积为什么相等？写一个等式说明。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>36×25＝18×(2×25)</p><p class="reason" data-editable>把 36 写成 18×2。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝18×50＋18×50</p><p class="reason" data-editable>两项同样是 50 份 18。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝18×(50＋50)＝1800</p></div></div></article><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>改写后合并</p><p class="formula question" data-editable>18×23＋54×9</p><p class="card-prompt" data-editable>这次大因数在后一项。先改写哪一项？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>54＝18×3</p><p class="reason" data-editable>所以 54×9＝18×27。</p></div><div class="step" data-step hidden><p class="formula" data-editable>原式＝18×23＋18×27</p><p class="reason" data-editable>相同因数是 18。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝18×(23＋27)＝900</p></div></div></article></div></section>
+
+<section class="slide lesson" data-label="拆分法：使用场景" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>哪个因数接近整十或整百？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel recognize-main"><p class="panel-label" data-editable>先看这个算式</p><p class="formula question" data-editable>85×102</p><p class="recognize-question" data-editable>85 和 102，哪个更接近一个整百数？它多了几？</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>102＝100＋2</p><p class="reason" data-editable>102 比 100 多 2。</p></div><div class="step" data-step hidden><p class="step-copy" data-editable>可以把 102 拆成 100 加 2。</p><p class="reason" data-editable>挑一个拆开以后，每个部分都容易乘的因数。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>观察提示</h3><p data-editable>试着把接近整十或整百的因数写成「整十或整百加几」或「减几」。</p><button class="ask" type="button" data-advance data-label-open="揭晓判断依据">揭晓判断依据</button></aside></div></section>
+
+<section class="slide lesson" data-label="拆分法：把 102 拆成好算的两部分" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>把 102 拆成好算的两部分</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题一</p><p class="formula question" data-editable>85×102</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝85×(100＋2)</p><p class="reason" data-editable>拆成 100 和 2，等号两边大小相同。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝85×100＋85×2</p><p class="reason" data-editable>100 和 2 都要乘 85。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝8500＋170＝8670</p><p class="reason" data-editable>把两部分的积加起来。</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先观察</h3><p data-editable>102 拆成 100 和 2。</p><p data-editable>这两部分分别要乘哪个数？</p><button class="ask" type="button" data-advance data-label-open="揭晓下一步">揭晓下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="拆分法：少 1，少的是哪一份？" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>少 1，少的是哪一份？</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>例题二 · 改错</p><p class="formula question" data-editable>37×99</p><div class="wrong-work"><p class="wrong-label" data-editable>一位同学这样写</p><p class="formula" data-editable>＝37×100−1</p></div><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>原式＝37×(100−1)</p><p class="reason" data-editable>少的是 1 份 37。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝37×100−37×1</p><p class="reason" data-editable>括号里的 100 和 1 都要乘 37。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝3700−37＝3663</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先找漏乘的数</h3><p data-editable>99 比 100 少 1。想象有 99 份 37。</p><p data-editable>从 100 份 37 中要减掉什么？</p><button class="ask" type="button" data-advance data-label-open="核对改法">核对改法</button></aside></div></section>
+
+<section class="slide lesson" data-label="拆分法：拆开 98，再乘 46" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>拆开 98，再乘 46</h2></header><div class="lesson-grid" data-group><div class="teaching-panel"><p class="panel-label" data-editable>当堂练习一</p><p class="formula question" data-editable>98×46</p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝(100−2)×46</p><p class="reason" data-editable>98 比 100 少 2。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝100×46−2×46</p><p class="reason" data-editable>分别算出两部分的积。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝4600−92＝4508</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先独立写出拆法</h3><p data-editable>98 接近哪个整百？它比那个数少几？</p><p data-editable>展开后，每一项都要乘哪个数？</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="拆分法：选择 103 的拆法" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>103 比 100 多还是少？</h2></header><div class="lesson-grid quiz-layout" data-group data-choice-required><div class="teaching-panel quiz-panel" data-quiz data-answer="up" data-correct-feedback="选对了。103 比 100 多 3。" data-retry-feedback="100 减去 3 会得到 97。再试一次。"><p class="panel-label" data-editable>当堂练习二</p><p class="formula question" data-editable>103×27</p><div class="options" role="group" aria-label="选择 103 的拆法"><button class="option" type="button" data-choice="up" aria-pressed="false">100＋3</button><button class="option" type="button" data-choice="down" aria-pressed="false">100−3</button></div><p class="feedback" role="status" aria-live="polite" hidden></p><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝100×27＋3×27</p><p class="reason" data-editable>两部分分别乘 27。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝2700＋81＝2781</p></div></div></div><aside class="prompt-panel"><h3 data-editable>先拆，再展开</h3><p data-editable>选好拆法后，先独立写出下一步，再核对计算。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button></aside></div></section>
+
+<section class="slide lesson" data-label="拆分法：机动巩固" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>拆分法</p><h2 data-editable>把因数拆成好算的两部分</h2></header><div class="pair-grid"><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>比较两种拆法</p><p class="formula question" data-editable>63×19</p><p class="card-prompt" data-editable>19 可以拆成 20−1 或 10＋9。选更好算的一种来计算。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="step-copy" data-editable>20−1 更好算</p><p class="reason" data-editable>乘 20 和乘 1，都比乘 9 容易。</p></div><div class="step" data-step hidden><p class="formula" data-editable>63×20−63×1＝1197</p></div></div></article><article class="teaching-panel compact-card" data-group data-manual><p class="panel-label" data-editable>拆分后计算</p><p class="formula question" data-editable>28×97</p><p class="card-prompt" data-editable>97 接近哪个整百数？先拆分，再计算。</p><button class="ask" type="button" data-advance data-label-open="核对下一步">核对下一步</button><div class="step-list"><div class="step" data-step hidden><p class="formula" data-editable>＝28×(100−3)</p><p class="reason" data-editable>97 比 100 少 3。</p></div><div class="step" data-step hidden><p class="formula" data-editable>＝28×100−28×3＝2716</p><p class="reason" data-editable>先算两个积，再相减。</p></div></div></article></div></section>
+
+<section class="slide lesson" data-label="当堂检查：选择第一步" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>当堂检查</p><h2 data-editable>只看算式，你会先做哪一步？</h2></header><div class="mixed-grid"><article class="teaching-panel mixed-card" data-quiz data-answer="one" data-correct-feedback="先把单独的 27 写成 27×1。" data-retry-feedback="再看看，哪个数单独出现，也在乘积里出现？"><p class="formula question" data-editable>27×19＋27</p><div class="options" role="group" aria-label="选择 27×19＋27 的第一步"><button class="option" type="button" data-choice="one" aria-pressed="false">补写 ×1</button><button class="option" type="button" data-choice="multiple" aria-pressed="false">找倍数关系</button><button class="option" type="button" data-choice="round" aria-pressed="false">凑整后展开</button></div><p class="feedback" role="status" aria-live="polite" hidden></p></article><article class="teaching-panel mixed-card" data-quiz data-answer="multiple" data-correct-feedback="30 是 15 的 2 倍，先把它写成 15×2。" data-retry-feedback="先找两个乘积里哪一对因数有倍数关系。"><p class="formula question" data-editable>30×7＋15×6</p><div class="options" role="group" aria-label="选择 30×7＋15×6 的第一步"><button class="option" type="button" data-choice="one" aria-pressed="false">补写 ×1</button><button class="option" type="button" data-choice="multiple" aria-pressed="false">找倍数关系</button><button class="option" type="button" data-choice="round" aria-pressed="false">凑整后展开</button></div><p class="feedback" role="status" aria-live="polite" hidden></p></article><article class="teaching-panel mixed-card" data-quiz data-answer="round" data-correct-feedback="98 接近 100，可以拆成 100−2。" data-retry-feedback="先看看其中一个因数离 100 有多远。"><p class="formula question" data-editable>64×98</p><div class="options" role="group" aria-label="选择 64×98 的第一步"><button class="option" type="button" data-choice="one" aria-pressed="false">补写 ×1</button><button class="option" type="button" data-choice="multiple" aria-pressed="false">找倍数关系</button><button class="option" type="button" data-choice="round" aria-pressed="false">凑整后展开</button></div><p class="feedback" role="status" aria-live="polite" hidden></p></article></div></section>
+
+<section class="slide lesson" data-label="课堂回顾：先观察，再变形" aria-hidden="true" inert><header class="lesson-header"><p class="kicker" data-editable>课堂回顾</p><h2 data-editable>看到这些特点，可以先做什么？</h2></header><div class="summary-grid"><article class="teaching-panel summary-card"><p class="summary-condition" data-editable>两项已经有相同因数</p><h3 data-editable>直接合并</h3><p class="summary-action" data-editable>把相同因数写一次，括号里保留原加减号。</p></article><article class="teaching-panel summary-card"><p class="summary-condition" data-editable>单独的一项等于乘积里的一个因数</p><h3 data-editable>用藏一法</h3><p class="summary-action" data-editable>先把单独的数写成这个数乘 1。</p></article><article class="teaching-panel summary-card"><p class="summary-condition" data-editable>两个乘积里的因数有明显倍数关系</p><h3 data-editable>先找倍数关系</h3><p class="summary-action" data-editable>把较大的因数改写，让两项出现相同因数。</p></article><article class="teaching-panel summary-card"><p class="summary-condition" data-editable>一个因数接近整十或整百</p><h3 data-editable>用拆分法</h3><p class="summary-action" data-editable>拆成整十、整百加几或减几，然后展开。</p></article></div></section>
+</main></div>
+
+<div class="edit-hotzone" aria-hidden="true"></div>
+<div class="edit-controls" id="editControls">
+  <button id="editToggle" type="button" aria-pressed="false" title="编辑幻灯片文字（E）">编辑文字</button>
+  <button id="exportDeck" type="button" hidden>下载副本</button>
+</div>
+<p class="edit-message" id="editMessage" role="status" hidden>已下载编辑副本。</p>
+
+<script>
+/* Inline after the slides, then connect the toolbar to the deck controller. */
+function mountDeckToolbar({ slides, goTo, nextStep, previousStep, initialIndex = 0 }) {
+    const pages = Array.from(slides);
+    const toolbar = document.createElement('nav');
+    toolbar.className = 'deck-toolbar';
+    toolbar.setAttribute('aria-label', '演示工具栏');
+    toolbar.innerHTML = `
+        <button type="button" data-action="next">下一步</button>
+        <button type="button" data-action="previous">上一步</button>
+        <button type="button" data-action="directory" aria-controls="deck-directory" aria-expanded="false">目录</button>
+        <button type="button" data-deck-ink-toggle aria-pressed="false">画笔</button>
+        <button type="button" data-action="hide">隐藏</button>
+        <div class="deck-directory" id="deck-directory" role="group" aria-label="目录" hidden></div>`;
+
+    const next = toolbar.querySelector('[data-action="next"]');
+    const previous = toolbar.querySelector('[data-action="previous"]');
+    const directoryButton = toolbar.querySelector('[data-action="directory"]');
+    const pen = toolbar.querySelector('[data-deck-ink-toggle]');
+    const hide = toolbar.querySelector('[data-action="hide"]');
+    const directory = toolbar.querySelector('.deck-directory');
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'deck-toolbar-restore';
+    restore.textContent = '显示';
+    restore.setAttribute('aria-label', '显示工具栏');
+    restore.hidden = true;
+    let activeIndex = initialIndex;
+
+    function setDirectoryOpen(open) {
+        directory.hidden = !open;
+        directoryButton.setAttribute('aria-expanded', String(open));
+    }
+
+    const directoryItems = pages.map((slide, index) => {
+        const title = slide.dataset.label || slide.querySelector('h1, h2, h3')?.textContent.trim();
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title ? `${index + 1}. ${title}` : `第 ${index + 1} 页`;
+        item.addEventListener('click', () => {
+            goTo(index);
+            setDirectoryOpen(false);
+            directoryButton.focus();
+        });
+        directory.append(item);
+        return item;
+    });
+    document.body.append(toolbar, restore);
+
+    function update(index = activeIndex) {
+        activeIndex = index;
+        next.disabled = index === pages.length - 1 && !nextStep?.available(pages[index]);
+        previous.disabled = index === 0 && !previousStep?.available(pages[index]);
+        directoryItems.forEach((item, itemIndex) => {
+            item.setAttribute('aria-current', itemIndex === index ? 'page' : 'false');
+        });
+    }
+
+    function move(step, pageOffset) {
+        const slide = pages[activeIndex];
+        if (step?.available(slide)) {
+            step.run(slide);
+            update();
+            return;
+        }
+        goTo(activeIndex + pageOffset);
+    }
+
+    next.addEventListener('click', () => move(nextStep, 1));
+    previous.addEventListener('click', () => move(previousStep, -1));
+    directoryButton.addEventListener('click', () => {
+        const open = directory.hidden;
+        if (open && pen.getAttribute('aria-pressed') === 'true') pen.click();
+        setDirectoryOpen(open);
+        if (open) directoryItems[activeIndex].focus();
+    });
+    pen.addEventListener('click', () => setDirectoryOpen(false));
+    hide.addEventListener('click', () => {
+        setDirectoryOpen(false);
+        if (pen.getAttribute('aria-pressed') === 'true') pen.click();
+        toolbar.hidden = true;
+        restore.hidden = false;
+        restore.focus();
+    });
+    restore.addEventListener('click', () => {
+        toolbar.hidden = false;
+        restore.hidden = true;
+        hide.focus();
+    });
+    document.addEventListener('click', (event) => {
+        if (!toolbar.contains(event.target)) setDirectoryOpen(false);
+    });
+    document.addEventListener('keydown', async (event) => {
+        if (event.defaultPrevented || event.repeat || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key === 'Escape' && !directory.hidden) {
+            setDirectoryOpen(false);
+            directoryButton.focus();
+            return;
+        }
+        if (event.key.toLowerCase() !== 'f') return;
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea, select')) return;
+        event.preventDefault();
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch (error) {
+            // Embedded viewers can deny fullscreen even with a user gesture.
+            console.info('浏览器未允许课件全屏。', error);
+        }
+    });
+
+    update();
+    return { update };
+}
+
+
+/* Advance one solution step at a time. Optional questions own separate reveal states. */
+const cleanDocument = document.documentElement.cloneNode(true);
+const stage = document.getElementById('deckStage');
+const slides = [...stage.querySelectorAll('.slide')];
+const groupsByPage = slides.map(slide => [...slide.querySelectorAll('[data-group]')].map(node => ({
+    node,
+    steps: [...node.querySelectorAll('[data-step]')],
+    button: node.querySelector('[data-advance]'),
+    count: 0,
+    locked: node.hasAttribute('data-choice-required'),
+    manual: node.hasAttribute('data-manual'),
+})));
+let current = 0;
+let toolbar;
+
+function fitStage() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const x = (innerWidth - 1920 * scale) / 2;
+    const y = (innerHeight - 1080 * scale) / 2;
+    stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+}
+addEventListener('resize', fitStage);
+addEventListener('orientationchange', fitStage);
+document.addEventListener('fullscreenchange', fitStage);
+
+function canReveal(group) {
+    return !group.locked && group.count < group.steps.length;
+}
+
+function render(group) {
+    group.steps.forEach((step, i) => { step.hidden = i >= group.count; });
+    group.button.disabled = !canReveal(group);
+    group.button.textContent = group.count === group.steps.length
+        ? '步骤已全部显示' : group.button.dataset.labelOpen;
+}
+
+function goTo(index) {
+    if (index < 0 || index >= slides.length) return;
+    if (index !== current && document.activeElement?.closest('.slide')) document.activeElement.blur();
+    current = index;
+    slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+        slide.inert = !active;
+    });
+    toolbar?.update(index);
+}
+
+function groupFor(direction) {
+    const groups = groupsByPage[current].filter(group => !group.manual);
+    return direction > 0 ? groups.find(canReveal) : groups.findLast(group => group.count > 0);
+}
+
+function changeStep(group, amount) {
+    group.count += amount;
+    render(group);
+    toolbar.update(current);
+}
+
+function navigate(direction) {
+    const group = groupFor(direction);
+    if (group) changeStep(group, direction);
+    else goTo(current + direction);
+}
+
+toolbar = mountDeckToolbar({
+    slides,
+    goTo,
+    nextStep: {available: () => Boolean(groupFor(1)), run: () => navigate(1)},
+    previousStep: {available: () => Boolean(groupFor(-1)), run: () => navigate(-1)},
+});
+
+groupsByPage.forEach((groups, index) => groups.forEach(group => {
+    render(group);
+    group.button.addEventListener('click', () => {
+        if (current === index && canReveal(group)) changeStep(group, 1);
+    });
+}));
+
+stage.querySelectorAll('[data-quiz]').forEach(quiz => {
+    const options = [...quiz.querySelectorAll('[data-choice]')];
+    const feedback = quiz.querySelector('.feedback');
+    const enclosingNode = quiz.closest('[data-choice-required]');
+    const group = enclosingNode && groupsByPage.flat().find(item => item.node === enclosingNode);
+    options.forEach(option => option.addEventListener('click', () => {
+        const correct = option.dataset.choice === quiz.dataset.answer;
+        options.forEach(item => {
+            item.setAttribute('aria-pressed', String(item === option));
+            delete item.dataset.result;
+        });
+        const result = correct ? 'correct' : 'retry';
+        option.dataset.result = result;
+        feedback.dataset.result = result;
+        feedback.textContent = correct ? quiz.dataset.correctFeedback : quiz.dataset.retryFeedback;
+        feedback.hidden = false;
+        if (group) {
+            group.locked = !correct;
+            if (!correct) group.count = 0;
+            render(group);
+            toolbar.update(current);
+        }
+    }));
+});
+
+document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing ||
+        event.target.isContentEditable || event.target.closest?.('input,textarea,select,.deck-directory')) return;
+    const next = ['ArrowRight','ArrowDown','PageDown',' '];
+    const previous = ['ArrowLeft','ArrowUp','PageUp'];
+    if (event.key === ' ' && event.target.closest?.('button')) return;
+    if (!next.includes(event.key) && !previous.includes(event.key)) return;
+    event.preventDefault();
+    navigate(next.includes(event.key) ? 1 : -1);
+});
+
+let gestureStart;
+stage.addEventListener('touchstart', event => {
+    if (event.target.closest?.('button,canvas,[contenteditable]')) return;
+    gestureStart = event.changedTouches[0];
+}, {passive: true});
+stage.addEventListener('touchend', event => {
+    if (!gestureStart) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - gestureStart.clientX;
+    const dy = end.clientY - gestureStart.clientY;
+    gestureStart = null;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) navigate(dx < 0 ? 1 : -1);
+}, {passive: true});
+stage.addEventListener('touchcancel', () => { gestureStart = null; });
+let lastWheel = -Infinity;
+stage.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.target.closest?.('[contenteditable]') ||
+        Math.abs(event.deltaY) < 25 || performance.now() - lastWheel < 450) return;
+    lastWheel = performance.now();
+    navigate(event.deltaY > 0 ? 1 : -1);
+}, {passive: true});
+
+fitStage();
+goTo(0);
+
+/* Edit only authored text. Export a clean copy with edits and all original interactions. */
+const editable = [...stage.querySelectorAll('[data-editable]')];
+const editToggle = document.getElementById('editToggle');
+const editControls = document.getElementById('editControls');
+const exportButton = document.getElementById('exportDeck');
+const editHotzone = document.querySelector('.edit-hotzone');
+const editMessage = document.getElementById('editMessage');
+const storageKey = 'multiply-distributive-lesson/v1/' + location.pathname;
+let editing = false;
+let hideEditTimer;
+let messageTimer;
+
+function textMarkup(source) {
+    const container = document.createElement('span');
+    [...source.childNodes].forEach(child => {
+        if (child.nodeType === Node.ELEMENT_NODE && child.matches('span.focus-factor')) {
+            const factor = document.createElement('span');
+            factor.className = 'focus-factor';
+            factor.textContent = child.textContent;
+            container.append(factor);
+        } else {
+            container.append(document.createTextNode(child.textContent.replace(/[\r\n]+/g, ' ')));
+        }
+    });
+    return container.innerHTML;
+}
+
+function cleanText(value) {
+    const sandbox = document.createElement('template');
+    sandbox.innerHTML = value;
+    return textMarkup(sandbox.content);
+}
+
+const defaults = editable.map(textMarkup);
+try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    editable.forEach((node, i) => {
+        if (typeof saved?.[i] === 'string') node.innerHTML = cleanText(saved[i]);
+    });
+} catch {
+    // File-based storage may be unavailable. Export still works from the current document.
+}
+
+function persistEdits() {
+    const edits = {};
+    editable.forEach((node, i) => {
+        const value = textMarkup(node);
+        if (value !== defaults[i]) edits[i] = value;
+    });
+    try { localStorage.setItem(storageKey, JSON.stringify(edits)); }
+    catch { /* The edited file can still be downloaded. */ }
+}
+
+function setEditMode(active) {
+    editing = active;
+    if (editing) {
+        const pen = document.querySelector('[data-deck-ink-toggle][aria-pressed="true"]');
+        pen?.click();
+    } else {
+        document.activeElement?.blur();
+        persistEdits();
+    }
+    stage.classList.toggle('editing', editing);
+    editControls.classList.toggle('active', editing);
+    exportButton.hidden = !editing;
+    editToggle.textContent = editing ? '完成编辑' : '编辑文字';
+    editToggle.setAttribute('aria-pressed', String(editing));
+    editable.forEach(node => {
+        if (editing) node.setAttribute('contenteditable', 'plaintext-only');
+        else node.removeAttribute('contenteditable');
+    });
+}
+
+function showEditControls() {
+    clearTimeout(hideEditTimer);
+    editControls.classList.add('show');
+}
+function delayEditControls() {
+    hideEditTimer = setTimeout(() => {
+        if (!editing) editControls.classList.remove('show');
+    }, 400);
+}
+[editHotzone, editControls].forEach(node => {
+    node.addEventListener('pointerenter', showEditControls);
+    node.addEventListener('pointerleave', delayEditControls);
+});
+editToggle.addEventListener('click', () => setEditMode(!editing));
+editHotzone.addEventListener('click', () => setEditMode(!editing));
+stage.addEventListener('focusout', event => {
+    if (editing && event.target.matches?.('[data-editable]')) persistEdits();
+});
+
+function downloadEditedDeck() {
+    persistEdits();
+    const exported = cleanDocument.cloneNode(true);
+    exported.querySelectorAll('[data-editable]').forEach((node, i) => { node.innerHTML = textMarkup(editable[i]); });
+    const url = URL.createObjectURL(new Blob(['<!doctype html>\n' + exported.outerHTML], {type: 'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '第3课_乘法分配律基础课_编辑版.html';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    editMessage.hidden = false;
+    clearTimeout(messageTimer);
+    messageTimer = setTimeout(() => { editMessage.hidden = true; }, 1900);
+}
+exportButton.addEventListener('click', downloadEditedDeck);
+
+document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing) return;
+    const key = event.key.toLowerCase();
+    if (editing && (event.ctrlKey || event.metaKey) && key === 's') {
+        event.preventDefault();
+        downloadEditedDeck();
+    } else if (editing && key === 'escape') {
+        event.preventDefault();
+        setEditMode(false);
+    } else if (event.target.isContentEditable) {
+        if (key === 'enter') event.preventDefault();
+    } else if (key === 'e' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.repeat) {
+        event.preventDefault();
+        setEditMode(!editing);
+    }
+});
+
+</script>
+</body>
+</html>

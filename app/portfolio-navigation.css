@@ -113,6 +113,10 @@
   border: 0;
 }
 
+.standalone-viewer {
+  padding-inline-end: max(76px, calc(env(safe-area-inset-right) + 52px));
+}
+
 .viewer-error {
   display: grid;
   height: 100%;
@@ -128,4 +132,7 @@
   .preview-window .preview-close { width: 32px; height: 32px; }
   .standalone-viewer > header { grid-template-columns: auto minmax(0, 1fr); padding: 8px 10px; }
   .standalone-viewer > header span { display: none; }
+  .standalone-viewer {
+    padding-inline-end: max(36px, calc(env(safe-area-inset-right) + 32px));
+  }
 }

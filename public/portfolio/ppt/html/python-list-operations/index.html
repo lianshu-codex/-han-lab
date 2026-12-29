@@ -1,0 +1,4226 @@
+<!doctype html>
+<!-- 离线教学 HTML。用浏览器打开。修改演示数据后，需同步验证 SVG、代码与运行结果。 -->
+<html lang="zh-CN" data-theme="c">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 列表进阶——切片与增删改查</title>
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* Keep controls legible independently of the scaled stage. */
+body > .deck-toolbar,
+body > .deck-toolbar-restore {
+    position: fixed;
+    z-index: 2147483001;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    border: 1px solid #ffffffc9;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffffffed, #e6effbe0);
+    backdrop-filter: blur(18px) saturate(150%);
+    color: #172133;
+    box-shadow: 0 6px 22px #17243b38, inset 0 1px 0 #fff;
+    font: 550 14px/1.2 system-ui, sans-serif;
+}
+
+body > .deck-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    white-space: nowrap;
+}
+
+.deck-toolbar > button,
+.deck-directory > button {
+    padding: 0 9px;
+    border: 1px solid #39548124;
+    border-radius: 9px;
+    background: #ffffff9c;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.deck-toolbar > button,
+body > .deck-toolbar-restore {
+    min-height: 36px;
+}
+
+body > .deck-toolbar-restore {
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.deck-toolbar > button:disabled {
+    color: #596575;
+    cursor: default;
+}
+
+.deck-toolbar > button:not(:disabled):hover,
+.deck-directory > button:hover,
+.deck-toolbar-restore:hover {
+    background: #fff;
+}
+
+.deck-toolbar > button[aria-pressed="true"],
+.deck-toolbar > button[aria-expanded="true"],
+.deck-directory > [aria-current="page"] {
+    background: #dbeafe;
+    color: #17417a;
+}
+
+.deck-toolbar :focus-visible,
+.deck-toolbar-restore:focus-visible {
+    outline: 2px solid #2851a3;
+    outline-offset: 1px;
+}
+
+.deck-directory {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 16px));
+    max-height: min(55vh, 26rem);
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+    border-radius: 12px;
+    background: #f5f9ff;
+    box-shadow: 0 6px 18px #17243b38;
+}
+
+.deck-directory > button {
+    min-height: 32px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body > .deck-toolbar[hidden],
+body > .deck-toolbar-restore[hidden],
+.deck-directory[hidden] {
+    display: none;
+}
+
+@media (max-width: 360px) {
+    .deck-toolbar > button { padding-inline: 5px; }
+}
+
+@media print {
+    body > .deck-toolbar,
+    body > .deck-toolbar-restore { display: none !important; }
+}
+
+* {
+    box-sizing: border-box;
+}
+:root {
+    --sans: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --mono: "Cascadia Mono", Consolas, "Microsoft YaHei", monospace;
+    --code-bg: #12213b;
+    --code-ink: #f2f6ff;
+    --syntax-num: #ffcb82;
+    --syntax-str: #a4ebbb;
+    --syntax-method: #9ae0ff;
+    --syntax-key: #ffb4d7;
+    --stop: #b34635;
+    --radius: 8px;
+}
+:root[data-theme="a"] {
+    --slide-bg: #fffdf5;
+    --stage-bg: #191813;
+    --ink: #232117;
+    --muted: #524c37;
+    --line: #433d2b;
+    --rule: #c8bfab;
+    --surface: #fffefb;
+    --accent: #245259;
+    --accent-ink: #163a3e;
+    --select: #c0f7fe;
+    --cover: #f7cb46;
+    --note: #f9e6f3;
+    --shift: #99e885;
+    --radius: 0px;
+}
+:root[data-theme="b"] {
+    --slide-bg: #f0ebde;
+    --stage-bg: #161a39;
+    --ink: #17234e;
+    --muted: #484e69;
+    --line: #24369f;
+    --rule: #b8b8ca;
+    --surface: #fcf9f1;
+    --accent: #2738b5;
+    --accent-ink: #172c87;
+    --select: #dce5ff;
+    --cover: #2333b9;
+    --note: #e7e4f7;
+    --shift: #c7e9dc;
+    --radius: 2px;
+}
+:root[data-theme="c"] {
+    --slide-bg: #101a37;
+    --stage-bg: #080d21;
+    --ink: #f3eafc;
+    --muted: #c3c9e4;
+    --line: #9aa7d5;
+    --rule: #60719f;
+    --surface: #1b294e;
+    --accent: #72e4f5;
+    --accent-ink: #d4f8ff;
+    --select: #254c68;
+    --cover: #0a0e27;
+    --note: #382d55;
+    --shift: #365646;
+    --stop: #ffabbe;
+    --code-bg: #0a112a;
+    --radius: 0px;
+}
+body {
+    font: 20pt/1.55 var(--sans);
+    color: var(--ink);
+}
+h1, h2, h3, p, figure, pre {
+    margin: 0;
+}
+.slide {
+    padding: 68px 95px 74px;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out, visibility 0s linear 1.2s;
+}
+.slide.active {
+    transition: opacity 1.2s ease-in-out, visibility 0s;
+    z-index: 2;
+}
+.slide-header {
+    min-height: 182px;
+}
+.eyebrow {
+    color: var(--accent);
+    font: 700 24px/1.25 var(--sans);
+    margin-bottom: 18px;
+}
+.slide h2 {
+    font-size: 60px;
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+}
+.slide h3 {
+    font-size: 32px;
+    line-height: 1.3;
+}
+.lead {
+    color: var(--muted);
+    margin-top: 19px;
+    max-width: 1570px;
+}
+:root[data-theme="a"] .eyebrow {
+    display: table;
+    background: var(--cover);
+    color: var(--ink);
+    padding: 6px 14px;
+    border: 2px solid var(--line);
+}
+:root[data-theme="b"] .slide-header {
+    border-top: 3px solid var(--line);
+    padding-top: 23px;
+    min-height: 205px;
+}
+:root[data-theme="c"] .slide-header {
+    border-top: 2px solid var(--rule);
+    padding-top: 18px;
+}
+:root[data-theme="c"] .eyebrow {
+    color: #f0a6ca;
+}
+.cover {
+    display: grid;
+    align-content: center;
+    grid-template-columns: 1fr 670px;
+    gap: 64px;
+}
+.cover h1 {
+    font-size: 116px;
+    letter-spacing: -.06em;
+    font-weight: 850;
+    line-height: 1.08;
+}
+.cover h1 span {
+    display: block;
+    font-size: 76px;
+    letter-spacing: -.045em;
+    margin-top: 24px;
+}
+.cover .lead {
+    font-size: 34px;
+}
+.cover .eyebrow {
+    margin-bottom: 28px;
+}
+.cover-figure {
+    align-self: center;
+    padding: 30px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+}
+.cover-figure figcaption {
+    font: 700 30px/1.3 var(--mono);
+    color: var(--accent);
+    padding: 14px 0 0;
+}
+:root[data-theme="a"] .cover {
+    background: var(--cover);
+}
+:root[data-theme="a"] .cover .eyebrow {
+    background: var(--select);
+}
+:root[data-theme="b"] .cover {
+    background: var(--cover);
+    color: #fffbea;
+}
+:root[data-theme="b"] .cover :is(.lead, .eyebrow) {
+    color: #e7eaff;
+}
+:root[data-theme="b"] .cover-figure {
+    color: var(--ink);
+}
+:root[data-theme="c"] .cover {
+    background: var(--cover);
+}
+:root[data-theme="c"] .cover-figure {
+    border-width: 4px;
+    border-top-color: #f0a6ca;
+}
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    gap: 44px;
+    align-items: start;
+}
+.columns.equal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stack {
+    display: grid;
+    align-content: start;
+    gap: 24px;
+}
+.panel {
+    background: var(--surface);
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+}
+.panel > :is(p, ul), .subhead + p {
+    margin-top: 15px;
+}
+.panel ul {
+    padding-left: 36px;
+}
+.key {
+    border-left: 5px solid var(--accent);
+    padding: 14px 22px;
+    color: var(--accent-ink);
+    background: var(--note);
+    font-size: 20pt;
+}
+pre {
+    font: 36px/1.44 var(--mono);
+    tab-size: 4;
+    white-space: pre;
+}
+code, output, input {
+    font-family: var(--mono);
+}
+.codeboard {
+    color: var(--code-ink);
+    background: var(--code-bg);
+    border-radius: var(--radius);
+    padding: 28px 34px;
+}
+.codeboard pre code {
+    display: block;
+}
+.codeboard.small pre {
+    font-size: 30px;
+}
+.trace-line.executed {
+    color: #fff;
+    background: #264d6c;
+    box-shadow: -12px 0 #264d6c, 12px 0 #264d6c;
+}
+.py-number {
+    color: var(--syntax-num);
+}
+.py-string {
+    color: var(--syntax-str);
+}
+.py-method {
+    color: var(--syntax-method);
+}
+.py-keyword {
+    color: var(--syntax-key);
+}
+.py-comment {
+    color: #bac7df;
+}
+.vis {
+    padding: 22px 35px 26px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    display: grid;
+    gap: 15px;
+}
+.vis figcaption {
+    font-weight: 750;
+    color: var(--accent);
+}
+.vis:not(.slice-figure) [data-array="fixed"] {
+    max-width: 1160px;
+}
+.array-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.array-svg .cell {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 2;
+    rx: var(--radius);
+}
+.array-svg .selected .cell {
+    fill: var(--select);
+    stroke: var(--accent);
+    stroke-width: 4;
+}
+.array-svg .changed .cell {
+    fill: var(--shift);
+}
+.array-svg text {
+    fill: var(--ink);
+    font: 650 33px var(--mono);
+    text-anchor: middle;
+}
+.array-svg .index {
+    fill: var(--muted);
+    font-size: 22px;
+}
+.array-svg .boundary {
+    stroke-width: 3;
+}
+.array-svg .start {
+    stroke: var(--accent);
+}
+.array-svg .stop {
+    stroke: var(--stop);
+    stroke-dasharray: 7 5;
+}
+.array-svg .route {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+.array-svg .tip {
+    fill: var(--accent);
+}
+.trace-row .array-svg {
+    max-height: 152px;
+}
+.trace-label {
+    color: var(--muted);
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+.trace-state {
+    transition: opacity .25s ease-out;
+}
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+}
+.slide button, .answer-sheet button {
+    font: 700 26px/1.25 var(--sans);
+    color: var(--accent-ink);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 12px 22px;
+    cursor: pointer;
+}
+.slide button:hover, .answer-sheet button:hover,
+.slide button[aria-pressed="true"] {
+    background: var(--select);
+}
+.slide button.primary {
+    background: var(--select);
+}
+.slide button:focus-visible, .answer-sheet button:focus-visible, .slice-controls input:focus-visible {
+    outline: 4px solid var(--accent);
+    outline-offset: 4px;
+}
+.slide button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+.out {
+    display: block;
+    min-height: 54px;
+    color: var(--accent-ink);
+    font-size: 31px;
+    font-weight: 700;
+    white-space: pre-wrap;
+}
+.edge-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px;
+    color: var(--muted);
+}
+.edge-key span {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.edge-key span::before {
+    content: "";
+    width: 30px;
+    border-top: 4px solid var(--accent);
+}
+.edge-key .end::before {
+    border-top: 4px dashed var(--stop);
+}
+.slice-main {
+    display: grid;
+    gap: 24px;
+}
+.slice-intro {
+    align-items: start;
+}
+.slice-intro .key {
+    min-height: 100%;
+    align-content: center;
+}
+.slice-figure {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 0 20px;
+    min-height: 290px;
+}
+.slice-figure [data-array] {
+    grid-column: 1 / -1;
+}
+.slice-figure .array-svg {
+    height: 228px;
+}
+.slice-interaction {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    align-items: end;
+    gap: 32px;
+}
+.slice-interaction .out {
+    align-content: end;
+}
+.slice-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+}
+.slice-controls label {
+    display: grid;
+    gap: 5px;
+    color: var(--muted);
+    font-weight: 700;
+}
+.slice-controls input {
+    width: 150px;
+    height: 53px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    padding: 5px 10px;
+    font-size: 27px;
+}
+.slice-controls input::placeholder {
+    color: var(--muted);
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+}
+th, td {
+    border-bottom: 2px solid var(--rule);
+    padding: 14px 27px;
+    vertical-align: top;
+}
+thead {
+    background: var(--select);
+}
+tbody th {
+    white-space: nowrap;
+    color: var(--accent-ink);
+}
+.overview td code {
+    font-size: 29px;
+    font-weight: 650;
+}
+.practice.slide {
+    padding: 42px 62px 34px;
+}
+.practice .slide-header {
+    min-height: 179px;
+}
+.practice-work {
+    width: 100%;
+    min-height: 810px;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 19px;
+    background: var(--surface);
+    border: 2px solid var(--rule);
+    padding: 19px 32px;
+}
+.practice-work:has(.quiz) {
+    grid-template-rows: auto 1fr auto auto;
+}
+.practice-work .codeboard {
+    padding: 16px 28px;
+}
+.tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-auto-rows: minmax(min-content, 1fr);
+}
+.tasks li {
+    padding: 17px 0 17px;
+    border-top: 2px solid var(--rule);
+    display: grid;
+    grid-template-columns: 215px 1fr;
+    align-items: baseline;
+    align-content: center;
+    gap: 20px;
+}
+.tasks strong {
+    color: var(--accent-ink);
+    font-size: 29px;
+}
+.task-text code {
+    font-weight: 650;
+    color: var(--accent-ink);
+}
+.tasks.dense li {
+    grid-template-columns: 185px 1fr;
+    padding: 10px 0;
+}
+.quiz {
+    padding-top: 7px;
+    border-top: 2px solid var(--rule);
+}
+.quiz .controls {
+    margin: 8px 0 3px;
+}
+.quiz-feedback {
+    min-height: 32px;
+    color: var(--accent-ink);
+}
+.bug-work {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 23px;
+}
+.bug {
+    padding-right: 15px;
+}
+.bug + .bug {
+    border-left: 2px solid var(--rule);
+    padding-left: 22px;
+}
+.bug h3 {
+    margin-bottom: 9px;
+}
+.bug > p {
+    min-height: 90px;
+}
+.bug .source {
+    display: grid;
+    gap: 5px;
+    margin: 10px 0;
+}
+.bug .source button {
+    text-align: left;
+    padding: 7px 12px;
+    font: 24px/1.45 var(--mono);
+    color: var(--code-ink);
+    background: var(--code-bg);
+    border-color: transparent;
+    white-space: pre;
+}
+.bug .source button:hover, .bug .source button[aria-pressed="true"] {
+    border-color: var(--accent);
+}
+.bug .reasons {
+    display: grid;
+    gap: 6px;
+    margin: 9px 0;
+}
+.bug .reasons button {
+    font-size: 22px;
+    text-align: left;
+    padding: 8px 12px;
+}
+.bug-feedback {
+    min-height: 75px;
+    font-size: 22px;
+    color: var(--muted);
+}
+.answer-sheet {
+    position: absolute;
+    inset: 42px 64px 68px;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 30px 50px;
+    z-index: 6;
+    border: 3px solid var(--line);
+    color: var(--ink);
+    background: var(--slide-bg);
+    overflow: auto;
+}
+.answer-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: color-mix(in srgb, var(--stage-bg) 58%, transparent);
+}
+.answer-sheet header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 16px;
+}
+.answer-sheet h2 {
+    font-size: 50px;
+}
+.answer-sheet .answer-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 24px;
+}
+.answer-sheet article {
+    padding: 12px 0;
+    min-width: 0;
+    border-top: 2px solid var(--rule);
+}
+.answer-sheet .codeboard {
+    padding: 22px 26px;
+}
+.answer-sheet article h3 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+.answer-sheet pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 25px;
+}
+.answer-sheet .out {
+    min-height: 0;
+    font-size: 23px;
+    margin-top: 6px;
+}
+.answer-sheet .answer-note {
+    font-size: 24px;
+    margin-bottom: 10px;
+}
+.editing [data-edit] {
+    outline: 2px dashed var(--accent);
+    outline-offset: 4px;
+}
+[hidden] {
+    display: none !important;
+}
+@media print {
+    .slide {
+        overflow: hidden;
+    }
+    .answer-layer {
+        display: none !important;
+    }
+}
+
+:root[data-theme="c"] {
+    --cover: #0A0E27;
+    --ink: #E2D5F2;
+}
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle:not([data-deck-ink-toggle]), .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle:not([data-deck-ink-toggle])[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:not([data-deck-ink-toggle]):focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+
+.deck-toolbar > .deck-ink-toolbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-color {
+    width: 24px;
+    height: 24px;
+}
+
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const sharedButton = document.querySelector('.deck-toolbar [data-deck-ink-toggle]');
+        const button = sharedButton || document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        if (!sharedButton) {
+            button.className = 'deck-ink-button';
+            const anchor = stage.querySelector('[data-deck-ink-anchor]');
+            if (anchor) {
+                anchor.after(button);
+            } else {
+                button.classList.add('deck-ink-floating');
+                stage.append(button);
+            }
+        }
+
+        const toolPanelHost = sharedButton?.closest('.deck-toolbar') || stage;
+        toolPanelHost.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<!-- === 第 01 页：Python 列表进阶——切片与增删改查 === -->
+<section class="slide cover active" data-label="Python 列表进阶——切片与增删改查">
+<div>
+<p class="eyebrow" data-edit>第 31 课 · Python</p>
+<h1 data-edit>Python 列表进阶<span>切片与增删改查</span></h1>
+<p class="lead" data-edit>从班级记录中取出一段数据，再按需要整理和查询。</p>
+</div>
+<figure class="cover-figure">
+<div data-array="fixed"></div>
+<figcaption>records[1:4]</figcaption>
+</figure>
+</section>
+<!-- === 第 02 页：知识目标 === -->
+<section class="slide" data-label="知识目标" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>知识目标</h2>
+<p class="lead" data-edit>90 分钟。先读懂位置和范围，再学会更新、查询并核对一组记录。</p>
+</header>
+<table class="overview">
+<thead>
+<tr>
+<th scope="col">要完成的事</th>
+<th scope="col">本课会用到的写法</th>
+<th scope="col">页码与参考用时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">复习列表</th>
+<td><code>[]</code>、<code>list()</code>、正向与负向下标、下标取值</td>
+<td>第 3–7 页 · 10 分钟</td>
+</tr>
+<tr>
+<th scope="row">一次取多项</th>
+<td><code>start:end:step</code>、左闭右开、省略边界、负下标、间隔与倒序、新列表</td>
+<td>第 8–16 页 · 25 分钟</td>
+</tr>
+<tr>
+<th scope="row">把新记录放进去</th>
+<td><code>append</code>、<code>insert</code>、<code>extend</code></td>
+<td>第 17–21 页 · 12 分钟</td>
+</tr>
+<tr>
+<th scope="row">移除多余的记录</th>
+<td><code>pop</code>、<code>remove</code>、<code>del</code>，按位置或按值删除</td>
+<td>第 22–25 页 · 10 分钟</td>
+</tr>
+<tr>
+<th scope="row">纠正数据</th>
+<td>下标赋值；用切片赋值替换一段（进阶）</td>
+<td>第 26–28 页 · 8 分钟</td>
+</tr>
+<tr>
+<th scope="row">查找和统计</th>
+<td>下标、切片、<code>in</code>、<code>index</code>、<code>count</code></td>
+<td>第 29–31 页 · 10 分钟</td>
+</tr>
+<tr>
+<th scope="row">整理班级成绩</th>
+<td>辨认易错代码，独立完成切片，再按顺序更新、查询成绩</td>
+<td>第 32–35 页 · 15 分钟</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- === 第 03 页：列表把一组数据放在一起 === -->
+<section class="slide" data-label="列表把一组数据放在一起" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>列表把一组数据放在一起</h2>
+<p class="lead" data-edit>三次跳绳记录怎样放在一个变量里？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>jumps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">18</span>]
+empty = []
+new = <span class="py-method">list</span>()
+<span class="py-method">print</span>(jumps)
+<span class="py-method">print</span>(empty, new)</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<figure class="vis">
+<figcaption data-edit>按录入顺序保存的跳绳记录</figcaption>
+<div data-array="fixed"></div>
+</figure>
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>
+方括号包住元素，用逗号分隔。列表保留元素的顺序，允许重复。<code>[]</code> 和 <code>list()</code> 都能创建空列表。
+</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 04 页：多个变量和一个列表 === -->
+<section class="slide" data-label="多个变量和一个列表" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>多个变量和一个列表</h2>
+<p class="lead" data-edit>两种写法都保存了三条记录。还要录入第 4 条时，哪种写法更好管理？</p>
+</header>
+<div class="columns equal">
+<div class="stack">
+<p class="key" data-edit>分别给每条记录取名字</p><div class="codeboard">
+<pre><code>first = <span class="py-number">18</span>
+second = <span class="py-number">22</span>
+third = <span class="py-number">16</span>
+<span class="py-method">print</span>(first, second, third)</code></pre>
+</div><p data-edit>增加第 4 条记录，需要再想一个变量名。</p>
+</div>
+<div class="stack">
+<p class="key" data-edit>让一组数据共用一个名字</p><div class="codeboard">
+<pre><code>jumps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">16</span>]
+<span class="py-method">print</span>(jumps)</code></pre>
+</div><p data-edit>只记住 <code>jumps</code> 这个名字，就能按位置访问这一组数据。</p>
+</div>
+</div>
+</section>
+<!-- === 第 05 页：同一个元素有两种下标 === -->
+<section class="slide" data-label="同一个元素有两种下标" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>同一个元素有两种下标</h2>
+<p class="lead" data-edit>找到值 26。它可以用哪两个下标表示？</p>
+</header>
+<figure class="vis">
+<figcaption data-edit>正向从左边的 0 开始，负向从右边的 −1 开始</figcaption>
+<div data-array="fixed"></div>
+</figure><p class="key" data-edit>中间的 26 对应正向下标 <code>2</code>、负向下标 <code>-3</code>。</p>
+</section>
+<!-- === 第 06 页：用下标访问一个元素 === -->
+<section class="slide" data-label="用下标访问一个元素" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>用下标访问一个元素</h2>
+<p class="lead" data-edit>先在图上找位置，再预测两次 print 的结果。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>jumps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">25</span>]
+<span class="py-method">print</span>(jumps[<span class="py-number">1</span>])
+<span class="py-method">print</span>(jumps[-<span class="py-number">1</span>])</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<figure class="vis">
+<figcaption data-edit>在正向下标和负向下标各找一次</figcaption>
+<div data-array="fixed"></div>
+</figure>
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>
+<code>jumps[i]</code> 读取下标 <code>i</code> 的一个元素。<code>[1]</code> 读第 2 项，<code>[-1]</code> 读最后一项。
+</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 07 页：复习练习 · 按位置取值 === -->
+<section class="slide practice" data-label="复习练习 · 按位置取值" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>01 / 导入与复习</p>
+<h2 data-edit>复习练习 · 按位置取值</h2>
+<p class="lead" data-edit>先写或口头预测，再运行核对。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>minutes = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">15</span>, <span
+    class="py-number">10</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 编程</strong>
+<span class="task-text" data-edit>用正向下标输出第 3 次记录。</span>
+</li>
+<li>
+<strong>巩固 · 填空</strong>
+<span class="task-text" data-edit>填写 <code>print(minutes[__])</code>，用负向下标输出倒数第 2 次记录。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>用两条 <code>print</code> 按顺序输出首项与尾项，各写一种下标。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="review-1 review-2 review-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 08 页：切片从哪里开始，到哪里停？ === -->
+<section class="slide" data-label="切片从哪里开始，到哪里停？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>切片从哪里开始，到哪里停？</h2>
+<p class="lead" data-edit>想一次取出第 2 到第 4 条记录，下标该怎样写？</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+part = records[<span class="py-number">1</span>:<span class="py-number">4</span>]
+<span class="py-method">print</span>(part)</code></pre>
+</div>
+<p class="key" data-edit>切片用来按下标取出一段元素。<code>records[start:end]</code> 包含开始下标，不包含结束下标。</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="controls">
+<button type="button" data-act="slice" data-frame="0" aria-pressed="false">查看选取</button>
+</div>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 09 页：省略起点，再试试省略终点 === -->
+<section class="slide" data-label="省略起点，再试试省略终点" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>省略起点，再试试省略终点</h2>
+<p class="lead" data-edit>先取前 3 项，再把下标 3 起到末尾的记录取出来。</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+<span class="py-method">print</span>(records[:<span class="py-number">3</span>])
+<span class="py-method">print</span>(records[<span class="py-number">3</span>:])</code></pre>
+</div>
+<p class="key" data-edit>向右切片时，省略 <code>start</code> 就从开头取。省略 <code>end</code> 就一直取到最后一项。</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="controls">
+<button type="button" data-act="slice" data-frame="0" aria-pressed="false">records[:3]</button>
+<button type="button" data-act="slice" data-frame="1" aria-pressed="false">records[3:]</button>
+</div>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 10 页：完整切片与负数下标 === -->
+<section class="slide" data-label="完整切片与负数下标" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>完整切片与负数下标</h2>
+<p class="lead" data-edit>先取出整份记录，再只取最后两项。</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+<span class="py-method">print</span>(records[:])
+<span class="py-method">print</span>(records[-<span class="py-number">2</span>:])</code></pre>
+</div>
+<p class="key" data-edit><code>[:]</code> 取出所有元素。<code>[-2:]</code> 从倒数第 2 项开始，一直取到结尾。</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="controls">
+<button type="button" data-act="slice" data-frame="0" aria-pressed="false">records[:]</button>
+<button type="button" data-act="slice" data-frame="1" aria-pressed="false">records[-2:]</button>
+</div>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 11 页：基础切片练习 · 从哪里取到哪里 === -->
+<section class="slide practice" data-label="基础切片练习 · 从哪里取到哪里" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>基础切片练习 · 从哪里取到哪里</h2>
+<p class="lead" data-edit>每题都直接使用初始列表，先读出下标，再上机。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>times = [<span
+    class="py-number">6</span>, <span
+    class="py-number">11</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">14</span>, <span
+    class="py-number">10</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">12</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 填空</strong>
+<span class="task-text" data-edit>补全 <code>times[__:__]</code>，输出下标 2、3、4 对应的元素。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>分别输出前 4 次记录和最后 3 次记录。后者必须用负数下标。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>先把全部元素切给 <code>backup</code>，再从 <code>backup</code> 取从下标 4 到末尾的记录。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="basic-slice-1 basic-slice-2 basic-slice-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 12 页：切片实验：改变三个参数 === -->
+<section class="slide" data-label="切片实验：改变三个参数" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>切片实验：改变三个参数</h2>
+<p class="lead" data-edit>先预测，再改三个参数。留空表示省略，相同的边界可试出空切片。</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+<span
+    class="py-method">print</span>(records[<span
+    class="py-number">1</span>:<span
+    class="py-number">6</span>:<span
+    class="py-number">2</span>])</code></pre>
+</div>
+<p class="key" data-edit>
+<code>records[start:end:step]</code> 中的 <code>step</code> 控制每次跨过的下标距离。步长不能为 0。
+</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="slice-controls">
+<label>start<input type="text" inputmode="text" maxlength="28" placeholder="省略" value="1"></label>
+<label>end<input type="text" inputmode="text" maxlength="28" placeholder="省略" value="6"></label>
+<label>step<input type="text" inputmode="text" maxlength="28" placeholder="省略" value="2"></label>
+</div><button type="button" data-act="reset-slice">恢复示例</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 13 页：用 [::2] 间隔提取 === -->
+<section class="slide" data-label="用 [::2] 间隔提取" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>用 [::2] 间隔提取</h2>
+<p class="lead" data-edit>从第 1 项出发，每隔一项取一项。先找下标，再点击查看。</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+<span class="py-method">print</span>(records[::<span class="py-number">2</span>])</code></pre>
+</div>
+<p class="key" data-edit>两端省略，步长为 2。从下标 0 开始，依次取下标 0、2、4。</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="controls">
+<button type="button" data-act="slice" data-frame="0" aria-pressed="false">查看选取</button>
+</div>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 14 页：用 [::-1] 倒序提取 === -->
+<section class="slide" data-label="用 [::-1] 倒序提取" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>用 [::-1] 倒序提取</h2>
+<p class="lead" data-edit>如果从最后一项开始，每次向左走一格，播放顺序会怎样变？</p>
+</header>
+<div class="slice-main">
+<div class="columns equal slice-intro">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+<span class="py-method">print</span>(records[::-<span class="py-number">1</span>])</code></pre>
+</div>
+<p class="key" data-edit>步长 <code>-1</code> 表示向左走一格。省略两端时，默认从最后一项走到第一项。</p>
+</div>
+<figure class="vis slice-figure">
+<figcaption data-edit>沿着下标看切片</figcaption>
+<div class="edge-key" hidden><span>开始边界</span><span class="end">结束边界（该项不取）</span></div>
+<div data-array="slice"></div>
+</figure>
+<div class="slice-interaction">
+<div class="controls">
+<div class="controls">
+<button type="button" data-act="slice" data-frame="0" aria-pressed="false">查看选取</button>
+</div>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 15 页：取出切片，得到新列表 === -->
+<section class="slide" data-label="取出切片，得到新列表" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>取出切片，得到新列表</h2>
+<p class="lead" data-edit>把读出的结果保存在 part 中，再看看 records。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>records = [<span
+    class="py-number">12</span>, <span
+    class="py-number">16</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">30</span>, <span
+    class="py-number">34</span>]
+part = records[<span class="py-number">1</span>:<span class="py-number">4</span>]
+<span class="py-method">print</span>(part)
+<span class="py-method">print</span>(records)</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<figure class="vis">
+<figcaption data-edit>读取时，原列表始终保留原来的六项</figcaption>
+<div data-array="fixed"></div>
+</figure>
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>普通切片返回一个新列表。重复读取、间隔读取和倒序读取，都保留原列表中的元素和顺序。</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 16 页：步长练习 · 间隔、回放与核对 === -->
+<section class="slide practice" data-label="步长练习 · 间隔、回放与核对" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>02 / 列表切片</p>
+<h2 data-edit>步长练习 · 间隔、回放与核对</h2>
+<p class="lead" data-edit>用同一份测温记录完成三项任务。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>temps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">20</span>, <span
+    class="py-number">24</span>, <span
+    class="py-number">23</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">19</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 编程</strong>
+<span class="task-text" data-edit>从下标 1 开始，每隔一项取一项，输出结果。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>倒序输出最后 4 项。先取最后 4 项，再对得到的新列表倒序。</span>
+</li>
+<li>
+<strong>提高 · 提交预测</strong>
+<span class="task-text" data-edit>输出 <code>temps[5:1:-2]</code>，再输出 <code>temps</code>。先选出第一个输出。</span>
+</li>
+</ol>
+<div class="quiz">
+<p data-edit>第一个输出是什么？</p>
+<div class="controls">
+<button type="button" data-act="choice" data-correct="false" aria-pressed="false">[22, 24, 21]</button>
+<button type="button" data-act="choice" data-correct="true" aria-pressed="false">[22, 24]</button>
+<button type="button" data-act="choice" data-correct="false" aria-pressed="false">[24, 22]</button>
+</div>
+<p class="quiz-feedback" aria-live="polite"></p>
+</div>
+<div class="controls">
+<button type="button" data-act="answer" data-answer="steps-1 steps-2 steps-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 17 页：append() 在末尾追加一个元素 === -->
+<section class="slide" data-label="append() 在末尾追加一个元素" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>03 / 增加</p>
+<h2 data-edit>append() 在末尾追加一个元素</h2>
+<p class="lead" data-edit>当天最后一条阅读记录是 26，应放在哪里？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">pages = [<span
+    class="py-number">12</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">24</span>]</span>
+<span class="trace-line" data-code-line="1">pages.<span class="py-method">append</span>(<span class="py-number">26</span>)</span>
+<span class="trace-line" data-code-line="2"><span class="py-method">print</span>(pages)</span></code></pre>
+</div>
+<p class="key" data-edit><code>pages.append(value)</code>。参数 <code>value</code> 是要追加的那一个元素。</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行追加</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 18 页：insert() 在指定下标插入 === -->
+<section class="slide" data-label="insert() 在指定下标插入" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>03 / 增加</p>
+<h2 data-edit>insert() 在指定下标插入</h2>
+<p class="lead" data-edit>漏录的 15 应放到当前下标 1 的元素前面。后面的元素要腾出哪一格？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">pages = [<span
+    class="py-number">12</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">24</span>]</span>
+<span class="trace-line" data-code-line="1">pages.<span
+    class="py-method">insert</span>(<span
+    class="py-number">1</span>, <span
+    class="py-number">15</span>)</span>
+<span class="trace-line" data-code-line="2"><span class="py-method">print</span>(pages)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>pages.insert(i, value)</code>。<code>i</code> 指定插入位置，<code>value</code> 是新元素。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行插入</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 19 页：extend() 把另一组元素依次加入 === -->
+<section class="slide" data-label="extend() 把另一组元素依次加入" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>03 / 增加</p>
+<h2 data-edit>extend() 把另一组元素依次加入</h2>
+<p class="lead" data-edit>收到补录数据 [26, 30]，怎样保持这两项原来的先后顺序？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">pages = [<span
+    class="py-number">12</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">24</span>]</span>
+<span class="trace-line" data-code-line="1">more = [<span class="py-number">26</span>, <span class="py-number">30</span>]</span>
+<span class="trace-line" data-code-line="2">pages.<span class="py-method">extend</span>(more)</span>
+<span class="trace-line" data-code-line="3"><span class="py-method">print</span>(pages)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>pages.extend(items)</code>。<code>items</code> 是可逐项读取的对象，本课主要传入另一个列表。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行批量追加</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 20 页：拓展 · 一个整体，还是逐项加入？ === -->
+<section class="slide" data-label="拓展 · 一个整体，还是逐项加入？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>03 / 增加</p>
+<h2 data-edit>拓展 · 一个整体，还是逐项加入？</h2>
+<p class="lead" data-edit>同一个字符串 "AB"，分别交给 append 和 extend，结果有几项？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>words = [<span class="py-string">&quot;GO&quot;</span>]
+words.<span class="py-method">append</span>(<span class="py-string">&quot;AB&quot;</span>)
+<span class="py-method">print</span>(words)
+
+words = [<span class="py-string">&quot;GO&quot;</span>]
+words.<span class="py-method">extend</span>(<span class="py-string">&quot;AB&quot;</span>)
+<span class="py-method">print</span>(words)</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>
+<code>append(x)</code> 把 <code>x</code> 当作一个整体。<code>extend(xs)</code> 逐项加入。这次用短字符串观察差别，平常批量添加时给 <code>extend</code> 一个列表。
+</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 21 页：增加练习 · 三种添加方式 === -->
+<section class="slide practice" data-label="增加练习 · 三种添加方式" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>03 / 增加</p>
+<h2 data-edit>增加练习 · 三种添加方式</h2>
+<p class="lead" data-edit>每题先恢复初始列表。遇到两条指令时，在同一个列表上依次执行。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]</code></pre>
+</div>
+<ol class="tasks dense">
+<li>
+<strong>基础 · append</strong>
+<span class="task-text" data-edit>课间多读了 9 页。追加一条记录并打印列表。</span>
+</li>
+<li>
+<strong>基础 · insert</strong>
+<span class="task-text" data-edit>漏掉的 7 页应成为第 1 条记录。插入后打印列表。</span>
+</li>
+<li>
+<strong>基础 · extend</strong>
+<span class="task-text" data-edit>把 <code>[5, 11]</code> 这两条记录一次加在末尾，再打印。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>开头插入 7 页，末尾追加 10 页，打印列表。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>先在开头插入 7 页，再把 4 页插在原第 2 项（12 页）前面。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="add-1 add-2 add-3">核对三种添加方法</button>
+<button type="button" data-act="answer" data-answer="add-4 add-5">核对巩固与提高题</button>
+</div>
+</div>
+</section>
+<!-- === 第 22 页：pop() 按下标取走一项 === -->
+<section class="slide" data-label="pop() 按下标取走一项" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>04 / 删除</p>
+<h2 data-edit>pop() 按下标取走一项</h2>
+<p class="lead" data-edit>先取走下标 1 的记录，再取走队尾。用变量接住两次取到的值。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">queue = [<span
+    class="py-number">14</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">32</span>, <span
+    class="py-number">45</span>]</span>
+<span class="trace-line" data-code-line="1">first = queue.<span class="py-method">pop</span>(<span class="py-number">1</span>)</span>
+<span class="trace-line" data-code-line="2">last = queue.<span class="py-method">pop</span>()</span>
+<span class="trace-line" data-code-line="3"><span class="py-method">print</span>(first, last)</span>
+<span class="trace-line" data-code-line="4"><span class="py-method">print</span>(queue)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>queue.pop(i)</code> 按下标删除并返回被删元素。<code>queue.pop()</code> 默认取走最后一项。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行下一次 pop</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 23 页：remove() 按值删除首次匹配 === -->
+<section class="slide" data-label="remove() 按值删除首次匹配" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>04 / 删除</p>
+<h2 data-edit>remove() 按值删除首次匹配</h2>
+<p class="lead" data-edit>记录里有两个 14。执行一次 remove(14)，哪个 14 会留下？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">queue = [<span
+    class="py-number">14</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">14</span>, <span
+    class="py-number">45</span>]</span>
+<span class="trace-line" data-code-line="1">queue.<span class="py-method">remove</span>(<span class="py-number">14</span>)</span>
+<span class="trace-line" data-code-line="2"><span class="py-method">print</span>(queue)</span></code></pre>
+</div>
+<p class="key" data-edit><code>queue.remove(value)</code> 从左向右找，删掉第一个与 <code>value</code> 相等的元素。</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行按值删除</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 24 页：del 能删除一项或一段 === -->
+<section class="slide" data-label="del 能删除一项或一段" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>04 / 删除</p>
+<h2 data-edit>del 能删除一项或一段</h2>
+<p class="lead" data-edit>先移除误录的首项，再按变化后的下标移除一段。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">queue = [<span
+    class="py-number">14</span>, <span
+    class="py-number">27</span>, <span
+    class="py-number">32</span>, <span
+    class="py-number">45</span>, <span
+    class="py-number">51</span>]</span>
+<span class="trace-line" data-code-line="1"><span class="py-keyword">del</span> queue[<span class="py-number">0</span>]</span>
+<span class="trace-line" data-code-line="2"><span
+    class="py-keyword">del</span> queue[<span
+    class="py-number">1</span>:<span
+    class="py-number">3</span>]</span>
+<span class="trace-line" data-code-line="3"><span class="py-method">print</span>(queue)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>del queue[i]</code> 删一项。<code>del queue[start:end]</code> 删一个范围，仍然左闭右开。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行下一条 del</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 25 页：删除练习 · 按位置还是按内容 === -->
+<section class="slide practice" data-label="删除练习 · 按位置还是按内容" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>04 / 删除</p>
+<h2 data-edit>删除练习 · 按位置还是按内容</h2>
+<p class="lead" data-edit>每小题从原始队列重新开始，先判断给的是位置还是元素值。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>queue = [<span
+    class="py-number">2</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">2</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">9</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 编程</strong>
+<span class="task-text" data-edit>取走下标 2 的元素，把得到的值和剩余列表分别打印。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>删除值为 2 的第一次出现，打印列表。比较它和基础题的结果。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>删除当前下标 1 和 2 对应的一段，再取走剩余列表的尾项。输出取到的值与最终列表。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="delete-1 delete-2 delete-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 26 页：用下标替换一个元素 === -->
+<section class="slide" data-label="用下标替换一个元素" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>05 / 修改</p>
+<h2 data-edit>用下标替换一个元素</h2>
+<p class="lead" data-edit>货架上第 2 项库存从 13 修正为 16，先找到对应下标。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">stock = [<span
+    class="py-number">8</span>, <span
+    class="py-number">13</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">34</span>]</span>
+<span class="trace-line" data-code-line="1">stock[<span class="py-number">1</span>] = <span class="py-number">16</span></span>
+<span class="trace-line" data-code-line="2"><span class="py-method">print</span>(stock)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>stock[i] = value</code> 把已有下标 <code>i</code> 的元素改为 <code>value</code>。这样修改后，元素个数不变。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行修改</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 27 页：进阶 · 用切片替换一段 === -->
+<section class="slide" data-label="进阶 · 用切片替换一段" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>05 / 修改</p>
+<h2 data-edit>进阶 · 用切片替换一段</h2>
+<p class="lead" data-edit>第 2、3 项一起录错了，把它们换成 [16, 19]。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code><span class="trace-line" data-code-line="0">stock = [<span
+    class="py-number">8</span>, <span
+    class="py-number">13</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">34</span>]</span>
+<span class="trace-line" data-code-line="1">stock[<span
+    class="py-number">1</span>:<span
+    class="py-number">3</span>] = [<span
+    class="py-number">16</span>, <span
+    class="py-number">19</span>]</span>
+<span class="trace-line" data-code-line="2"><span class="py-method">print</span>(stock)</span></code></pre>
+</div>
+<p class="key" data-edit>
+<code>stock[start:end] = new_list</code> 会修改原列表。课堂练习用等长的列表替换，范围依然左闭右开。
+</p>
+</div>
+<div class="stack">
+<figure class="vis">
+<div class="trace-row"><p class="trace-label">执行前</p><div data-array="before"></div></div>
+<div class="trace-row trace-state" hidden><p class="trace-label">执行中 / 执行后</p><div data-array="after"></div></div>
+</figure>
+<div class="controls">
+<button type="button" class="primary" data-act="step">执行切片赋值</button>
+<button type="button" data-act="reset-trace">重置</button>
+</div>
+<output class="out" aria-live="polite"></output>
+</div>
+</div>
+</section>
+<!-- === 第 28 页：修改练习 · 修正货架库存 === -->
+<section class="slide practice" data-label="修改练习 · 修正货架库存" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>05 / 修改</p>
+<h2 data-edit>修改练习 · 修正货架库存</h2>
+<p class="lead" data-edit>每题从初始库存出发。进阶题用相同个数的新元素替换。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>stock = [<span
+    class="py-number">9</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">5</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 编程</strong>
+<span class="task-text" data-edit>第 1 项盘点有误，用下标把它改成 10，输出结果。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>连续修正第 2 项与最后一项，分别改成 7 和 4。第二次要用负向下标。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>用一条切片赋值把下标 2、3、4 对应的值改为 <code>[11, 9, 6]</code>。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="modify-1 modify-2 modify-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 29 页：按位置取值，用 in 判断存在 === -->
+<section class="slide" data-label="按位置取值，用 in 判断存在" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>06 / 查询</p>
+<h2 data-edit>按位置取值，用 in 判断存在</h2>
+<p class="lead" data-edit>读下标 2，取前两项，再判断 91 和 100 是否出现。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">87</span>, <span
+    class="py-number">94</span>, <span
+    class="py-number">87</span>, <span
+    class="py-number">91</span>, <span
+    class="py-number">76</span>]
+<span class="py-method">print</span>(scores[<span class="py-number">2</span>])
+<span class="py-method">print</span>(scores[:<span class="py-number">2</span>])
+<span
+    class="py-method">print</span>(<span
+    class="py-number">91</span> <span
+    class="py-keyword">in</span> scores)
+<span
+    class="py-method">print</span>(<span
+    class="py-number">100</span> <span
+    class="py-keyword">in</span> scores)</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<figure class="vis">
+<figcaption data-edit>按下标读数，按值在整行找一找</figcaption>
+<div data-array="fixed"></div>
+</figure>
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>
+知道位置时用下标或切片读取。知道元素值时，用 <code>value in scores</code> 判断存在，结果是 <code>True</code> 或 <code>False</code>。
+</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 30 页：index() 找下标，count() 数次数 === -->
+<section class="slide" data-label="index() 找下标，count() 数次数" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>06 / 查询</p>
+<h2 data-edit>index() 找下标，count() 数次数</h2>
+<p class="lead" data-edit>87 出现了两次。第一次在哪？一共出现几次？</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">87</span>, <span
+    class="py-number">94</span>, <span
+    class="py-number">87</span>, <span
+    class="py-number">91</span>, <span
+    class="py-number">76</span>]
+<span
+    class="py-method">print</span>(scores.<span
+    class="py-method">index</span>(<span
+    class="py-number">87</span>))
+<span
+    class="py-method">print</span>(scores.<span
+    class="py-method">count</span>(<span
+    class="py-number">87</span>))
+<span
+    class="py-method">print</span>(scores.<span
+    class="py-method">count</span>(<span
+    class="py-number">99</span>))</code></pre>
+</div>
+<div class="controls"><button type="button" class="primary" data-act="show-output">核对运行结果</button></div>
+<output class="out" aria-live="polite"></output>
+</div>
+<div class="stack">
+<article class="panel">
+<h3 data-edit>读代码</h3>
+<p data-edit>
+<code>scores.index(value)</code> 返回首次出现的下标。<code>scores.count(value)</code> 返回匹配次数；没有匹配时返回 0。
+</p>
+</article>
+<article class="panel">
+<h3 data-edit>查找不存在的值</h3>
+<p data-edit><code>scores.index(99)</code> 会报错 <code>ValueError</code>。可先用 <code>99 in scores</code> 检查。</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 31 页：查询练习 · 值、位置与次数 === -->
+<section class="slide practice" data-label="查询练习 · 值、位置与次数" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>06 / 查询</p>
+<h2 data-edit>查询练习 · 值、位置与次数</h2>
+<p class="lead" data-edit>用投票记录写程序，每项查询都在初始列表上完成。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>votes = [<span
+    class="py-number">3</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">6</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>基础 · 编程</strong>
+<span class="task-text" data-edit>读取下标 3 的值，取出最后 2 项，再判断 5 是否出现。分三行打印。</span>
+</li>
+<li>
+<strong>巩固 · 编程</strong>
+<span class="task-text" data-edit>用方法输出 6 第一次出现的下标和出现次数，结果分两行。</span>
+</li>
+<li>
+<strong>提高 · 编程</strong>
+<span class="task-text" data-edit>用 <code>in</code> 判断 5 是否存在。存在才输出其下标，否则输出它出现的次数。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="query-1 query-2 query-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 32 页：列表操作速查表 === -->
+<section class="slide" data-label="列表操作速查表" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>07 / 总结与综合练习</p>
+<h2 data-edit>列表操作速查表</h2>
+<p class="lead" data-edit>先说清要取范围、改内容、查位置，还是数次数，再选写法。</p>
+</header>
+<table class="overview">
+<thead>
+<tr>
+<th scope="col">任务</th>
+<th scope="col">Python 写法</th>
+<th scope="col">执行效果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">切片</th>
+<td><code>a[start:end:step]</code></td>
+<td>从 start 起步，end 不取，step 控制跨几格。读切片得到新列表。</td>
+</tr>
+<tr>
+<th scope="row">增</th>
+<td><code>a.append(x)</code> · <code>a.insert(i, x)</code> · <code>a.extend(xs)</code></td>
+<td>末尾加一项、在下标 i 前插入、末尾逐项加入。</td>
+</tr>
+<tr>
+<th scope="row">删</th>
+<td><code>a.pop(i)</code> · <code>a.remove(x)</code> · <code>del a[i]</code> / <code>del a[s:e]</code></td>
+<td>按下标取走并返回、按值删首次、一项或一段。</td>
+</tr>
+<tr>
+<th scope="row">改</th>
+<td><code>a[i] = x</code> · <code>a[s:e] = xs</code></td>
+<td>替换一项，或替换一段。</td>
+</tr>
+<tr>
+<th scope="row">查</th>
+<td><code>a[i]</code> · <code>a[s:e]</code> · <code>x in a</code> · <code>a.index(x)</code> · <code>a.count(x)</code></td>
+<td>查内容、取范围、查存在、找首次下标、数次数。</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- === 第 33 页：代码纠错 · 先找行，再说错在哪 === -->
+<section class="slide practice" data-label="代码纠错 · 先找行，再说错在哪" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>07 / 总结与综合练习</p>
+<h2 data-edit>代码纠错 · 先找行，再说错在哪</h2>
+<p class="lead" data-edit>从左到右完成。先点击导致问题的代码行，再从选项中找出具体错误点。</p>
+</header>
+<div class="practice-work bug-work">
+<article class="bug">
+<h3 data-edit>基础 · 少取一项</h3>
+<p data-edit>要求输出下标 1、2、3 的元素。</p>
+<div class="source">
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">1  a = [3, 6, 9, 12, 15]</button>
+<button type="button" data-act="line" data-correct="true" aria-pressed="false">2  part = a[1:3]</button>
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">3  print(part)</button>
+</div>
+<div class="reasons" hidden>
+<button type="button" data-act="reason" data-correct="true" aria-pressed="false">下标 3 是结束位置</button>
+<button type="button" data-act="reason" data-correct="false" aria-pressed="false">下标 1 不能作为起点</button>
+</div>
+<p class="bug-feedback" aria-live="polite">点击你认为有错误的代码行。</p>
+<button type="button" data-act="answer" data-answer="bug-1" hidden>查看修正代码</button>
+</article>
+<article class="bug">
+<h3 data-edit>巩固 · 删错了元素</h3>
+<p data-edit>要求删除下标 1 的元素。</p>
+<div class="source">
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">1  a = [4, 7, 1, 9]</button>
+<button type="button" data-act="line" data-correct="true" aria-pressed="false">2  a.remove(1)</button>
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">3  print(a)</button>
+</div>
+<div class="reasons" hidden>
+<button type="button" data-act="reason" data-correct="false" aria-pressed="false">remove 需要两个参数</button>
+<button type="button" data-act="reason" data-correct="true" aria-pressed="false">remove 按元素值删除</button>
+</div>
+<p class="bug-feedback" aria-live="polite">点击你认为有错误的代码行。</p>
+<button type="button" data-act="answer" data-answer="bug-2" hidden>查看修正代码</button>
+</article>
+<article class="bug">
+<h3 data-edit>提高 · 找不到目标</h3>
+<p data-edit>目标 10 存在时打印首次下标，否则打印“未找到”。</p>
+<div class="source">
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">1  a = [7, 12, 18]</button>
+<button type="button" data-act="line" data-correct="true" aria-pressed="false">2  pos = a.index(10)</button>
+<button type="button" data-act="line" data-correct="false" aria-pressed="false">3  print(pos)</button>
+</div>
+<div class="reasons" hidden>
+<button type="button" data-act="reason" data-correct="true" aria-pressed="false">调用前没有确认 10 是否存在</button>
+<button type="button" data-act="reason" data-correct="false" aria-pressed="false">同一列表无法查多个数字</button>
+</div>
+<p class="bug-feedback" aria-live="polite">点击你认为有错误的代码行。</p>
+<button type="button" data-act="answer" data-answer="bug-3" hidden>查看修正代码</button>
+</article>
+</div>
+</section>
+<!-- === 第 34 页：班级成绩管理 · 独立取数 === -->
+<section class="slide practice" data-label="班级成绩管理 · 独立取数" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>07 / 总结与综合练习</p>
+<h2 data-edit>班级成绩管理 · 独立取数</h2>
+<p class="lead" data-edit>按录入顺序读成绩。任务 1–3 各自读取初始列表，每次都直接从 scores 取值。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]</code></pre>
+</div>
+<ol class="tasks">
+<li>
+<strong>1 · 基础</strong>
+<span class="task-text" data-edit>用切片获取表中前 3 名学生的成绩并打印。</span>
+</li>
+<li>
+<strong>2 · 巩固</strong>
+<span class="task-text" data-edit>用负数下标切片获取表中最后 3 名学生的成绩并打印。</span>
+</li>
+<li>
+<strong>3 · 提高</strong>
+<span class="task-text" data-edit>获取所有偶数下标的成绩，下标从 0 开始，再打印这组数据。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="scores-1 scores-2 scores-3">打开答案解析</button>
+</div>
+</div>
+</section>
+<!-- === 第 35 页：班级成绩管理 · 连续更新与查询 === -->
+<section class="slide practice" data-label="班级成绩管理 · 连续更新与查询" inert aria-hidden="true">
+<header class="slide-header">
+<p class="eyebrow" data-edit>07 / 总结与综合练习</p>
+<h2 data-edit>班级成绩管理 · 连续更新与查询</h2>
+<p class="lead" data-edit>先恢复一次初始列表，再按 4 → 10 连续执行。每一步承接上一步的 scores。</p>
+</header>
+<div class="practice-work">
+<div class="codeboard small">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]</code></pre>
+</div>
+<ol class="tasks dense">
+<li>
+<strong>4 · 基础</strong>
+<span class="task-text" data-edit>在末尾添加一条成绩 <code>88</code>。</span>
+</li>
+<li>
+<strong>5 · 基础</strong>
+<span class="task-text" data-edit>在当前下标 <code>2</code> 的元素前插入成绩 <code>91</code>。</span>
+</li>
+<li>
+<strong>6 · 巩固</strong>
+<span class="task-text" data-edit>删除值为 <code>76</code> 的那条成绩。</span>
+</li>
+<li>
+<strong>7 · 巩固</strong>
+<span class="task-text" data-edit>将当前下标 <code>0</code> 的成绩改成 <code>90</code>，然后打印更新后的列表。</span>
+</li>
+<li>
+<strong>8 · 提高</strong>
+<span class="task-text" data-edit>在更新后的列表中判断是否有 <code>100</code>，打印判断结果。</span>
+</li>
+<li>
+<strong>9 · 提高</strong>
+<span class="task-text" data-edit>查询 <code>88</code> 首次出现的下标并打印。</span>
+</li>
+<li>
+<strong>10 · 挑战</strong>
+<span class="task-text" data-edit>统计 <code>88</code> 出现的次数并打印。</span>
+</li>
+</ol>
+
+<div class="controls">
+<button type="button" data-act="answer" data-answer="scores-4-7 scores-8-10">打开答案解析</button>
+</div>
+</div>
+</section>
+<div class="answer-layer" hidden>
+<section class="answer-sheet" role="dialog" aria-modal="true" aria-labelledby="answer-title" tabindex="-1">
+<header><h2 id="answer-title"></h2><button type="button" id="answer-close">返回题目</button></header>
+<div class="answer-sections"></div>
+</section>
+</div>
+</main>
+</div>
+<template id="answer-review-1">
+<article>
+<h3>基础 · 访问第 3 项</h3>
+
+<div class="codeboard">
+<pre><code>minutes = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">15</span>, <span
+    class="py-number">10</span>]
+<span class="py-method">print</span>(minutes[<span class="py-number">2</span>])</code></pre>
+</div>
+<output class="out">7</output>
+</article>
+</template>
+<template id="answer-review-2">
+<article>
+<h3>巩固 · 负下标</h3>
+
+<div class="codeboard">
+<pre><code>minutes = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">15</span>, <span
+    class="py-number">10</span>]
+<span class="py-method">print</span>(minutes[-<span class="py-number">2</span>])</code></pre>
+</div>
+<output class="out">15</output>
+</article>
+</template>
+<template id="answer-review-3">
+<article>
+<h3>提高 · 首项与尾项</h3>
+
+<div class="codeboard">
+<pre><code>minutes = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">15</span>, <span
+    class="py-number">10</span>]
+<span class="py-method">print</span>(minutes[<span class="py-number">0</span>])
+<span class="py-method">print</span>(minutes[-<span class="py-number">1</span>])</code></pre>
+</div>
+<output class="out">8
+10</output>
+</article>
+</template>
+<template id="answer-basic-slice-1">
+<article>
+<h3>基础 · 末端不含下标 5</h3>
+
+<div class="codeboard">
+<pre><code>times = [<span
+    class="py-number">6</span>, <span
+    class="py-number">11</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">14</span>, <span
+    class="py-number">10</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">12</span>]
+<span
+    class="py-method">print</span>(times[<span
+    class="py-number">2</span>:<span
+    class="py-number">5</span>])</code></pre>
+</div>
+<output class="out">[9, 14, 10]</output>
+</article>
+</template>
+<template id="answer-basic-slice-2">
+<article>
+<h3>巩固 · 省略边界</h3>
+
+<div class="codeboard">
+<pre><code>times = [<span
+    class="py-number">6</span>, <span
+    class="py-number">11</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">14</span>, <span
+    class="py-number">10</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">12</span>]
+<span class="py-method">print</span>(times[:<span class="py-number">4</span>])
+<span class="py-method">print</span>(times[-<span class="py-number">3</span>:])</code></pre>
+</div>
+<output class="out">[6, 11, 9, 14]
+[10, 18, 12]</output>
+</article>
+</template>
+<template id="answer-basic-slice-3">
+<article>
+<h3>提高 · 完整切片后再取</h3>
+
+<div class="codeboard">
+<pre><code>times = [<span
+    class="py-number">6</span>, <span
+    class="py-number">11</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">14</span>, <span
+    class="py-number">10</span>, <span
+    class="py-number">18</span>, <span
+    class="py-number">12</span>]
+backup = times[:]
+<span class="py-method">print</span>(backup[<span class="py-number">4</span>:])</code></pre>
+</div>
+<output class="out">[10, 18, 12]</output>
+</article>
+</template>
+<template id="answer-steps-1">
+<article>
+<h3>基础 · 从奇数下标出发</h3>
+
+<div class="codeboard">
+<pre><code>temps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">20</span>, <span
+    class="py-number">24</span>, <span
+    class="py-number">23</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">19</span>]
+<span
+    class="py-method">print</span>(temps[<span
+    class="py-number">1</span>::<span
+    class="py-number">2</span>])</code></pre>
+</div>
+<output class="out">[21, 24, 22]</output>
+</article>
+</template>
+<template id="answer-steps-2">
+<article>
+<h3>巩固 · 两次切片</h3>
+
+<div class="codeboard">
+<pre><code>temps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">20</span>, <span
+    class="py-number">24</span>, <span
+    class="py-number">23</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">19</span>]
+last = temps[-<span class="py-number">4</span>:]
+<span class="py-method">print</span>(last[::-<span class="py-number">1</span>])</code></pre>
+</div>
+<output class="out">[19, 22, 23, 24]</output>
+</article>
+</template>
+<template id="answer-steps-3">
+<article>
+<h3>提高 · 向左跨两格</h3>
+<p class="answer-note">从 5 到 3。下标 1 是结束边界，那里不取。</p>
+<div class="codeboard">
+<pre><code>temps = [<span
+    class="py-number">18</span>, <span
+    class="py-number">21</span>, <span
+    class="py-number">20</span>, <span
+    class="py-number">24</span>, <span
+    class="py-number">23</span>, <span
+    class="py-number">22</span>, <span
+    class="py-number">19</span>]
+<span
+    class="py-method">print</span>(temps[<span
+    class="py-number">5</span>:<span
+    class="py-number">1</span>:-<span
+    class="py-number">2</span>])
+<span class="py-method">print</span>(temps)</code></pre>
+</div>
+<output class="out">[22, 24]
+[18, 21, 20, 24, 23, 22, 19]</output>
+</article>
+</template>
+<template id="answer-add-1">
+<article>
+<h3>基础 · 单项追加</h3>
+
+<div class="codeboard">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]
+pages.<span class="py-method">append</span>(<span class="py-number">9</span>)
+<span class="py-method">print</span>(pages)</code></pre>
+</div>
+<output class="out">[8, 12, 6, 9]</output>
+</article>
+</template>
+<template id="answer-add-2">
+<article>
+<h3>基础 · 插入第 1 项</h3>
+
+<div class="codeboard">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]
+pages.<span
+    class="py-method">insert</span>(<span
+    class="py-number">0</span>, <span
+    class="py-number">7</span>)
+<span class="py-method">print</span>(pages)</code></pre>
+</div>
+<output class="out">[7, 8, 12, 6]</output>
+</article>
+</template>
+<template id="answer-add-3">
+<article>
+<h3>基础 · 批量加在末尾</h3>
+
+<div class="codeboard">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]
+pages.<span
+    class="py-method">extend</span>([<span
+    class="py-number">5</span>, <span
+    class="py-number">11</span>])
+<span class="py-method">print</span>(pages)</code></pre>
+</div>
+<output class="out">[8, 12, 6, 5, 11]</output>
+</article>
+</template>
+<template id="answer-add-4">
+<article>
+<h3>巩固 · 区分开头和末尾</h3>
+
+<div class="codeboard">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]
+pages.<span
+    class="py-method">insert</span>(<span
+    class="py-number">0</span>, <span
+    class="py-number">7</span>)
+pages.<span class="py-method">append</span>(<span class="py-number">10</span>)
+<span class="py-method">print</span>(pages)</code></pre>
+</div>
+<output class="out">[7, 8, 12, 6, 10]</output>
+</article>
+</template>
+<template id="answer-add-5">
+<article>
+<h3>提高 · 插入后重新确认下标</h3>
+<p class="answer-note">第一次插入后，原第 2 项 12 的下标变为 2。</p>
+<div class="codeboard">
+<pre><code>pages = [<span
+    class="py-number">8</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">6</span>]
+pages.<span
+    class="py-method">insert</span>(<span
+    class="py-number">0</span>, <span
+    class="py-number">7</span>)
+pages.<span
+    class="py-method">insert</span>(<span
+    class="py-number">2</span>, <span
+    class="py-number">4</span>)
+<span class="py-method">print</span>(pages)</code></pre>
+</div>
+<output class="out">[7, 8, 4, 12, 6]</output>
+</article>
+</template>
+<template id="answer-delete-1">
+<article>
+<h3>基础 · 按下标取走</h3>
+
+<div class="codeboard">
+<pre><code>queue = [<span
+    class="py-number">2</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">2</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">9</span>]
+value = queue.<span class="py-method">pop</span>(<span class="py-number">2</span>)
+<span class="py-method">print</span>(value)
+<span class="py-method">print</span>(queue)</code></pre>
+</div>
+<output class="out">2
+[2, 4, 7, 9]</output>
+</article>
+</template>
+<template id="answer-delete-2">
+<article>
+<h3>巩固 · 按内容删除</h3>
+
+<div class="codeboard">
+<pre><code>queue = [<span
+    class="py-number">2</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">2</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">9</span>]
+queue.<span class="py-method">remove</span>(<span class="py-number">2</span>)
+<span class="py-method">print</span>(queue)</code></pre>
+</div>
+<output class="out">[4, 2, 7, 9]</output>
+</article>
+</template>
+<template id="answer-delete-3">
+<article>
+<h3>提高 · 删除范围再取尾项</h3>
+
+<div class="codeboard">
+<pre><code>queue = [<span
+    class="py-number">2</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">2</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">9</span>]
+<span
+    class="py-keyword">del</span> queue[<span
+    class="py-number">1</span>:<span
+    class="py-number">3</span>]
+value = queue.<span class="py-method">pop</span>()
+<span class="py-method">print</span>(value)
+<span class="py-method">print</span>(queue)</code></pre>
+</div>
+<output class="out">9
+[2, 7]</output>
+</article>
+</template>
+<template id="answer-modify-1">
+<article>
+<h3>基础 · 替换首项</h3>
+
+<div class="codeboard">
+<pre><code>stock = [<span
+    class="py-number">9</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">5</span>]
+stock[<span class="py-number">0</span>] = <span class="py-number">10</span>
+<span class="py-method">print</span>(stock)</code></pre>
+</div>
+<output class="out">[10, 6, 12, 8, 5]</output>
+</article>
+</template>
+<template id="answer-modify-2">
+<article>
+<h3>巩固 · 用正、负下标修改</h3>
+
+<div class="codeboard">
+<pre><code>stock = [<span
+    class="py-number">9</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">5</span>]
+stock[<span class="py-number">1</span>] = <span class="py-number">7</span>
+stock[-<span class="py-number">1</span>] = <span class="py-number">4</span>
+<span class="py-method">print</span>(stock)</code></pre>
+</div>
+<output class="out">[9, 7, 12, 8, 4]</output>
+</article>
+</template>
+<template id="answer-modify-3">
+<article>
+<h3>提高 · 替换一段</h3>
+
+<div class="codeboard">
+<pre><code>stock = [<span
+    class="py-number">9</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">5</span>]
+stock[<span
+    class="py-number">2</span>:<span
+    class="py-number">5</span>] = [<span
+    class="py-number">11</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">6</span>]
+<span class="py-method">print</span>(stock)</code></pre>
+</div>
+<output class="out">[9, 6, 11, 9, 6]</output>
+</article>
+</template>
+<template id="answer-query-1">
+<article>
+<h3>基础 · 位置与存在性</h3>
+
+<div class="codeboard">
+<pre><code>votes = [<span
+    class="py-number">3</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">6</span>]
+<span class="py-method">print</span>(votes[<span class="py-number">3</span>])
+<span class="py-method">print</span>(votes[-<span class="py-number">2</span>:])
+<span
+    class="py-method">print</span>(<span
+    class="py-number">5</span> <span
+    class="py-keyword">in</span> votes)</code></pre>
+</div>
+<output class="out">6
+[4, 6]
+False</output>
+</article>
+</template>
+<template id="answer-query-2">
+<article>
+<h3>巩固 · 首次位置与次数</h3>
+
+<div class="codeboard">
+<pre><code>votes = [<span
+    class="py-number">3</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">6</span>]
+<span
+    class="py-method">print</span>(votes.<span
+    class="py-method">index</span>(<span
+    class="py-number">6</span>))
+<span
+    class="py-method">print</span>(votes.<span
+    class="py-method">count</span>(<span
+    class="py-number">6</span>))</code></pre>
+</div>
+<output class="out">1
+3</output>
+</article>
+</template>
+<template id="answer-query-3">
+<article>
+<h3>提高 · 先判断是否存在</h3>
+<p class="answer-note">条件为 False，执行 else，避免对一个不存在的值调用 index。</p>
+<div class="codeboard">
+<pre><code>votes = [<span
+    class="py-number">3</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">8</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">4</span>, <span
+    class="py-number">6</span>]
+<span
+    class="py-keyword">if</span> <span
+    class="py-number">5</span> <span
+    class="py-keyword">in</span> votes:
+    <span
+    class="py-method">print</span>(votes.<span
+    class="py-method">index</span>(<span
+    class="py-number">5</span>))
+<span class="py-keyword">else</span>:
+    <span
+    class="py-method">print</span>(votes.<span
+    class="py-method">count</span>(<span
+    class="py-number">5</span>))</code></pre>
+</div>
+<output class="out">0</output>
+</article>
+</template>
+<template id="answer-bug-1">
+<article>
+<h3>基础 · 少取一项</h3>
+<p class="answer-note">第 2 行的问题是：下标 3 是结束位置。</p>
+<div class="codeboard">
+<pre><code>a = [<span
+    class="py-number">3</span>, <span
+    class="py-number">6</span>, <span
+    class="py-number">9</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">15</span>]
+part = a[<span class="py-number">1</span>:<span class="py-number">4</span>]
+<span class="py-method">print</span>(part)</code></pre>
+</div>
+<output class="out">[6, 9, 12]</output>
+</article>
+</template>
+<template id="answer-bug-2">
+<article>
+<h3>巩固 · 删错了元素</h3>
+<p class="answer-note">第 2 行的问题是：remove 按元素值删除。</p>
+<div class="codeboard">
+<pre><code>a = [<span
+    class="py-number">4</span>, <span
+    class="py-number">7</span>, <span
+    class="py-number">1</span>, <span
+    class="py-number">9</span>]
+a.<span class="py-method">pop</span>(<span class="py-number">1</span>)
+<span class="py-method">print</span>(a)</code></pre>
+</div>
+<output class="out">[4, 1, 9]</output>
+</article>
+</template>
+<template id="answer-bug-3">
+<article>
+<h3>提高 · 找不到目标</h3>
+<p class="answer-note">第 2 行的问题是：调用前没有确认 10 是否存在。</p>
+<div class="codeboard">
+<pre><code>a = [<span
+    class="py-number">7</span>, <span
+    class="py-number">12</span>, <span
+    class="py-number">18</span>]
+<span
+    class="py-keyword">if</span> <span
+    class="py-number">10</span> <span
+    class="py-keyword">in</span> a:
+    <span
+    class="py-method">print</span>(a.<span
+    class="py-method">index</span>(<span
+    class="py-number">10</span>))
+<span class="py-keyword">else</span>:
+    <span class="py-method">print</span>(<span class="py-string">&quot;未找到&quot;</span>)</code></pre>
+</div>
+<output class="out">未找到</output>
+</article>
+</template>
+<template id="answer-scores-1">
+<article>
+<h3>1 · 前三项</h3>
+
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]
+<span class="py-method">print</span>(scores[:<span class="py-number">3</span>])</code></pre>
+</div>
+<output class="out">[85, 92, 78]</output>
+</article>
+</template>
+<template id="answer-scores-2">
+<article>
+<h3>2 · 最后三项</h3>
+
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]
+<span class="py-method">print</span>(scores[-<span class="py-number">3</span>:])</code></pre>
+</div>
+<output class="out">[76, 95, 82]</output>
+</article>
+</template>
+<template id="answer-scores-3">
+<article>
+<h3>3 · 偶数下标</h3>
+
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]
+<span class="py-method">print</span>(scores[::<span class="py-number">2</span>])</code></pre>
+</div>
+<output class="out">[85, 78, 88, 95]</output>
+</article>
+</template>
+<template id="answer-scores-4-7">
+<article>
+<h3>4–7 · 连续更新</h3>
+
+<div class="codeboard">
+<pre><code>scores = [<span
+    class="py-number">85</span>, <span
+    class="py-number">92</span>, <span
+    class="py-number">78</span>, <span
+    class="py-number">90</span>, <span
+    class="py-number">88</span>, <span
+    class="py-number">76</span>, <span
+    class="py-number">95</span>, <span
+    class="py-number">82</span>]
+scores.<span class="py-method">append</span>(<span class="py-number">88</span>)
+scores.<span
+    class="py-method">insert</span>(<span
+    class="py-number">2</span>, <span
+    class="py-number">91</span>)
+scores.<span class="py-method">remove</span>(<span class="py-number">76</span>)
+scores[<span class="py-number">0</span>] = <span class="py-number">90</span>
+<span class="py-method">print</span>(scores)</code></pre>
+</div>
+<output class="out">[90, 92, 91, 78, 90, 88, 95, 82, 88]</output>
+</article>
+</template>
+<template id="answer-scores-8-10">
+<article>
+<h3>8–10 · 在同一列表上查询</h3>
+<p class="answer-note">接在左侧代码之后执行。输出依次为 <code>False</code>、<code>5</code>、<code>2</code>。</p>
+<div class="codeboard">
+<pre><code><span
+    class="py-method">print</span>(<span
+    class="py-number">100</span> <span
+    class="py-keyword">in</span> scores)
+<span
+    class="py-method">print</span>(scores.<span
+    class="py-method">index</span>(<span
+    class="py-number">88</span>))
+<span
+    class="py-method">print</span>(scores.<span
+    class="py-method">count</span>(<span
+    class="py-number">88</span>))</code></pre>
+</div>
+
+</article>
+</template>
+<script type="application/json" id="lesson-data">
+[
+  {
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "style": {
+      "picked": [
+        1,
+        2,
+        3
+      ],
+      "edges": [
+        1,
+        4
+      ]
+    }
+  },
+  {},
+  {
+    "values": [
+      18,
+      22,
+      18
+    ],
+    "style": {
+      "picked": []
+    },
+    "output": "[18, 22, 18]\n[] []"
+  },
+  {},
+  {
+    "values": [
+      14,
+      19,
+      26,
+      32,
+      38
+    ],
+    "style": {
+      "picked": [
+        2
+      ]
+    }
+  },
+  {
+    "values": [
+      18,
+      22,
+      16,
+      25
+    ],
+    "style": {
+      "picked": []
+    },
+    "output": "22\n25"
+  },
+  {},
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        1,
+        4
+      ]
+    ],
+    "live": false
+  },
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        null,
+        3
+      ],
+      [
+        3,
+        null
+      ]
+    ],
+    "live": false
+  },
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        null,
+        null
+      ],
+      [
+        -2,
+        null
+      ]
+    ],
+    "live": false
+  },
+  {},
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        1,
+        6,
+        2
+      ]
+    ],
+    "live": true
+  },
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        null,
+        null,
+        2
+      ]
+    ],
+    "live": false
+  },
+  {
+    "name": "records",
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "slices": [
+      [
+        null,
+        null,
+        -1
+      ]
+    ],
+    "live": false
+  },
+  {
+    "values": [
+      12,
+      16,
+      21,
+      27,
+      30,
+      34
+    ],
+    "style": {
+      "picked": []
+    },
+    "output": "[16, 21, 27]\n[12, 16, 21, 27, 30, 34]"
+  },
+  {},
+  {
+    "values": [
+      12,
+      18,
+      24
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          12,
+          18,
+          24,
+          26
+        ],
+        "changed": [
+          3
+        ],
+        "note": "新元素 26 在末尾，下标是 3。",
+        "codeLine": 1
+      }
+    ]
+  },
+  {
+    "values": [
+      12,
+      18,
+      24
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          12,
+          15,
+          18,
+          24
+        ],
+        "ids": [
+          0,
+          "new",
+          1,
+          2
+        ],
+        "changed": [
+          1
+        ],
+        "note": "15 进入下标 1。原来的 18 和 24 各向右移一格，下标变为 2 和 3。",
+        "codeLine": 1
+      }
+    ]
+  },
+  {
+    "values": [
+      12,
+      18,
+      24
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          12,
+          18,
+          24,
+          26,
+          30
+        ],
+        "changed": [
+          3,
+          4
+        ],
+        "note": "26、30 按顺序进入末尾。原有三项仍在原处。",
+        "codeLine": 2
+      }
+    ]
+  },
+  {
+    "output": "['GO', 'AB']\n['GO', 'A', 'B']"
+  },
+  {},
+  {
+    "values": [
+      14,
+      27,
+      32,
+      45
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          14,
+          32,
+          45
+        ],
+        "ids": [
+          0,
+          2,
+          3
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "note": "第一次取走 27，保存到 first。32 和 45 各向左移一格。",
+        "codeLine": 1
+      },
+      {
+        "values": [
+          14,
+          32
+        ],
+        "ids": [
+          0,
+          2
+        ],
+        "note": "第二次从队尾取走 45，保存到 last。",
+        "codeLine": 2
+      }
+    ]
+  },
+  {
+    "values": [
+      14,
+      27,
+      14,
+      45
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          27,
+          14,
+          45
+        ],
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "changed": [
+          1
+        ],
+        "note": "原下标 0 的 14 被删掉。另一个 14 现在位于下标 1。",
+        "codeLine": 1
+      }
+    ]
+  },
+  {
+    "values": [
+      14,
+      27,
+      32,
+      45,
+      51
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          27,
+          32,
+          45,
+          51
+        ],
+        "ids": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "note": "del queue[0] 删掉 14。此时下标 1 对应 32，下标 2 对应 45。",
+        "codeLine": 1
+      },
+      {
+        "values": [
+          27,
+          51
+        ],
+        "ids": [
+          1,
+          4
+        ],
+        "changed": [
+          1
+        ],
+        "note": "del queue[1:3] 删掉当前下标 1、2 两项。51 的新下标是 1。",
+        "codeLine": 2
+      }
+    ]
+  },
+  {},
+  {
+    "values": [
+      8,
+      13,
+      21,
+      34
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          8,
+          16,
+          21,
+          34
+        ],
+        "changed": [
+          1
+        ],
+        "note": "下标 1 仍在原位，只把 13 替换成 16。",
+        "codeLine": 1
+      }
+    ]
+  },
+  {
+    "values": [
+      8,
+      13,
+      21,
+      34
+    ],
+    "trace": [
+      {
+        "note": "先预测列表的变化，再执行。"
+      },
+      {
+        "values": [
+          8,
+          16,
+          19,
+          34
+        ],
+        "changed": [
+          1,
+          2
+        ],
+        "note": "只替换下标 1、2。下标 3 的 34 保持原值。",
+        "codeLine": 1
+      }
+    ]
+  },
+  {},
+  {
+    "values": [
+      87,
+      94,
+      87,
+      91,
+      76
+    ],
+    "style": {
+      "picked": []
+    },
+    "output": "87\n[87, 94]\nTrue\nFalse"
+  },
+  {
+    "output": "0\n2\n0"
+  },
+  {},
+  {},
+  {},
+  {},
+  {}
+]
+</script>
+<script>
+/* Inline after the slides, then connect the toolbar to the deck controller. */
+function mountDeckToolbar({ slides, goTo, nextStep, previousStep, initialIndex = 0 }) {
+    const pages = Array.from(slides);
+    const toolbar = document.createElement('nav');
+    toolbar.className = 'deck-toolbar';
+    toolbar.setAttribute('aria-label', '演示工具栏');
+    toolbar.innerHTML = `
+        <button type="button" data-action="next">下一页</button>
+        <button type="button" data-action="previous">上一页</button>
+        <button type="button" data-action="directory" aria-controls="deck-directory" aria-expanded="false">目录</button>
+        <button type="button" data-deck-ink-toggle aria-pressed="false">画笔</button>
+        <button type="button" data-action="hide">隐藏</button>
+        <div class="deck-directory" id="deck-directory" role="group" aria-label="目录" hidden></div>`;
+
+    const next = toolbar.querySelector('[data-action="next"]');
+    const previous = toolbar.querySelector('[data-action="previous"]');
+    const directoryButton = toolbar.querySelector('[data-action="directory"]');
+    const pen = toolbar.querySelector('[data-deck-ink-toggle]');
+    const hide = toolbar.querySelector('[data-action="hide"]');
+    const directory = toolbar.querySelector('.deck-directory');
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'deck-toolbar-restore';
+    restore.textContent = '显示';
+    restore.setAttribute('aria-label', '显示工具栏');
+    restore.hidden = true;
+    let activeIndex = initialIndex;
+
+    function setDirectoryOpen(open) {
+        directory.hidden = !open;
+        directoryButton.setAttribute('aria-expanded', String(open));
+    }
+
+    const directoryItems = pages.map((slide, index) => {
+        const title = slide.dataset.label || slide.querySelector('h1, h2, h3')?.textContent.trim();
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title ? `${index + 1}. ${title}` : `第 ${index + 1} 页`;
+        item.addEventListener('click', () => {
+            goTo(index);
+            setDirectoryOpen(false);
+            directoryButton.focus();
+        });
+        directory.append(item);
+        return item;
+    });
+    document.body.append(toolbar, restore);
+
+    function update(index = activeIndex) {
+        activeIndex = index;
+        next.disabled = index === pages.length - 1 && !nextStep?.available(pages[index]);
+        previous.disabled = index === 0 && !previousStep?.available(pages[index]);
+        directoryItems.forEach((item, itemIndex) => {
+            item.setAttribute('aria-current', itemIndex === index ? 'page' : 'false');
+        });
+    }
+
+    function move(step, pageOffset) {
+        const slide = pages[activeIndex];
+        if (step?.available(slide)) {
+            step.run(slide);
+            update();
+            return;
+        }
+        goTo(activeIndex + pageOffset);
+    }
+
+    next.addEventListener('click', () => move(nextStep, 1));
+    previous.addEventListener('click', () => move(previousStep, -1));
+    directoryButton.addEventListener('click', () => {
+        const open = directory.hidden;
+        if (open && pen.getAttribute('aria-pressed') === 'true') pen.click();
+        setDirectoryOpen(open);
+        if (open) directoryItems[activeIndex].focus();
+    });
+    pen.addEventListener('click', () => setDirectoryOpen(false));
+    hide.addEventListener('click', () => {
+        setDirectoryOpen(false);
+        if (pen.getAttribute('aria-pressed') === 'true') pen.click();
+        toolbar.hidden = true;
+        restore.hidden = false;
+        restore.focus();
+    });
+    restore.addEventListener('click', () => {
+        toolbar.hidden = false;
+        restore.hidden = true;
+        hide.focus();
+    });
+    document.addEventListener('click', (event) => {
+        if (!toolbar.contains(event.target)) setDirectoryOpen(false);
+    });
+    document.addEventListener('keydown', async (event) => {
+        if (event.defaultPrevented || event.repeat || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key === 'Escape' && !directory.hidden) {
+            setDirectoryOpen(false);
+            directoryButton.focus();
+            return;
+        }
+        if (event.key.toLowerCase() !== 'f') return;
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea, select')) return;
+        event.preventDefault();
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch (error) {
+            // Embedded viewers can deny fullscreen even with a user gesture.
+            console.info('浏览器未允许课件全屏。', error);
+        }
+    });
+
+    update();
+    return { update };
+}
+
+</script>
+<script>
+const stage = document.querySelector('.deck-stage');
+const slides = [...stage.querySelectorAll('.slide')];
+const originalSlides = slides.map(slide => slide.cloneNode(true));
+const lesson = JSON.parse(document.querySelector('#lesson-data').textContent);
+const answerLayer = document.querySelector('.answer-layer');
+const answerTitle = document.querySelector('#answer-title');
+const answerBody = document.querySelector('.answer-sections');
+const answerClose = document.querySelector('#answer-close');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const frames = slides.map(() => 0);
+let current = 0;
+let returnFocus;
+let editing = false;
+let swipeStart = null;
+
+function fitStage() {
+    // Reserve the toolbar's own unscaled space outside the 16:9 canvas.
+    const availableHeight = innerHeight - 54;
+    const scale = Math.min(innerWidth / 1920, availableHeight / 1080);
+    const x = (innerWidth - 1920 * scale) / 2;
+    const y = (availableHeight - 1080 * scale) / 2;
+    stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+}
+
+function closeAnswer() {
+    if (answerLayer.hidden) return;
+    answerLayer.hidden = true;
+    answerBody.replaceChildren();
+    slides[current].inert = false;
+    returnFocus?.focus({preventScroll: true});
+}
+
+function goTo(index) {
+    closeAnswer();
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === current);
+        slide.inert = i !== current;
+        slide.setAttribute('aria-hidden', String(i !== current));
+    });
+    toolbar.update(current);
+}
+
+const toolbar = mountDeckToolbar({slides, goTo});
+window.addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', fitStage);
+fitStage();
+
+function escapeMarkup(value) {
+    const chars = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'};
+    return String(value).replace(/[&<>"']/g, char => chars[char]);
+}
+
+function svgArray(values, options = {}) {
+    const {picked = [], changed = [], edges, jumps = false, ids = values.map((_, i) => i),
+        capacity = values.length} = options;
+    const left = 91;
+    const pitch = 95;
+    const cellWidth = 84;
+    const width = left + pitch * Math.max(4, capacity) + 19;
+    const middle = i => left + pitch * i + cellWidth / 2;
+    const labels = `
+        <text x="39" y="59" class="index">正向</text>
+        <text x="39" y="148" class="index">负向</text>`;
+    const cells = values.map((value, i) => `
+        <g class="${picked.includes(i) ? 'selected' : ''} ${changed.includes(i) ? 'changed' : ''}"
+            data-item="${escapeMarkup(ids[i])}" data-position="${i}">
+            <rect class="cell" x="${left + pitch * i}" y="72" width="${cellWidth}" height="49" />
+            <text x="${middle(i)}" y="108">${escapeMarkup(value)}</text>
+            <text class="index" x="${middle(i)}" y="59">${i}</text>
+            <text class="index" x="${middle(i)}" y="148">${i - values.length}</text>
+        </g>`).join('\n');
+    function edge(kind, slot, offset) {
+        const x = left + pitch * slot - 6 + offset;
+        return `<line class="boundary ${kind}" x1="${x}" y1="45" x2="${x}" y2="126" />`;
+    }
+    const stepPaths = jumps ? picked.slice(1).map((i, k) => {
+        const from = middle(picked[k]);
+        const to = middle(i);
+        const curve = Math.abs(to - from) > pitch ? 4 : 13;
+        const direction = Math.sign(to - from);
+        return `<path class="route" d="M${from} 40 Q${(from + to) / 2} ${curve} ${to} 40" />
+            <path class="tip" d="M${to} 41 l${-12 * direction} -4 l${6 * direction} -8 Z" />`;
+    }).join('\n') : '';
+    const markers = edges ? edge('start', edges[0], -2) + edge('stop', edges[1], 2) : '';
+    const empty = values.length ? '' : '<text x="' + width / 2 + '" y="103">[ ]</text>';
+    const name = '[' + values.join(', ') + ']';
+    return `<svg class="array-svg" viewBox="0 0 ${width} 159" role="img" aria-label="${escapeMarkup(name)}">
+        ${values.length ? labels : ''}${cells}${markers}${stepPaths}${empty}
+    </svg>`;
+}
+
+function pythonSlice(length, start, end, step = 1) {
+    if (step === 0) throw new RangeError('步长不能为 0。');
+    const backwards = step < 0;
+    const lower = backwards ? -1 : 0;
+    const upper = backwards ? length - 1 : length;
+    function bound(value, fallback) {
+        if (value === null) return fallback;
+        const shifted = value < 0 ? value + length : value;
+        return Math.min(upper, Math.max(lower, shifted));
+    }
+    const begin = bound(start, backwards ? upper : lower);
+    const stop = bound(end, backwards ? lower : upper);
+    const indices = [];
+    for (let i = begin; backwards ? i > stop : i < stop; i += step) indices.push(i);
+    return {indices, edges: backwards ? [begin + 1, stop + 1] : [begin, stop], begin, stop};
+}
+
+function signedInput(value) {
+    if (!value.trim()) return null;
+    if (!/^[+-]?\d+$/.test(value.trim())) throw new RangeError('下标和步长只能填整数，留空表示省略。');
+    const number = Number(value);
+    // Values beyond this limit produce identical results on a row of at most eight items.
+    return Math.max(-1000, Math.min(1000, number));
+}
+
+function renderSlice(slide, spec, active) {
+    const box = slide.querySelector('[data-array="slice"]');
+    const out = slide.querySelector('.out');
+    const fields = [...slide.querySelectorAll('.slice-controls input')];
+    let values = spec.slices[frames[current] || 0] ?? spec.slices[0];
+    let syntax = values.map(v => v ?? '').join(':');
+    try {
+        if (fields.length) {
+            const entered = fields.map(field => field.value.trim());
+            values = entered.map(signedInput);
+            syntax = entered.map((value, i) => value ? String(values[i] === Math.sign(values[i]) * 1000
+                ? BigInt(value) : values[i]) : '').join(':');
+            if (values[2] === null) syntax = syntax.slice(0, -1);
+        }
+        const [start = null, end = null, step = null] = values;
+        const result = pythonSlice(spec.values.length, start, end, step ?? 1);
+        const picked = active ? result.indices : [];
+        box.innerHTML = svgArray(spec.values, {
+            picked,
+            edges: active ? result.edges : undefined,
+            jumps: active && step !== null
+        });
+        const resultText = '[' + picked.map(i => spec.values[i]).join(', ') + ']';
+        out.textContent = active
+            ? spec.name + '[' + syntax + '] → ' + resultText
+            : '先预测选中的元素，再点击查看。';
+        slide.querySelector('.edge-key').hidden = !active;
+    } catch (error) {
+        box.innerHTML = svgArray(spec.values);
+        out.textContent = error.message;
+        slide.querySelector('.edge-key').hidden = true;
+    }
+}
+
+function renderTrace(slide, spec, step, animate = false) {
+    const box = slide.querySelector('[data-array="after"]');
+    const sourceBox = box.hasChildNodes() ? box : slide.querySelector('[data-array="before"]');
+    const previous = new Map([...sourceBox.querySelectorAll('[data-item]')].map(element =>
+        [element.dataset.item, Number(element.dataset.position)]));
+    const state = spec.trace[step];
+    box.innerHTML = state.values ? svgArray(state.values, {...state, capacity: traceCapacity(spec)}) : '';
+    slide.querySelector('.trace-state').hidden = !state.values;
+    slide.querySelector('.out').textContent = state.note;
+    slide.querySelector('[data-act="step"]').disabled = step === spec.trace.length - 1;
+    slide.querySelectorAll('.trace-line').forEach(line => {
+        line.classList.toggle('executed', Number(line.dataset.codeLine) === state.codeLine);
+    });
+    if (!animate || reducedMotion.matches) return;
+    box.querySelectorAll('[data-item]').forEach(element => {
+        const position = Number(element.dataset.position);
+        const before = previous.get(element.dataset.item);
+        const from = before === undefined
+            ? {opacity: 0, transform: 'translateY(-18px)'}
+            : {transform: 'translateX(' + ((before - position) * 95) + 'px)'};
+        element.animate([from, {opacity: 1, transform: 'translate(0)'}], {
+            duration: 430,
+            easing: 'cubic-bezier(.2,.75,.3,1)'
+        });
+    });
+}
+
+function traceCapacity(spec) {
+    return Math.max(spec.values.length, ...spec.trace.map(state => state.values?.length ?? 0));
+}
+
+function showAnswers(slide, ids) {
+    returnFocus = document.activeElement;
+    answerTitle.textContent = '答案解析 · ' + slide.dataset.label;
+    ids.forEach(id => {
+        answerBody.append(document.querySelector('#answer-' + id).content.cloneNode(true));
+    });
+    slide.inert = true;
+    answerLayer.hidden = false;
+    answerClose.focus({preventScroll: true});
+}
+answerClose.addEventListener('click', closeAnswer);
+answerLayer.addEventListener('click', event => {
+    if (event.target === answerLayer) closeAnswer();
+});
+
+function select(button, active) {
+    [...button.parentElement.children].forEach(option => {
+        option.setAttribute('aria-pressed', String(active && option === button));
+    });
+}
+
+function handleBug(button) {
+    const card = button.closest('.bug');
+    const feedback = card.querySelector('.bug-feedback');
+    if (button.dataset.act === 'line') {
+        select(button, true);
+        const correct = button.dataset.correct === 'true';
+        card.querySelector('.reasons').hidden = !correct;
+        card.querySelectorAll('.reasons button').forEach(option => option.setAttribute('aria-pressed', 'false'));
+        feedback.textContent = correct ? '找对了。现在判断这一行的错误点。' : '再看一行，哪一行让结果偏离目标？';
+        card.querySelector('[data-act="answer"]').hidden = true;
+        return;
+    }
+    select(button, true);
+    const correct = button.dataset.correct === 'true';
+    feedback.textContent = correct ? '判断正确。现在可以核对修正代码。' : '再对照题目要求与这一行代码。';
+    card.querySelector('[data-act="answer"]').hidden = !correct;
+}
+
+slides.forEach((slide, i) => {
+    const spec = lesson[i];
+    const fixed = slide.querySelector('[data-array="fixed"]');
+    const before = slide.querySelector('[data-array="before"]');
+    if (fixed) fixed.innerHTML = svgArray(spec.values, spec.style);
+    if (before) before.innerHTML = svgArray(spec.values, {...spec.style, capacity: traceCapacity(spec)});
+    if (spec.trace) renderTrace(slide, spec, 0);
+    if (spec.slices) {
+        renderSlice(slide, spec, !!spec.live);
+        slide.addEventListener('input', event => {
+            if (event.target.closest('.slice-controls')) renderSlice(slide, spec, true);
+        });
+    }
+    slide.addEventListener('click', event => {
+        const button = event.target.closest('[data-act]');
+        if (!button || editing) return;
+        switch (button.dataset.act) {
+            case 'show-output':
+                slide.querySelector('.out').textContent = spec.output;
+                break;
+            case 'slice':
+                frames[i] = Number(button.dataset.frame);
+                select(button, true);
+                renderSlice(slide, spec, true);
+                break;
+            case 'reset-slice':
+                frames[i] = 0;
+                slide.querySelectorAll('.slice-controls input').forEach(field => field.value = field.defaultValue);
+                renderSlice(slide, spec, true);
+                break;
+            case 'step':
+                frames[i] += 1;
+                renderTrace(slide, spec, frames[i], true);
+                break;
+            case 'reset-trace':
+                frames[i] = 0;
+                renderTrace(slide, spec, 0);
+                break;
+            case 'answer':
+                showAnswers(slide, button.dataset.answer.split(' '));
+                break;
+            case 'choice': {
+                select(button, true);
+                const good = button.dataset.correct === 'true';
+                slide.querySelector('.quiz-feedback').textContent = good
+                    ? '判断正确。现在可以打开答案解析核对理由。'
+                    : '再想一想，按代码逐项检查。';
+                break;
+            }
+            case 'line':
+            case 'reason':
+                handleBug(button);
+                break;
+        }
+    });
+});
+
+function toggleEditing() {
+    editing = !editing;
+    document.body.classList.toggle('editing', editing);
+    document.querySelectorAll('[data-edit]').forEach(el => {
+        if (editing) el.setAttribute('contenteditable', 'plaintext-only');
+        else el.removeAttribute('contenteditable');
+    });
+    if (editing) return;
+    document.querySelectorAll('#deck-directory button').forEach((entry, i) => {
+        const title = slides[i].querySelector('h1, h2').textContent.trim();
+        if (i === 0 && title === originalSlides[0].querySelector('h1').textContent.trim()) return;
+        slides[i].dataset.label = title;
+        entry.textContent = (i + 1) + '. ' + title;
+    });
+}
+
+function saveEdited() {
+    // Start from the original slide states so the saved file opens with all answers concealed.
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('body').classList.remove('editing');
+    clone.querySelectorAll('.deck-toolbar, .deck-toolbar-restore, #deck-ink-canvas').forEach(el => el.remove());
+    clone.querySelector('.deck-stage').removeAttribute('style');
+    clone.querySelectorAll('.slide').forEach((rendered, i) => {
+        const clean = originalSlides[i].cloneNode(true);
+        const liveText = slides[i].querySelectorAll('[data-edit]');
+        clean.querySelectorAll('[data-edit]').forEach((el, n) => {
+            el.innerHTML = liveText[n].innerHTML;
+        });
+        const currentTitle = slides[i].querySelector('h1, h2').textContent.trim();
+        const originalTitle = originalSlides[i].querySelector('h1, h2').textContent.trim();
+        if (currentTitle !== originalTitle) clean.dataset.label = currentTitle;
+        rendered.replaceWith(clean);
+    });
+    clone.querySelector('.answer-layer').hidden = true;
+    clone.querySelector('.answer-sections').replaceChildren();
+    clone.querySelector('#answer-title').textContent = '';
+    const blob = new Blob(['<!doctype html>\n' + clone.outerHTML], {type: 'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = document.title + '_已编辑.html';
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.altKey) return;
+    if (editing && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        saveEdited();
+        return;
+    }
+    if (!answerLayer.hidden) {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            closeAnswer();
+        } else if (event.key === 'Tab') {
+            event.preventDefault();
+            answerClose.focus({preventScroll: true});
+        }
+        return;
+    }
+    if (event.key === 'Escape' && editing) {
+        toggleEditing();
+        return;
+    }
+    if (event.ctrlKey || event.metaKey || event.target.isContentEditable ||
+        event.target.closest('input, select, textarea, .deck-directory')) return;
+    if (event.key.toLowerCase() === 'e' && !event.repeat) {
+        toggleEditing();
+        return;
+    }
+    if (editing) return;
+    const offsets = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1};
+    if (Object.hasOwn(offsets, event.key)) {
+        event.preventDefault();
+        goTo(current + offsets[event.key]);
+    } else if (event.key === ' ' && !event.target.closest('button')) {
+        event.preventDefault();
+        goTo(current + (event.shiftKey ? -1 : 1));
+    } else if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        goTo(event.key === 'Home' ? 0 : slides.length - 1);
+    }
+});
+
+stage.addEventListener('touchstart', event => {
+    if (editing || !answerLayer.hidden || event.target.closest('button, input, .deck-ink-canvas')) return;
+    swipeStart = event.touches[0].clientX;
+}, {passive: true});
+stage.addEventListener('touchend', event => {
+    if (swipeStart === null) return;
+    const distance = event.changedTouches[0].clientX - swipeStart;
+    swipeStart = null;
+    if (Math.abs(distance) > 55) goTo(current + (distance < 0 ? 1 : -1));
+}, {passive: true});
+stage.addEventListener('touchcancel', () => { swipeStart = null; }, {passive: true});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,2175 @@
+<!doctype html>
+<!-- 四年级奥数课件。用浏览器离线打开本文件；编辑时保留 1920×1080 舞台与按页标记。 -->
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="鸡兔同笼第三课，从假设法过渡到打包法的离线交互课件。">
+    <title>鸡兔同笼第三课｜打包法</title>
+    <style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+/* === 柔彩农场 === */
+:root {
+    --stage-bg: #273530;
+    --slide-bg: #f5f0e6;
+    --ink: #222f29;
+    --muted: #4c6258;
+    --green: #24685b;
+    --mint: #ade4cf;
+    --pale: #e1f2e7;
+    --yellow: #fbe28b;
+    --peach: #ffddba;
+    --pink: #f8d8e1;
+    --white: #fffdf8;
+    --border: 3px solid var(--ink);
+    --shadow: 7px 7px 0 var(--ink);
+    --deck-ink-toolbar-bottom: 103px;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--ink);
+}
+h1, h2, h3, p {
+    margin: 0;
+}
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+button:focus-visible, [contenteditable]:focus-visible {
+    outline: 5px solid #206db5;
+    outline-offset: 5px;
+}
+button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+[hidden] {
+    display: none !important;
+}
+.glyphs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+.slide {
+    padding: 58px 94px 145px;
+    transition: opacity .35s ease;
+    background-image: radial-gradient(#547c6424 1.5px, transparent 1.5px);
+    background-size: 32px 32px;
+}
+.slide-header {
+    margin-bottom: 30px;
+}
+.kicker {
+    display: block;
+    margin-bottom: 15px;
+    color: var(--green);
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: .12em;
+}
+h1 {
+    font-size: 111px;
+    line-height: 1.08;
+    letter-spacing: -.04em;
+}
+h1 .main-word {
+    color: var(--green);
+    display: block;
+    margin-top: 14px;
+    font-size: 143px;
+}
+h2 {
+    font-size: 66px;
+    line-height: 1.2;
+    letter-spacing: -.035em;
+}
+h3 {
+    font-size: 44px;
+    line-height: 1.25;
+}
+p, .text {
+    font-size: 37px;
+    line-height: 1.57;
+}
+strong {
+    font-weight: 800;
+}
+em {
+    color: var(--green);
+    font-style: normal;
+    font-weight: 800;
+}
+.num {
+    font-family: "Aptos", "Segoe UI", "Microsoft YaHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.card {
+    border: var(--border);
+    border-radius: 30px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+    padding: 30px 38px;
+}
+.mint {
+    background: var(--mint);
+}
+.pale {
+    background: var(--pale);
+}
+.yellow {
+    background: var(--yellow);
+}
+.pink {
+    background: var(--pink);
+}
+.soft {
+    background: #fff6e4;
+}
+.caption {
+    font-size: 28px;
+    line-height: 1.46;
+    color: var(--muted);
+}
+.eyeline {
+    font-size: 31px;
+    font-weight: 800;
+    color: var(--green);
+    margin-bottom: 12px;
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 40px;
+}
+.problem-grid {
+    display: grid;
+    grid-template-columns: 1.62fr .88fr;
+    gap: 42px;
+}
+.problem {
+    min-height: 420px;
+    padding: 42px 55px;
+}
+.problem p {
+    font-size: 51px;
+    line-height: 1.64;
+    max-width: 1000px;
+}
+.problem mark {
+    white-space: nowrap;
+    color: inherit;
+    background: linear-gradient(transparent 68%, #f3c662 68%, #f3c662 94%, transparent 94%);
+}
+.problem .question-line {
+    margin-top: 28px;
+    font-weight: 800;
+}
+.prompt {
+    margin-top: 29px;
+    border-left: 8px solid var(--green);
+    padding-left: 25px;
+    font-size: 36px;
+    color: var(--green);
+    font-weight: 750;
+}
+.source {
+    font-size: 26px;
+    font-weight: 750;
+    color: var(--green);
+    margin-bottom: 20px;
+}
+.clues {
+    display: grid;
+    gap: 23px;
+}
+.clue {
+    padding: 29px 33px;
+}
+.clue b {
+    display: block;
+    font-size: 49px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+.clue .caption {
+    margin-top: 8px;
+}
+.animal {
+    display: block;
+    width: 126px;
+    height: 116px;
+    overflow: visible;
+}
+.aline {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+.artbox {
+    min-height: 195px;
+    display: grid;
+    place-items: center;
+    background: #eeeadd;
+    border: 2px dashed #778e78;
+    border-radius: 24px;
+}
+.artbox .animal {
+    width: 150px;
+    height: 135px;
+}
+.leg-chicken {
+    color: #ad4c1f;
+}
+.leg-rabbit {
+    color: #386d72;
+}
+.teacher-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 31px;
+}
+.step,
+.choice,
+.toc button,
+.edit-toast button {
+    padding: 13px 23px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    font-size: 29px;
+    font-weight: 750;
+    background: var(--white);
+}
+.step[data-act="step"] {
+    background: var(--mint);
+    box-shadow: 4px 4px 0 var(--ink);
+}
+.step:hover:enabled, .choice:hover, .toc button:hover {
+    background: var(--yellow);
+}
+.reveal {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity .3s ease, transform .3s ease;
+}
+.reveal.is-shown {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+.formula {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+.formula + .caption {
+    margin-top: 7px;
+}
+.steps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px 34px;
+}
+.steps-grid .card {
+    min-height: 174px;
+}
+.written {
+    padding: 31px 42px;
+}
+.written p {
+    font-size: 43px;
+    line-height: 1.51;
+}
+.written .caption {
+    font-size: 28px;
+}
+.answer {
+    margin-top: 23px;
+    padding: 19px 25px;
+    border-radius: 16px;
+    background: var(--mint);
+    font-size: 43px;
+    font-weight: 800;
+}
+.check {
+    margin-top: 21px;
+    padding-top: 17px;
+    border-top: 2px dashed #9aaa9e;
+}
+.check p {
+    font-size: 29px;
+}
+.compare-note {
+    margin-top: 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+}
+.compare-note p {
+    font-size: 31px;
+}
+.statement {
+    margin-bottom: 28px;
+    font-size: 41px;
+    font-weight: 700;
+}
+.packet {
+    background: #fff6e1;
+    border: 3px dashed #997136;
+    border-radius: 23px;
+    padding: 19px 30px 22px;
+    text-align: center;
+}
+.packet .aline {
+    gap: 23px;
+    min-height: 130px;
+}
+.packet .animal {
+    width: 142px;
+    height: 126px;
+}
+.packet-title {
+    color: #72501f;
+    font-size: 29px;
+    font-weight: 800;
+}
+.tile-pair {
+    display: inline-grid;
+    gap: 9px;
+    text-align: center;
+    justify-items: center;
+    font-size: 29px;
+    font-weight: 750;
+}
+.packet .join {
+    font-size: 43px;
+    font-weight: 700;
+    padding-bottom: 20px;
+}
+.packet .packet-foot {
+    margin-top: 16px;
+    border-top: 2px solid #e2c894;
+    padding-top: 11px;
+    font-size: 33px;
+    font-weight: 800;
+}
+.stack {
+    display: grid;
+    gap: 22px;
+}
+.quiz {
+    max-width: 1470px;
+    padding: 32px 41px;
+}
+.quiz p {
+    font-size: 39px;
+    font-weight: 750;
+}
+.choices {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 23px;
+}
+.choice {
+    padding: 14px 25px;
+    font-size: 33px;
+}
+.choice[data-state="yes"] {
+    background: var(--mint);
+    border-color: var(--green);
+}
+.choice[data-state="no"] {
+    background: var(--pink);
+}
+.feedback {
+    min-height: 49px;
+    font-size: 31px;
+    font-weight: 750;
+    margin-top: 19px;
+    color: var(--green);
+}
+.quiz + .card, .card + .quiz {
+    margin-top: 27px;
+}
+.model-rows {
+    display: grid;
+    gap: 18px;
+}
+.model-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 245px;
+    gap: 20px;
+    align-items: center;
+    font-size: 34px;
+    font-weight: 750;
+}
+.bar {
+    display: flex;
+    height: 66px;
+    text-align: center;
+    font-size: 30px;
+}
+.bar span {
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--ink);
+}
+.bar .part {
+    width: 65%;
+    border-radius: 12px 0 0 12px;
+    background: #efe0b5;
+}
+.bar .rabbit-part {
+    background: #b6dcdf;
+}
+.bar .excess {
+    width: 34%;
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+    background: var(--peach);
+}
+.bar .whole {
+    border-radius: 12px;
+}
+.bar .is-removed {
+    background: transparent;
+    border: 2px dashed #ac6b49;
+    color: #8f482b;
+}
+.model-note {
+    font-size: 34px;
+    font-weight: 750;
+    color: var(--green);
+    margin-top: 21px;
+}
+.balance {
+    display: grid;
+    grid-template-columns: 1fr 67px 1fr;
+    gap: 10px;
+    align-items: center;
+    margin: 18px 0 0;
+}
+.balance-side {
+    display: grid;
+    grid-template-rows: 125px 43px 43px;
+    justify-items: center;
+    align-items: center;
+    font-size: 30px;
+    font-weight: 750;
+}
+.balance-side .aline {
+    gap: 4px;
+}
+.balance .equals {
+    font-size: 64px;
+    font-weight: 750;
+    align-self: end;
+}
+.leg-marks {
+    display: flex;
+    gap: 10px;
+}
+.leg-marks span {
+    display: block;
+    background: currentColor;
+    height: 28px;
+    width: 11px;
+    border-radius: 7px;
+    transform: rotate(13deg);
+}
+.leg-marks .extra {
+    color: #bf552c;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 34px;
+}
+.table th, .table td {
+    border-bottom: 2px solid #b1c1b6;
+    padding: 17px 20px;
+    text-align: left;
+}
+.table tr:last-child td {
+    border-bottom: 0;
+}
+.table thead {
+    color: var(--green);
+    font-size: 28px;
+}
+.double-diff {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 27px;
+    margin-bottom: 25px;
+}
+.double-diff .card {
+    padding: 24px 34px;
+}
+.double-diff b {
+    display: block;
+    font-size: 45px;
+}
+.aligned-bars .bar .part {
+    width: 50%;
+}
+.aligned-bars .bar .ten {
+    width: 22%;
+}
+.aligned-bars .bar .twenty {
+    width: 44%;
+}
+.aligned-bars .bar .change {
+    display: flex;
+    justify-content: center;
+    width: 44%;
+    border-radius: 0 12px 12px 0;
+    border-left: 0;
+    background: var(--peach);
+}
+.aligned-bars .bar .change.is-removed {
+    background: transparent;
+    border: 2px dashed #ac6b49;
+}
+.takeaway {
+    margin-top: 25px;
+    padding: 19px 26px;
+    font-size: 32px;
+    line-height: 1.46;
+    font-weight: 700;
+}
+.takeaway ol {
+    display: flex;
+    gap: 45px;
+    margin: 12px 0 0;
+    padding-left: 35px;
+}
+.takeaway li {
+    padding-left: 4px;
+}
+.cover {
+    display: grid;
+    grid-template-columns: 1fr 715px;
+    align-items: center;
+    gap: 37px;
+    height: 805px;
+}
+.cover .kicker {
+    margin-bottom: 34px;
+}
+.cover-copy p {
+    margin: 36px 0 0;
+    max-width: 770px;
+    font-size: 41px;
+    color: var(--muted);
+}
+.cover-art {
+    background: #eee0a1;
+    border: var(--border);
+    box-shadow: 10px 10px 0 var(--ink);
+    border-radius: 43% 43% 33px 33px;
+    padding: 60px 42px 35px;
+    transform: rotate(-3deg);
+}
+.cover-art .packet {
+    position: relative;
+    transform: rotate(3deg);
+    border-color: var(--ink);
+    background: #fff8e8;
+}
+.cover-art .animal {
+    width: 205px;
+    height: 190px;
+}
+.cover-art .packet-title {
+    font-size: 30px;
+}
+.cover-art .aline {
+    min-height: 280px;
+}
+.cover-art .tagline {
+    position: relative;
+    margin: 25px auto 0;
+    text-align: center;
+    font-size: 29px;
+    font-weight: 750;
+    transform: rotate(3deg);
+}
+.goals {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 29px;
+    margin-top: 33px;
+}
+.goal {
+    min-height: 373px;
+    padding: 30px 32px;
+}
+.goal h3 {
+    margin: 15px 0 12px;
+    font-size: 42px;
+}
+.goal .animal {
+    width: 93px;
+    height: 90px;
+}
+.goal .aline {
+    justify-content: flex-start;
+    min-height: 93px;
+}
+.goal p {
+    font-size: 34px;
+}
+.review-board .statement {
+    margin-bottom: 17px;
+}
+.review-board .steps-grid {
+    gap: 19px 33px;
+}
+.review-board .steps-grid .card {
+    min-height: 0;
+    padding: 20px 31px;
+}
+.review-board .eyeline {
+    margin-bottom: 5px;
+}
+.review-board .teacher-row {
+    margin-top: 22px;
+}
+.review-board .answer {
+    margin-top: 16px;
+    padding: 12px 23px;
+}
+/* === 放映工具 === */
+.progress {
+    position: absolute;
+    left: 94px;
+    right: 94px;
+    bottom: 25px;
+    height: 5px;
+    z-index: 4;
+    border-radius: 5px;
+    background: #c2d6c7;
+}
+.progress i {
+    display: block;
+    height: 5px;
+    background: var(--green);
+    border-radius: 5px;
+    transition: width .25s ease;
+}
+.toolbar {
+    position: absolute;
+    left: 50%;
+    bottom: 47px;
+    z-index: 25;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px 8px 13px;
+    border: 2px solid #fff;
+    border-radius: 32px;
+    box-shadow: 0 7px 20px #23372b2c, inset 0 0 0 1px #37574a25;
+    backdrop-filter: blur(15px) saturate(1.3);
+    background: #fbfff3d9;
+    white-space: nowrap;
+}
+.toolbar button, .toolbar .deck-ink-button, .unhide {
+    padding: 8px 13px;
+    border: 1px solid transparent;
+    border-radius: 19px;
+    background: transparent;
+    color: var(--ink);
+    font-size: 25px;
+    font-weight: 750;
+    line-height: 1.22;
+}
+.toolbar button:hover:enabled, .unhide:hover {
+    background: #dceee3;
+    border-color: #74a291;
+}
+.toolbar output {
+    padding: 0 12px;
+    font-size: 25px;
+    color: var(--green);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.unhide {
+    position: absolute;
+    right: 94px;
+    bottom: 53px;
+    z-index: 27;
+    background: #fcfff5e8;
+    border-color: #94ad9d;
+}
+.toc {
+    position: absolute;
+    inset: 55px 88px 135px;
+    z-index: 35;
+    overflow: auto;
+    border: var(--border);
+    box-shadow: 0 0 0 130px #21352ac4;
+    border-radius: 30px;
+    background: var(--white);
+    padding: 35px 43px 40px;
+}
+.toc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.toc-header h2 {
+    font-size: 48px;
+}
+.toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+}
+.toc-grid button {
+    text-align: left;
+    font-size: 27px;
+    padding: 10px 18px;
+}
+.toc-grid button[aria-current="page"] {
+    background: var(--mint);
+}
+.full-status {
+    position: absolute;
+    z-index: 28;
+    right: 95px;
+    bottom: 118px;
+    font-size: 24px;
+    color: var(--green);
+}
+.edit-toast {
+    position: absolute;
+    z-index: 29;
+    right: 94px;
+    top: 24px;
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: 16px;
+    padding: 8px 14px;
+    font-size: 23px;
+}
+.edit-toast button {
+    margin-left: 12px;
+    font-size: 22px;
+    padding: 6px 12px;
+}
+[data-edit][contenteditable] {
+    outline: 2px dashed #357d6b;
+    outline-offset: 3px;
+    cursor: text;
+}
+@media print {
+    .toolbar, .unhide, .progress, .teacher-row, .choices, .feedback, .toc, .edit-toast {
+        display: none !important;
+    }
+    .reveal {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+    }
+    .slide:last-of-type {
+        break-after: auto;
+        page-break-after: auto;
+    }
+}
+/* Keep the embedded ink control in the same row as the glass toolbar. */
+.toolbar #deck-ink-toggle {
+    border: 1px solid transparent;
+    border-radius: 19px;
+    background: transparent;
+    color: var(--ink);
+    min-height: 0;
+    padding: 8px 13px;
+    font: inherit;
+    font-size: 25px;
+    font-weight: 750;
+    line-height: 1.22;
+}
+.toolbar #deck-ink-toggle:hover,
+.toolbar #deck-ink-toggle[aria-pressed="true"] {
+    background: #dceee3;
+    border-color: #74a291;
+}
+    </style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle, .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const button = document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.className = 'deck-ink-button';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        const anchor = stage.querySelector('[data-deck-ink-anchor]');
+        if (anchor) {
+            anchor.after(button);
+        } else {
+            button.classList.add('deck-ink-floating');
+            stage.append(button);
+        }
+
+        stage.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<main class="deck-viewport">
+<div class="deck-stage">
+
+<svg class="glyphs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="glyph-chicken" viewBox="0 0 160 140">
+        <ellipse cx="80" cy="126" rx="61" ry="8" fill="#91784e" opacity=".2"/>
+        <g stroke="#433429" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M69 103v20m19-20v20m-30 0h18m3 0h18" fill="none"/>
+            <path d="M49 78Q28 54 19 62q0 24 25 39" fill="#ec9a59"/>
+            <path d="M114 39q-4-16-12-13-1-10-8-8-6 1-7 14-7-9-11-4-3 4 1 12" fill="#e48061"/>
+            <path d="M123 62l18 10-18 10" fill="#f09b46"/>
+            <path d="M78 58Q57 55 42 67 28 85 45 106q13 14 46 14 40-1 41-35 0-39-24-46-17-4-30 19Z"
+                  fill="#ffe190"/>
+            <path d="M54 84q12-12 38 0-8 25-28 21-13-2-10-21Z" fill="#ffc875"/>
+            <circle cx="111" cy="64" r="3" fill="#433429" stroke="none"/>
+            <ellipse cx="109" cy="78" rx="8" ry="4" fill="#ed946b" stroke="none"/>
+        </g>
+    </symbol>
+    <symbol id="glyph-rabbit" viewBox="0 0 160 140">
+        <ellipse cx="81" cy="127" rx="61" ry="8" fill="#456b60" opacity=".18"/>
+        <g stroke="#324e4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M77 57C57 21 66 5 75 11c10 7 15 23 19 43m3 1c0-28 9-49 19-45 9 3 9 23-3 49"
+                  fill="#c6e6dd"/>
+            <path d="M78 30l8 21m25-23-6 23" stroke="#df99a4" stroke-width="6" fill="none"/>
+            <circle cx="32" cy="103" r="14" fill="#f9faf2"/>
+            <path d="M104 49c23 0 40 15 39 34-1 16-9 24-26 29-2 11-12 14-31 14H62c-19 0-27-11-26-24
+                     0-17 13-31 35-32 5-13 16-21 33-21Z" fill="#b9e0d5"/>
+            <path d="M62 123c-3-21 13-28 26-18m18 20h22c11 0 12-14 1-14h-14" fill="none"/>
+            <circle cx="119" cy="73" r="3.5" fill="#324e4a" stroke="none"/>
+            <ellipse cx="126" cy="88" rx="7" ry="4" fill="#eea3a8" stroke="none"/>
+        </g>
+    </symbol>
+</svg>
+<!-- === 第 1 页：鸡兔同笼 · 打包法 === -->
+<!-- 备课提示：封面先问学生一包里几只动物。答案随例一正式计算。 -->
+<section class="slide active cover-slide" aria-label="鸡兔同笼 · 打包法">
+
+<div class="cover">
+    <div class="cover-copy">
+        <div class="kicker">四年级奥数 · 鸡兔同笼第三课</div>
+        <h1>鸡兔同笼<span class="main-word" data-edit>打包法</span></h1>
+        <p data-edit>只数相等，怎么配？<br>腿数相等，又怎么配？</p>
+    </div>
+    <div class="cover-art" aria-label="一只鸡与一只兔画在同一个虚线框里">
+        
+<div class="packet">
+    <div class="packet-title">看一包</div>
+    <div class="aline">
+        <div class="tile-pair">
+            <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg></div>
+            <span>1 只鸡</span>
+        </div>
+        <span class="join" aria-hidden="true">＋</span>
+        <div class="tile-pair"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg><span>1 只兔</span></div>
+    </div>
+    
+</div>
+        <div class="tagline">圈起来，按包数</div>
+    </div>
+</div>
+</section>
+
+<!-- === 第 2 页：学习目标 === -->
+<!-- 备课提示：目标页只预告，先复习假设法，再让学生观察打包的根据。 -->
+<section class="slide " aria-label="学习目标">
+
+    <header class="slide-header">
+        <span class="kicker">学习目标</span>
+        <h2 data-edit>学习目标</h2>
+    </header>
+<div class="goals">
+    <article class="card goal soft">
+        <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><span class="formula">＋</span><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div>
+        <h3 data-edit>只数相等</h3>
+        <p data-edit>把 <strong>1 只鸡和 1 只兔</strong>配成一包，按每包的总腿数算。</p>
+    </article>
+    <article class="card goal mint">
+        <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div>
+        <h3 data-edit>腿数相等</h3>
+        <p data-edit>按 <strong>2 只鸡和 1 只兔</strong>打包，按每包的总只数算。</p>
+    </article>
+    <article class="card goal pink">
+        <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><span class="formula">↔</span><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div>
+        <h3 data-edit>先凑相等</h3>
+        <p data-edit>拿走多出的鸡，跟踪<strong>只数和腿数</strong>怎么变，最后把鸡加回来。</p>
+    </article>
+</div>
+<p class="prompt" data-edit>看到“相等”先问一句：相等的是只数，还是腿数？</p>
+</section>
+
+<!-- === 第 3 页：先用假设法想一想 === -->
+<!-- 备课提示：用第一张截图的原题复习。口算时间留给学生，先说只数与腿数，再说全当鸡。 -->
+<section class="slide " aria-label="先用假设法想一想">
+
+    <header class="slide-header">
+        <span class="kicker">复习 · 假设法</span>
+        <h2 data-edit>先用假设法想一想</h2>
+    </header>
+<div class="problem-grid">
+    <div class="card problem">
+        <div class="source">原题 · 练习一</div>
+        <p data-edit>笼子里有若干只鸡和兔，从上面数 <mark>45 个头</mark>，从下面数有 <mark>100 条腿</mark>。</p>
+        <p class="question-line" data-edit>鸡和兔各有多少只？</p>
+    </div>
+    <div class="clues">
+        
+<div class="card clue pale">
+    <b>45 个头</b><p class="caption" data-edit>知道一共有多少只。</p>
+</div>
+
+<div class="card clue yellow">
+    <b>100 条腿</b><p class="caption" data-edit>知道一共有多少条腿。</p>
+</div>
+        <div class="artbox" aria-hidden="true"><div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div></div>
+    </div>
+</div>
+<p class="prompt" data-edit>如果先假设 45 只全是鸡，会数到多少条腿？</p>
+</section>
+
+<!-- === 第 4 页：每换成 1 只兔，补 2 条腿 === -->
+<!-- 备课提示：学生说明 10 ÷ 2 的商为什么代表兔。验算也可以先用 40 ＋ 5 = 45 检查头数。 -->
+<section class="slide review-board" aria-label="每换成 1 只兔，补 2 条腿">
+
+    <header class="slide-header">
+        <span class="kicker">复习 · 假设法</span>
+        <h2 data-edit>每换成 1 只兔，补 2 条腿</h2>
+    </header>
+<p class="statement" data-edit>45 个头，100 条腿。先假设全是鸡。</p>
+<div class="steps-grid">
+
+<div class="card soft reveal" data-reveal="1">
+    <div class="eyeline" data-edit>假设全是鸡</div>
+    <div class="formula num">45 × 2 = 90（条）</div>
+    <div class="caption" data-edit>先给每只动物数 2 条腿。</div>
+</div>
+
+<div class="card yellow reveal" data-reveal="2">
+    <div class="eyeline" data-edit>和实际相比</div>
+    <div class="formula num">100 − 90 = 10（条）</div>
+    <div class="caption" data-edit>假设得到的腿数少了 10 条。</div>
+</div>
+
+<div class="card pale reveal" data-reveal="3">
+    <div class="eyeline" data-edit>每只兔比鸡多 2 条腿</div>
+    <div class="formula num">10 ÷ 2 = 5（只）</div>
+    <div class="caption" data-edit>每补 2 条腿，就把 1 只鸡换成 1 只兔。</div>
+</div>
+
+<div class="card mint reveal" data-reveal="4">
+    <div class="eyeline" data-edit>求出鸡的只数</div>
+    <div class="formula num">45 − 5 = 40（只）</div>
+    <div class="caption" data-edit>验算 40 × 2 ＋ 5 × 4 = 100（条）。</div>
+</div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="展开第一步" type="button">展开第一步</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+<div class="answer reveal" data-reveal="4">答　鸡有 40 只，兔有 5 只。</div>
+</section>
+
+<!-- === 第 5 页：只数相等，怎么分组？ === -->
+<!-- 备课提示：强调变化是没有总头数，仍然知道总腿数。邀请学生先猜，只数相等就一一配对。 -->
+<section class="slide " aria-label="只数相等，怎么分组？">
+
+    <header class="slide-header">
+        <span class="kicker">例一 · 直接打包</span>
+        <h2 data-edit>只数相等，怎么分组？</h2>
+    </header>
+<div class="problem-grid">
+    <div class="card problem">
+        <div class="source">原题 · 练习一</div>
+        <p data-edit>鸡兔同笼，且鸡的数量和兔的数量<mark>相等</mark>。数一数，<mark>共 36 条腿</mark>。</p>
+        <p class="question-line" data-edit>鸡和兔各多少只？</p>
+    </div>
+    <div class="clues">
+        
+<div class="card clue mint">
+    <b>鸡兔只数相等</b><p class="caption" data-edit>知道两种动物的只数关系。</p>
+</div>
+
+<div class="card clue yellow">
+    <b>36 条腿</b><p class="caption" data-edit>仍然知道总腿数。</p>
+</div>
+        <div class="artbox" aria-hidden="true"><div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div></div>
+    </div>
+</div>
+<p class="prompt" data-edit>拿几只鸡、几只兔放在一起，就能刚好配完？</p>
+</section>
+
+<!-- === 第 6 页：1 只鸡和 1 只兔打成一包 === -->
+<!-- 备课提示：用画笔圈出 1 只鸡和 1 只兔，让学生说明除法结果 6 的单位是包。 -->
+<section class="slide " aria-label="1 只鸡和 1 只兔打成一包">
+
+    <header class="slide-header">
+        <span class="kicker">例一 · 直接打包</span>
+        <h2 data-edit>1 只鸡和 1 只兔打成一包</h2>
+    </header>
+<div class="grid">
+    <div class="card soft">
+        
+<div class="packet">
+    <div class="packet-title">看一包</div>
+    <div class="aline">
+        <div class="tile-pair">
+            <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg></div>
+            <span>1 只鸡</span>
+        </div>
+        <span class="join" aria-hidden="true">＋</span>
+        <div class="tile-pair"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg><span>1 只兔</span></div>
+    </div>
+    <div class="packet-foot"><span class="num">2 ＋ 4 = 6（条腿）</span></div>
+</div>
+        <p class="prompt" data-edit>鸡兔只数相等，每包各放一只，就能全部配完。</p>
+    </div>
+    <div class="stack">
+        <div class="card">
+            <div class="eyeline">整笼</div>
+            <p data-edit>共 <strong>36 条腿</strong>，每包 <strong>6 条腿</strong>。</p>
+        </div>
+        <div class="card yellow reveal" data-reveal="1">
+            <div class="formula num">36 ÷ 6 = 6（包）</div>
+            <div class="caption" data-edit>用总腿数除以每包的腿数。</div>
+        </div>
+        <div class="card mint reveal" data-reveal="2">
+            <div class="formula">鸡 6 只，兔 6 只</div>
+            <div class="caption" data-edit>每包里各有 1 只。验算两种动物只数相等，共 36 条腿。</div>
+        </div>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="求一共有几包" type="button">求一共有几包</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 7 页：课堂快问：这两种“相等”一样吗？ === -->
+<!-- 备课提示：让学生先口头判断再点选项。把“只数相等”和“腿数相等”写到黑板上。 -->
+<section class="slide " aria-label="课堂快问：这两种“相等”一样吗？">
+
+    <header class="slide-header">
+        <span class="kicker">过渡 · 认清条件</span>
+        <h2 data-edit>课堂快问：这两种“相等”一样吗？</h2>
+    </header>
+<div class="card quiz">
+    <p data-edit>鸡兔只数相等，鸡和兔的腿数也会相等吗？</p>
+    <div class="choices" role="group" aria-label="选择一个答案">
+        <button class="choice" type="button" data-act="choice" data-ok="false" aria-pressed="false"
+                   data-feedback="各拿 1 只比一比，鸡 2 条腿，兔 4 条腿。">相等</button>
+        <button class="choice" type="button" data-act="choice" data-ok="true" aria-pressed="false"
+                   data-feedback="对！每包只数是 1 对 1，腿数却是鸡 2 条、兔 4 条。">不相等</button>
+    </div>
+    <div class="feedback" role="status" aria-live="polite"></div>
+</div>
+<div class="card pale takeaway" data-edit>下一题只比较两边的<strong>腿数</strong>。把腿数凑成一样多以后，一包会怎么配？</div>
+</section>
+
+<!-- === 第 8 页：鸡腿比兔腿多 80 条 === -->
+<!-- 备课提示：提醒这里只知道腿数差。学生先说应该动鸡这边，再问 80 条腿对应多少只鸡。 -->
+<section class="slide " aria-label="鸡腿比兔腿多 80 条">
+
+    <header class="slide-header">
+        <span class="kicker">例二 · 凑腿数相等</span>
+        <h2 data-edit>鸡腿比兔腿多 80 条</h2>
+    </header>
+<div class="problem-grid">
+    <div class="card problem">
+        <div class="source">原题 · 经典例题 3</div>
+        <p data-edit>鸡与兔共有 <mark>100 只</mark>，鸡的腿比兔的腿<mark>多 80 条</mark>。</p>
+        <p class="question-line" data-edit>鸡有 _____ 只，兔有 _____ 只。</p>
+    </div>
+    <div class="clues">
+        
+<div class="card clue pale">
+    <b>100 只</b><p class="caption" data-edit>知道鸡兔的总只数。</p>
+</div>
+
+<div class="card clue pink">
+    <b>鸡腿多 80 条</b><p class="caption" data-edit>知道两边的腿数差。</p>
+</div>
+        <div class="artbox" aria-hidden="true"><div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div></div>
+    </div>
+</div>
+<p class="prompt" data-edit>从哪边拿走几只，能让两边的腿数刚好一样多？</p>
+</section>
+
+<!-- === 第 9 页：怎样让两边的腿数相等？ === -->
+<!-- 备课提示：分两点击：先把 80 条腿折回 40 只鸡，再从总只数里减掉这 40 只。线段图表示两边腿数。 -->
+<section class="slide " aria-label="怎样让两边的腿数相等？">
+
+    <header class="slide-header">
+        <span class="kicker">例二 · 凑腿数相等</span>
+        <h2 data-edit>怎样让两边的腿数相等？</h2>
+    </header>
+<div class="card soft model">
+    <div class="model-rows">
+        <div class="model-row">
+            <span class="leg-chicken">鸡腿</span>
+            <div class="bar">
+                <span class="part">与兔腿同样多</span>
+                <span class="excess" data-hide-at="1">多 80 条</span>
+                <span class="excess is-removed" data-show-at="1" hidden>拿走 80 条</span>
+            </div>
+            <span data-show-at="1" hidden>腿数相等</span>
+        </div>
+        <div class="model-row">
+            <span class="leg-rabbit">兔腿</span>
+            <div class="bar"><span class="part rabbit-part whole">兔腿全保留</span></div>
+            <span></span>
+        </div>
+    </div>
+    <p class="model-note" data-edit>拿走的是整只鸡。每拿走 1 只鸡，就同时少 2 条腿。</p>
+</div>
+<div class="compare-note">
+    <div class="card yellow reveal" data-reveal="1">
+        <div class="formula num">80 ÷ 2 = 40（只）</div>
+        <p data-edit>拿走 40 只鸡，两边腿数相等。</p>
+    </div>
+    <div class="card mint reveal" data-reveal="2">
+        <div class="formula num">100 − 40 = 60（只）</div>
+        <p data-edit>参加打包的是剩下的 60 只鸡和兔。</p>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="拿走多出的鸡" type="button">拿走多出的鸡</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 10 页：2 只鸡和 1 只兔打成一包 === -->
+<!-- 备课提示：班上易把两种相等都当作 1 对 1。请学生数清每边各 4 条腿，整包 3 只。 -->
+<section class="slide " aria-label="2 只鸡和 1 只兔打成一包">
+
+    <header class="slide-header">
+        <span class="kicker">例二 · 按腿数配组</span>
+        <h2 data-edit>2 只鸡和 1 只兔打成一包</h2>
+    </header>
+<div class="grid">
+    <div class="card soft">
+        <div class="packet">
+            <div class="packet-title">看一包</div>
+            <div class="balance">
+                <div class="balance-side">
+                    <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg></div><span>2 只鸡，共 4 条腿</span><div class="leg-marks leg-chicken" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+                <div class="equals" aria-label="相等">＝</div>
+                <div class="balance-side">
+                    <div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div><span>1 只兔，4 条腿</span><div class="leg-marks leg-rabbit" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+            </div>
+            <div class="packet-foot">每包共 3 只</div>
+        </div>
+        <p class="prompt" data-edit>两边腿数相等，因此每两只鸡配一只兔，恰好配完。</p>
+    </div>
+    <div class="stack">
+        <div class="card">
+            <div class="eyeline">拿走之后</div>
+            <p data-edit>腿数相等的鸡和兔，一共有 <strong>60 只</strong>。</p>
+        </div>
+        <div class="card yellow reveal" data-reveal="1">
+            <div class="formula num">60 ÷ 3 = 20（包）</div>
+            <div class="caption" data-edit>每包算 3 只动物。</div>
+        </div>
+        <div class="card mint reveal" data-reveal="2">
+            <div class="formula num">鸡 40 只，兔 20 只</div>
+            <div class="caption" data-edit>鸡 <strong>20 × 2</strong>，兔 <strong>20 × 1</strong>。这是拿走之后的只数。</div>
+        </div>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="按每包 3 只来分" type="button">按每包 3 只来分</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 11 页：还原例二：把拿走的鸡加回来 === -->
+<!-- 备课提示：提醒学生兔没有动过，兔只数保持 20。两条已知条件逐项验算。 -->
+<section class="slide " aria-label="还原例二：把拿走的鸡加回来">
+
+    <header class="slide-header">
+        <span class="kicker">例二 · 答案与检验</span>
+        <h2 data-edit>还原例二：把拿走的鸡加回来</h2>
+    </header>
+<div class="grid">
+    <div class="card soft written">
+        <div class="eyeline">打包得到的只数</div>
+        <p data-edit>鸡 <strong>40 只</strong>，兔 <strong>20 只</strong></p>
+        <p class="prompt" data-edit>要回答原来各多少只，还差哪一步？</p>
+    </div>
+    <div class="card written reveal" data-reveal="1">
+        <div class="eyeline">把 40 只鸡加回来</div>
+        <p class="num">40 ＋ 40 = 80（只）</p>
+        <div class="answer">鸡 80 只，兔 20 只</div>
+        <div class="check">
+            <p>总只数　<span class="num">80 ＋ 20 = 100</span>（只）</p>
+            <p>腿数差　<span class="num">80 × 2 − 20 × 4 = 80</span>（条）</p>
+        </div>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="还原并验算" type="button">还原并验算</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 12 页：鸡多 10 只，鸡腿也多 10 条 === -->
+<!-- 备课提示：让学生圈出两个 10 和各自的单位，再猜拿走 10 只鸡之后哪边腿更多。 -->
+<section class="slide " aria-label="鸡多 10 只，鸡腿也多 10 条">
+
+    <header class="slide-header">
+        <span class="kicker">收官题 · 凑只数相等</span>
+        <h2 data-edit>鸡多 10 只，鸡腿也多 10 条</h2>
+    </header>
+<div class="problem-grid">
+    <div class="card problem">
+        <div class="source">原题 · 练习 5</div>
+        <p data-edit>鸡兔同笼，<mark>鸡比兔多 10 只</mark>，<mark>鸡腿比兔腿多 10 条</mark>。</p>
+        <p class="question-line" data-edit>鸡有 _____ 只，兔有 _____ 只。</p>
+    </div>
+    <div class="clues">
+        
+<div class="card clue mint">
+    <b>鸡多 10 只</b><p class="caption" data-edit>这是只数差。</p>
+</div>
+
+<div class="card clue pink">
+    <b>鸡腿多 10 条</b><p class="caption" data-edit>这是腿数差。</p>
+</div>
+        <div class="artbox" aria-hidden="true"><div class="aline"><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg></div></div>
+    </div>
+</div>
+<p class="prompt" data-edit>如果先让鸡兔只数相等，鸡腿和兔腿谁更多？</p>
+</section>
+
+<!-- === 第 13 页：拿走 10 只鸡，两种数量怎样变？ === -->
+<!-- 备课提示：先问 10 只鸡有几条腿，然后点击。第二点击揭示方向翻转。让学生用箭头或画笔画出相差的 10 条。 -->
+<section class="slide " aria-label="拿走 10 只鸡，两种数量怎样变？">
+
+    <header class="slide-header">
+        <span class="kicker">收官题 · 跟踪两个变化</span>
+        <h2 data-edit>拿走 10 只鸡，两种数量怎样变？</h2>
+    </header>
+<div class="double-diff">
+    <div class="card pale">
+        <div class="eyeline">只数怎么变</div>
+        <b>鸡多 10 只 <span class="reveal" data-reveal="1">→ 鸡兔只数相等</span></b>
+    </div>
+    <div class="card pink">
+        <div class="eyeline">腿数怎么变</div>
+        <b>鸡腿多 10 条 <span class="reveal" data-reveal="2">→ 兔腿多 10 条</span></b>
+    </div>
+</div>
+<div class="card soft aligned-bars">
+    <div class="model-rows">
+        <div class="model-row">
+            <span class="leg-chicken">鸡腿</span>
+            <div class="bar">
+                <span class="part" data-hide-at="1">鸡腿中保留的部分</span>
+                <span class="part whole" data-show-at="1" hidden>现在的鸡腿</span>
+                <span class="change" data-hide-at="1">10 只鸡带走的腿</span>
+                <span class="change is-removed" data-show-at="1" hidden>10 × 2 = 20 条</span>
+            </div>
+            <span data-hide-at="1">鸡腿多 10 条</span>
+            <span data-show-at="2" hidden>兔腿多 10 条</span>
+        </div>
+        <div class="model-row">
+            <span class="leg-rabbit">兔腿</span>
+            <div class="bar"><span class="part rabbit-part whole" style="width:72%">兔腿全保留</span></div>
+            <span></span>
+        </div>
+    </div>
+    <p class="model-note reveal" data-reveal="2" data-edit>少掉的 20 条先抵消鸡腿多出的 10 条，兔腿还多 10 条。</p>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="拿走 10 只鸡" type="button">拿走 10 只鸡</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 14 页：各配 1 只，找每包的腿数差 === -->
+<!-- 备课提示：与例一对比：包法相同。例一把包内鸡腿和兔腿相加，这一题取差。 -->
+<section class="slide " aria-label="各配 1 只，找每包的腿数差">
+
+    <header class="slide-header">
+        <span class="kicker">收官题 · 按只数配组</span>
+        <h2 data-edit>各配 1 只，找每包的腿数差</h2>
+    </header>
+<div class="grid">
+    <div class="card soft">
+        <div class="packet">
+            <div class="packet-title">看一包</div>
+            <div class="balance">
+                <div class="balance-side">
+                    <svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-chicken"/></svg><span>1 只鸡，2 条腿</span><div class="leg-marks leg-chicken" aria-hidden="true"><span></span><span></span></div>
+                </div>
+                <div class="equals" aria-label="小于">＜</div>
+                <div class="balance-side">
+                    <svg class="animal" aria-hidden="true" viewBox="0 0 160 140"><use href="#glyph-rabbit"/></svg><span>1 只兔，4 条腿</span><div class="leg-marks leg-rabbit" aria-hidden="true"><span></span><span></span><span class="extra"></span><span class="extra"></span></div>
+                </div>
+            </div>
+            <div class="packet-foot">每包兔腿多 <span class="num">4 − 2 = 2</span> 条</div>
+        </div>
+        <p class="prompt" data-edit>剩下的鸡和兔只数相等，每包各放一只。</p>
+    </div>
+    <div class="stack">
+        <div class="card">
+            <div class="eyeline">拿走之后</div>
+            <p data-edit>全部包合起来，<strong>兔腿多 10 条</strong>。</p>
+        </div>
+        <div class="card yellow reveal" data-reveal="1">
+            <div class="formula num">10 ÷ 2 = 5（包）</div>
+            <div class="caption" data-edit>总腿数差 ÷ 每包的腿数差。</div>
+        </div>
+        <div class="card mint reveal" data-reveal="2">
+            <div class="formula">剩下鸡 5 只，兔 5 只</div>
+            <div class="caption" data-edit>每包各 1 只，5 包就各有 5 只。</div>
+        </div>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="用腿数差求包数" type="button">用腿数差求包数</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+</section>
+
+<!-- === 第 15 页：还原收官题：原来各有多少只？ === -->
+<!-- 备课提示：最后让学生用三句话复述。与例二对照，同样是拿走鸡，一个为凑腿数相等，一个为凑只数相等。 -->
+<section class="slide " aria-label="还原收官题：原来各有多少只？">
+
+    <header class="slide-header">
+        <span class="kicker">收官题 · 答案与检验</span>
+        <h2 data-edit>还原收官题：原来各有多少只？</h2>
+    </header>
+<div class="grid">
+    <div class="card soft written">
+        <div class="eyeline">拿走 10 只鸡后</div>
+        <p data-edit>鸡 <strong>5 只</strong>，兔 <strong>5 只</strong></p>
+        <p class="prompt" data-edit>说清楚：加回来的是腿，还是鸡？</p>
+    </div>
+    <div class="card written reveal" data-reveal="1">
+        <div class="eyeline">把 10 只鸡加回来</div>
+        <p class="num">5 ＋ 10 = 15（只）</p>
+        <div class="answer">鸡 15 只，兔 5 只</div>
+        <div class="check">
+            <p>只数差　<span class="num">15 − 5 = 10</span>（只）</p>
+            <p>腿数差　<span class="num">15 × 2 − 5 × 4 = 10</span>（条）</p>
+        </div>
+    </div>
+</div>
+
+<div class="teacher-row">
+    <button class="step" data-act="step" data-label="还原并验算" type="button">还原并验算</button>
+    <button class="step" data-act="back-step" type="button" disabled>上一步</button>
+</div>
+<div class="card pale takeaway reveal" data-reveal="1">
+    <strong data-edit>回顾这道题</strong>
+    <ol>
+        <li data-edit>先凑只数相等</li>
+        <li data-edit>配对后用腿数差求包数</li>
+        <li data-edit>加回拿走的鸡</li>
+    </ol>
+</div>
+</section>
+<div class="progress" aria-hidden="true"><i></i></div>
+<nav class="toolbar" aria-label="课件工具栏">
+    <button data-act="prev" type="button" title="左方向键">上一页</button>
+    <button data-act="next" type="button" title="右方向键" data-deck-ink-anchor>下一页</button>
+    <button data-act="toc" type="button" title="目录（O）" aria-controls="toc">目录</button>
+    <output id="counter" aria-live="polite"></output>
+    <button data-act="hide" type="button" title="隐藏工具栏（H）">隐藏</button>
+</nav>
+<button class="unhide" data-act="hide" type="button" title="显示工具栏（H）" hidden>显示工具栏</button>
+<aside class="toc" id="toc" role="dialog" aria-modal="true" aria-labelledby="toc-title" hidden>
+    <header class="toc-header">
+        <h2 id="toc-title">课件目录</h2>
+        <button data-act="close-toc" type="button">关闭目录</button>
+    </header>
+    <div class="toc-grid"></div>
+</aside>
+<p class="full-status" role="status" hidden></p>
+<div class="edit-toast" hidden>
+    编辑中 · 按 Esc 退出
+    <button data-act="save" type="button">保存副本（Ctrl+S）</button>
+</div>
+</div>
+</main>
+<script>
+/* === 放映与逐步演示 === */
+(() => {
+    const stage = document.querySelector('.deck-stage');
+    const slides = [...stage.querySelectorAll('.slide')];
+    const toolbar = stage.querySelector('.toolbar');
+    const unhide = stage.querySelector('.unhide');
+    const toc = stage.querySelector('#toc');
+    const contents = toc.querySelector('.toc-grid');
+    const editToast = stage.querySelector('.edit-toast');
+    const status = stage.querySelector('.full-status');
+    const steps = slides.map(slide => ({
+        current: 0,
+        total: Math.max(0, ...[...slide.querySelectorAll('[data-reveal]')].map(item => +item.dataset.reveal))
+    }));
+    const editable = [...stage.querySelectorAll('[data-edit]')];
+    editable.forEach((node, index) => { node.dataset.editId = String(index); });
+    // Export from the clean structure so a copy opens at the cover with fresh interactions and no ink.
+    const freshDocument = document.documentElement.outerHTML;
+    let current = 0;
+    let editing = false;
+    let priorFocus = null;
+    let startTouch = null;
+    let statusTimeout = 0;
+
+    function fit() {
+        const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+        const left = (innerWidth - 1920 * scale) / 2;
+        const top = (innerHeight - 1080 * scale) / 2;
+        stage.style.transform = `translate(${left}px, ${top}px) scale(${scale})`;
+    }
+
+    function renderStep() {
+        const slide = slides[current];
+        const state = steps[current];
+        slide.querySelectorAll('[data-reveal]').forEach(node => {
+            const shown = +node.dataset.reveal <= state.current;
+            node.classList.toggle('is-shown', shown);
+            node.setAttribute('aria-hidden', String(!shown));
+        });
+        slide.querySelectorAll('[data-show-at]').forEach(node => {
+            node.hidden = +node.dataset.showAt > state.current;
+        });
+        slide.querySelectorAll('[data-hide-at]').forEach(node => {
+            node.hidden = +node.dataset.hideAt <= state.current;
+        });
+        const nextStep = slide.querySelector('[data-act="step"]');
+        if (!nextStep) return;
+        const backStep = slide.querySelector('[data-act="back-step"]');
+        nextStep.disabled = state.current >= state.total;
+        nextStep.textContent = state.current === 0 ? nextStep.dataset.label :
+            (nextStep.disabled ? '本页已展开' : '下一步');
+        backStep.disabled = state.current === 0;
+    }
+
+    function stepBy(direction) {
+        const state = steps[current];
+        state.current = Math.max(0, Math.min(state.total, state.current + direction));
+        renderStep();
+    }
+
+    function renderSlide() {
+        slides.forEach((slide, index) => {
+            const active = index === current;
+            slide.classList.toggle('active', active);
+            slide.setAttribute('aria-hidden', String(!active));
+            slide.inert = !active || !toc.hidden;
+        });
+        toolbar.querySelector('[data-act="prev"]').disabled = current === 0;
+        toolbar.querySelector('[data-act="next"]').disabled = current === slides.length - 1;
+        stage.querySelector('#counter').value = `${current + 1} / ${slides.length}`;
+        stage.querySelector('.progress i').style.width = `${(current + 1) / slides.length * 100}%`;
+        renderStep();
+    }
+
+    function jump(index) {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        renderSlide();
+    }
+
+    function setToolbar(hidden) {
+        toolbar.hidden = hidden;
+        unhide.hidden = !hidden;
+        if (hidden) {
+            const pen = stage.querySelector('#deck-ink-toggle[aria-pressed="true"]');
+            pen?.click();
+            unhide.focus();
+        } else {
+            toolbar.querySelector('[data-act="toc"]').focus();
+        }
+    }
+
+    function openContents() {
+        priorFocus = document.activeElement;
+        contents.replaceChildren();
+        slides.forEach((slide, index) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.act = 'jump';
+            button.dataset.index = String(index);
+            const title = slide.querySelector('h2')?.textContent.trim() || slide.getAttribute('aria-label');
+            button.textContent = `${String(index + 1).padStart(2, '0')}　${title}`;
+            if (index === current) button.setAttribute('aria-current', 'page');
+            contents.append(button);
+        });
+        toc.hidden = false;
+        toolbar.inert = true;
+        unhide.inert = true;
+        renderSlide();
+        contents.children[current].focus();
+    }
+
+    function closeContents() {
+        toc.hidden = true;
+        toolbar.inert = false;
+        unhide.inert = false;
+        renderSlide();
+        priorFocus?.focus();
+        priorFocus = null;
+    }
+
+    function choose(button) {
+        const quiz = button.closest('.quiz');
+        quiz.querySelectorAll('.choice').forEach(option => {
+            option.setAttribute('aria-pressed', String(option === button));
+            delete option.dataset.state;
+        });
+        button.dataset.state = button.dataset.ok === 'true' ? 'yes' : 'no';
+        quiz.querySelector('.feedback').textContent = button.dataset.feedback;
+    }
+
+    async function toggleFullscreen() {
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch {
+            status.textContent = '请用浏览器的全屏快捷键 F11。';
+            status.hidden = false;
+            clearTimeout(statusTimeout);
+            statusTimeout = setTimeout(() => { status.hidden = true; }, 4200);
+        }
+    }
+
+    function setEditing(next) {
+        editing = next;
+        if (editing) stage.querySelector('#deck-ink-toggle[aria-pressed="true"]')?.click();
+        editable.forEach(node => {
+            if (editing) node.contentEditable = 'plaintext-only';
+            else node.removeAttribute('contenteditable');
+        });
+        editToast.hidden = !editing;
+    }
+
+    function saveCopy() {
+        const copy = new DOMParser().parseFromString(freshDocument, 'text/html');
+        copy.querySelectorAll('[data-edit-id]').forEach(node => {
+            const source = editable[Number(node.dataset.editId)];
+            node.innerHTML = source.innerHTML;
+            node.removeAttribute('data-edit-id');
+        });
+        copy.querySelectorAll('.slide').forEach(slide => {
+            const title = slide.querySelector('h2')?.textContent.trim();
+            if (title) slide.setAttribute('aria-label', title);
+        });
+        const file = new Blob(['<!doctype html>\n', copy.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+        const localUrl = URL.createObjectURL(file);
+        const save = document.createElement('a');
+        save.href = localUrl;
+        save.download = '鸡兔同笼第三课_打包法_编辑版.html';
+        save.click();
+        setTimeout(() => URL.revokeObjectURL(localUrl), 1000);
+    }
+
+    const actions = {
+        prev: () => jump(current - 1),
+        next: () => jump(current + 1),
+        toc: openContents,
+        hide: () => setToolbar(!toolbar.hidden),
+        'close-toc': closeContents,
+        jump: button => {
+            jump(+button.dataset.index);
+            closeContents();
+        },
+        step: () => stepBy(1),
+        'back-step': () => stepBy(-1),
+        choice: choose,
+        save: saveCopy
+    };
+
+    stage.addEventListener('click', event => {
+        const button = event.target.closest('button[data-act]');
+        if (button) actions[button.dataset.act](button);
+    });
+
+    document.addEventListener('keydown', event => {
+        const key = event.key.toLowerCase();
+        if ((event.ctrlKey || event.metaKey) && key === 's' && editing) {
+            event.preventDefault();
+            saveCopy();
+            return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!toc.hidden) {
+            if (key === 'escape') {
+                event.preventDefault();
+                closeContents();
+            }
+            if (key === 'tab') {
+                const first = toc.querySelector('button');
+                const last = contents.lastElementChild;
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+            event.stopImmediatePropagation();
+            return;
+        }
+        if (key === 'escape' && editing) {
+            setEditing(false);
+            return;
+        }
+        if (event.target.closest?.('[contenteditable], input, textarea, select')) return;
+        const shortcuts = {
+            arrowright: () => jump(current + 1),
+            pagedown: () => jump(current + 1),
+            arrowleft: () => jump(current - 1),
+            pageup: () => jump(current - 1),
+            home: () => jump(0),
+            end: () => jump(slides.length - 1),
+            f: toggleFullscreen,
+            o: openContents,
+            h: () => setToolbar(!toolbar.hidden),
+            e: () => setEditing(!editing),
+            ' ': () => {
+                const state = steps[current];
+                if (state.current < state.total) stepBy(1);
+                else jump(current + 1);
+            }
+        };
+        if (!shortcuts[key] || (key === ' ' && event.target.closest?.('button'))) return;
+        event.preventDefault();
+        shortcuts[key]();
+    }, true);
+
+    stage.addEventListener('touchstart', event => {
+        if (event.target.closest('button, [contenteditable]') || !toc.hidden) return;
+        startTouch = event.changedTouches[0];
+    }, {passive:true});
+    stage.addEventListener('touchend', event => {
+        if (!startTouch) return;
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - startTouch.clientX;
+        const dy = touch.clientY - startTouch.clientY;
+        // A horizontal swipe should remain deliberate on a phone in portrait.
+        if (Math.abs(dx) > 44 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+            jump(current + (dx > 0 ? -1 : 1));
+        }
+        startTouch = null;
+    }, {passive:true});
+    stage.addEventListener('touchcancel', () => { startTouch = null; }, {passive:true});
+
+    addEventListener('resize', fit);
+    document.addEventListener('fullscreenchange', fit);
+    fit();
+    renderSlide();
+})();
+</script>
+</body>
+</html>

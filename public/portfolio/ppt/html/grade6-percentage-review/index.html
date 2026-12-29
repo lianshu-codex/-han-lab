@@ -1,0 +1,1186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百分数专项复习课｜意义、百分率、求量、折扣与利率</title>
+<style>/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* Keep controls legible independently of the scaled stage. */
+body > .deck-toolbar,
+body > .deck-toolbar-restore {
+    position: fixed;
+    z-index: 2147483001;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    border: 1px solid #ffffffc9;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffffffed, #e6effbe0);
+    backdrop-filter: blur(18px) saturate(150%);
+    color: #172133;
+    box-shadow: 0 6px 22px #17243b38, inset 0 1px 0 #fff;
+    font: 550 14px/1.2 system-ui, sans-serif;
+}
+
+body > .deck-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    white-space: nowrap;
+}
+
+.deck-toolbar > button,
+.deck-directory > button {
+    padding: 0 9px;
+    border: 1px solid #39548124;
+    border-radius: 9px;
+    background: #ffffff9c;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.deck-toolbar > button,
+body > .deck-toolbar-restore {
+    min-height: 36px;
+}
+
+body > .deck-toolbar-restore {
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.deck-toolbar > button:disabled {
+    color: #596575;
+    cursor: default;
+}
+
+.deck-toolbar > button:not(:disabled):hover,
+.deck-directory > button:hover,
+.deck-toolbar-restore:hover {
+    background: #fff;
+}
+
+.deck-toolbar > button[aria-pressed="true"],
+.deck-toolbar > button[aria-expanded="true"],
+.deck-directory > [aria-current="page"] {
+    background: #dbeafe;
+    color: #17417a;
+}
+
+.deck-toolbar :focus-visible,
+.deck-toolbar-restore:focus-visible {
+    outline: 2px solid #2851a3;
+    outline-offset: 1px;
+}
+
+.deck-directory {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 16px));
+    max-height: min(55vh, 26rem);
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+    border-radius: 12px;
+    background: #f5f9ff;
+    box-shadow: 0 6px 18px #17243b38;
+}
+
+.deck-directory > button {
+    min-height: 32px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body > .deck-toolbar[hidden],
+body > .deck-toolbar-restore[hidden],
+.deck-directory[hidden] {
+    display: none;
+}
+
+@media (max-width: 360px) {
+    .deck-toolbar > button { padding-inline: 5px; }
+}
+
+@media print {
+    body > .deck-toolbar,
+    body > .deck-toolbar-restore { display: none !important; }
+}
+
+:root {
+    --paper:    #F0EBDE;   /* warm cream / ivory paper canvas */
+    --paper-2:  #E6E0CE;
+    --ink:      #1F2BE0;   /* electric cobalt / royal blue */
+    --ink-soft: #5560E5;   /* lighter cobalt for secondary marks */
+    --grid:     rgba(31, 43, 224, 0.10);  /* very faint blue grid */
+    --rule:     #1F2BE0;
+  }
+
+/* === Stage and typography === */
+*{box-sizing:border-box}
+html{color:var(--txt)}
+body{font-family:var(--body)}
+button{font:inherit}
+.deck-viewport,.deck-stage{background:var(--stage-bg)}
+.deck-stage{transition:none!important}
+.slide{
+  color:var(--txt);background:var(--surface);padding:72px 118px 122px;
+  display:grid;grid-template-rows:auto auto minmax(0,1fr);
+  transition:opacity 480ms ease,visibility 480ms ease;
+}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font-family:var(--display)}
+.rail{
+  display:flex;align-items:center;justify-content:space-between;
+  height:48px;border-bottom:2px solid var(--border);padding-bottom:18px;
+  font-size:26px;letter-spacing:.06em;font-weight:600;
+}
+.rail .source{letter-spacing:0;font-weight:500}
+.lead{margin:27px 0 24px}
+.lead h2{font-size:88px;line-height:1.32;letter-spacing:-.055em}
+.lead p{font-size:34px;line-height:1.35;margin-top:8px;color:var(--sub)}
+/* === Cover === */
+.cover{grid-template-rows:auto 1fr auto}
+.cover-main{display:grid;align-items:center;grid-template-columns:1fr 542px}
+.cover-main h1{font-size:178px;line-height:1.075;letter-spacing:-.035em}
+.cover-main h1 span{display:block}
+.cover-main .subtitle{margin-top:24px;font-size:37px;color:var(--sub)}
+.mark{position:relative;justify-self:center}
+.mark span{font-family:var(--numeric);font-weight:500;font-size:302px;line-height:1}
+.topics{
+  position:relative;display:grid;grid-template-columns:1.13fr 1fr 1.5fr .73fr .73fr;
+  align-items:center;gap:19px;
+}
+.topic{height:72px;padding:11px 12px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:600}
+/* === Example layout === */
+.example-grid{display:grid;grid-template-columns:640px 1fr;gap:32px;min-height:0}
+.panel,.derivation{position:relative;min-height:0;padding:34px 38px 31px;background:var(--panel)}
+.panel h3,.derivation h3{font-size:38px;line-height:1.15}
+.panel .data-title{margin-bottom:21px}
+.data-list{display:grid;gap:10px}
+.data-list div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);min-height:49px}
+.data-list dt{font-size:30px}
+.data-list dd{font:600 34px/1 var(--numeric)}
+.meter{height:24px;display:flex;margin:22px 0 14px;gap:3px}
+.meter i{background:var(--hot);height:100%}
+.meter i:nth-child(2){opacity:.62}
+.meter i:nth-child(3){opacity:.35}
+.meter i:nth-child(4){opacity:.84}
+.panel .cue{font-size:28px;line-height:1.24;color:var(--sub)}
+.derivation{display:grid;grid-template-rows:auto 1fr auto;gap:15px}
+.derivation-head{display:flex;justify-content:space-between;align-items:center;min-height:49px}
+.derivation .progress{font:500 23px/1 var(--numeric);color:var(--sub)}
+.step-list{min-height:0;display:grid;grid-template-rows:repeat(3,1fr);gap:10px}
+.step{border-left:4px solid var(--border);padding:8px 16px 9px 20px;min-height:0;transition:background 330ms,border-color 330ms}
+.step b{font-size:26px;line-height:1.2;display:block}
+.step .eq{display:block;font-size:42px;line-height:1.18;margin-top:4px;font-family:var(--body);letter-spacing:-.025em}
+.step .why{display:block;font-size:24px;line-height:1.25;color:var(--sub)}
+.step [data-math]{visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity 290ms,transform 290ms,visibility 290ms}
+.step.is-revealed{border-color:var(--hot);background:var(--shown)}
+.step.is-revealed [data-math]{visibility:visible;opacity:1;transform:none}
+.step.is-current b{color:var(--strong)}
+.advance{justify-self:start;padding:11px 21px;border:2px solid var(--hot);background:var(--hot);color:var(--hottext);font-size:26px;font-weight:600;min-height:54px;cursor:pointer}
+.advance:focus-visible{outline:3px solid var(--strong);outline-offset:5px}
+.advance[disabled]{cursor:default;color:var(--txt);background:transparent;border-color:var(--border)}
+@media print{
+  .step [data-math]{visibility:visible;opacity:1;transform:none}
+  .advance{visibility:hidden}
+}
+
+
+/* === Cobalt Grid === */
+:root{
+ --surface:var(--paper);--stage-bg:#111842;--txt:var(--ink);--sub:#343dc2;
+ --border:#7079e3;--hot:var(--ink);--strong:var(--ink);--hottext:var(--paper);
+ --panel:#f6f2e8;--shown:var(--paper-2);
+ --display:'Newsreader','Noto Serif SC','Microsoft YaHei',serif;
+ --body:'Hanken Grotesk','Microsoft YaHei',sans-serif;
+ --numeric:'DM Mono','Consolas',monospace;
+}
+.slide{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:45px 45px}
+.cover .rail{border-width:3px}
+.cover-main .mark{width:440px;height:440px;display:grid;place-items:center;border:4px solid var(--ink);background:var(--paper)}
+.mark::after{position:absolute;inset:-48px -48px auto auto;width:170px;height:126px;content:'';background:var(--ink);clip-path:polygon(75% 0,100% 0,100% 55%,72% 55%,72% 78%,48% 78%,48% 100%,0 100%,0 77%,25% 77%,25% 52%,50% 52%,50% 25%,75% 25%)}
+.topics{border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.topic+.topic{border-left:1px solid var(--border)}
+.panel,.derivation{border:2px solid var(--ink)}
+
+/* === Cobalt Grid lesson layouts === */
+.lesson .lead h2,.concept .lead h2,.figure-slide .lead h2{font-size:78px;line-height:1.34}
+.lesson .lead h2.compact,.concept .lead h2.compact{font-size:70px}
+.lesson .lead p,.concept .lead p,.figure-slide .lead p{font-size:33px;line-height:1.4}
+strong{color:var(--strong)}
+.cover-main h1{line-height:1.16}
+.cover .topics button{
+  cursor:pointer;color:var(--txt);border:0;border-top:3px solid transparent;
+  background:transparent;font-weight:600;transition:border-color .22s;
+}
+.cover .topics button+button{border-left:1px solid var(--border)}
+.cover .topics button:hover,.cover .topics button:focus-visible{border-top-color:var(--hot)}
+/* === Index and concept cards === */
+.map-grid{
+  display:grid;align-content:start;gap:7px;min-height:0;padding-top:6px;
+}
+.map-link,.recap-row{
+  width:100%;min-height:97px;display:grid;grid-template-columns:94px 435px minmax(0,1fr);
+  align-items:center;gap:23px;padding:13px 25px;border:1px solid var(--border);
+  background:var(--panel);color:var(--txt);text-align:left;
+}
+.map-link:hover,.map-link:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+.map-link{cursor:pointer}
+.map-link .chapter-no,.recap-row .chapter-no{font:500 40px/1 var(--numeric);color:var(--hot)}
+.map-link .chapter-name,.recap-row .chapter-name{font-size:36px;font-weight:650;line-height:1.18}
+.map-link .chapter-task,.recap-row .chapter-task{font-size:29px;color:var(--sub);line-height:1.25}
+.card-zone{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:21px;min-height:0}
+.card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:27px}
+.teaching-card{
+  display:flex;flex-direction:column;justify-content:flex-start;gap:21px;
+  padding:41px 32px 29px;border:1px solid var(--border);
+  border-top:4px solid var(--rule);background:var(--panel);min-width:0;
+}
+.teaching-card h3{font:650 30px/1.28 var(--body);letter-spacing:.01em}
+.metric{font:650 54px/1.2 var(--display);color:var(--strong);letter-spacing:-.055em}
+.metric.medium{font-size:48px}
+.metric.long{font-size:40px;letter-spacing:-.02em}
+.teaching-card p{font-size:34px;line-height:1.42}
+.teaching-card .card-note{border-top:1px solid var(--border);padding-top:18px;font-size:28px;color:var(--sub)}
+.takeaway{margin:0;padding:21px 27px;border-left:5px solid var(--hot);background:var(--shown);font-size:30px;line-height:1.35}
+.map-link:focus-visible,.cover .topic:focus-visible{outline:3px solid var(--hot);outline-offset:4px}
+/* === Worked examples === */
+.example-grid{grid-template-columns:640px minmax(0,1fr)}
+.panel,.derivation{padding-top:29px;padding-bottom:27px}
+.panel .data-title{margin-bottom:21px}
+.data-list{gap:8px}
+.data-list div{gap:12px}
+.data-list dt{line-height:1.26}
+.data-list dd{text-align:right;white-space:nowrap}
+.panel .cue{line-height:1.35;margin-top:17px;white-space:pre-line}
+.step .eq{font-size:39px;line-height:1.19;letter-spacing:-.018em}
+.step .eq.eq-wide{font-size:33px;letter-spacing:-.015em}
+.step .why{font-size:24px;line-height:1.23;margin-top:1px}
+.step{padding-top:7px;padding-bottom:7px}
+.derivation{gap:12px}
+.step-list{gap:8px}
+.progress{white-space:nowrap}
+.advance[disabled]{opacity:1}
+/* === Proportions, tables and visibly changing reference quantities === */
+.visual-frame{margin-top:19px}
+.visual-frame:only-of-type{margin-top:0}
+.visual-frame [data-with-step]{opacity:0;visibility:hidden;transform:translateY(7px);transition:opacity .32s,transform .32s,visibility .32s}
+.visual-frame .reached{opacity:1;visibility:visible;transform:none}
+.visual-frame .bar-copy{display:flex;justify-content:space-between;gap:10px;line-height:1.28;font-size:29px;padding:12px 0 8px}
+.visual-frame .bar-copy em{font-style:normal;color:var(--strong);font-weight:650}
+.visual-track{height:44px;width:100%;display:flex;background:#d6d9f0;overflow:hidden}
+.visual-track i{flex:0 0 auto;background:var(--hot)}
+.visual-track i.secondary{background:#9298ea}
+.visual-track i.remaining{background:#d6d9f0}
+.visual-track i.accent{background:var(--ink-soft)}
+.visual-track i[class][data-with-step]{transform:none}
+.visual-frame .annotation{font-size:25px;color:var(--sub);line-height:1.3;margin-top:8px}
+.visual-frame .sub-track{margin-top:22px}
+.visual-frame .formula-stripe{font-size:32px;line-height:1.25;padding:14px 18px;background:var(--shown);border-left:3px solid var(--hot);margin-bottom:13px}
+.visual-frame .small-formula{font-size:26px}
+.blocks,.square-list{display:grid;gap:12px;align-items:start}
+.blocks{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.blocks span{
+  display:flex;justify-content:center;align-items:center;height:95px;font-size:27px;
+  background:var(--hot);color:var(--hottext);border:2px solid var(--hot);font-weight:650;
+}
+.blocks span:last-child{background:transparent;color:var(--txt)}
+.square-list{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:27px}
+.square-group{text-align:center}
+.square-group span{display:block;padding-top:13px;font-size:26px}
+.square{
+  width:100%;aspect-ratio:1;background:#d6d9f0;position:relative;overflow:hidden;
+  border:2px solid var(--ink);
+}
+.square::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(90deg,#838be5 1px,transparent 1px),linear-gradient(#838be5 1px,transparent 1px);
+  background-size:10% 10%;
+}
+.square .shade{position:absolute;inset:0;background:var(--hot);transition:opacity .32s;clip-path:var(--clip)}
+.mini-table{border-collapse:collapse;width:100%;text-align:right;font-size:26px}
+.mini-table th,.mini-table td{padding:13px 9px;border-bottom:1px solid var(--border)}
+.mini-table th:first-child,.mini-table td:first-child{text-align:left}
+.mini-table thead{color:var(--strong)}
+.source-options{display:grid;grid-template-columns:1fr 1fr;gap:19px 12px;margin-top:26px;font-size:25px;line-height:1.3}
+.relation-chain{display:grid;gap:12px}
+.relation-chain .formula-stripe{margin-bottom:0}
+.terms-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.terms-three span{display:block;background:var(--shown);padding:12px 3px;font-size:26px}
+.terms-three .mid{border-bottom:3px solid var(--hot)}
+/* === Number line and conversion routes === */
+.route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px}
+.route-card{display:grid;grid-template-rows:auto 1fr 1fr;gap:15px;min-height:0}
+.route-card h3{min-height:44px;font-size:37px}
+.route-direction{border-top:1px solid var(--border);padding-top:16px}
+.route-direction b{display:block;font-size:28px;color:var(--strong);margin-bottom:7px}
+.route-direction p{font-size:27px;line-height:1.36}
+.route-direction .ex{padding-top:9px;font-size:29px;font-weight:650}
+.numberline-box{padding:38px 54px 27px;display:grid;grid-template-rows:auto 1fr auto;gap:12px}
+.numberline-box h3{font-size:36px}
+.axis{position:relative;margin:0 22px;min-height:0}
+.axis-stroke{position:absolute;top:52%;left:0;right:0;height:4px;background:var(--hot)}
+.axis-stroke::after{content:'';position:absolute;right:-19px;top:-7px;border-left:20px solid var(--hot);border-top:9px solid transparent;border-bottom:9px solid transparent}
+.axis-tick{position:absolute;top:52%;transform:translate(-50%,-42%);height:34px;width:2px;background:var(--border)}
+.axis-tick span{position:absolute;top:43px;left:50%;transform:translateX(-50%);font-size:27px;white-space:nowrap;font-family:var(--numeric)}
+.axis-point{position:absolute;top:52%;transform:translate(-50%,-50%);width:20px;height:20px;background:var(--hot);border-radius:50%}
+.axis-point span{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);font-size:30px;color:var(--txt);white-space:nowrap;padding:8px 11px;background:var(--shown)}
+.axis-point.low span{bottom:auto;top:40px}
+.axis-note{font-size:28px;line-height:1.32;color:var(--sub);padding-top:10px;border-top:1px solid var(--border)}
+/* === Editing and print === */
+.edit-hotzone{position:fixed;left:0;top:0;height:54px;width:67px;z-index:20}
+.edit-toggle{position:fixed;left:14px;top:11px;z-index:21;visibility:hidden;opacity:0;pointer-events:none;padding:7px 10px;border:1px solid var(--ink);border-radius:9px;color:var(--ink);background:var(--panel);font-size:13px}
+.edit-toggle:focus-visible,.edit-toggle.show,.edit-toggle[aria-pressed=true]{visibility:visible;opacity:1;pointer-events:auto}
+[data-copy][contenteditable]{outline:2px dashed var(--ink);outline-offset:3px}
+@media print{
+  .visual-frame [data-with-step]{opacity:1;visibility:visible;transform:none}
+  .edit-toggle,.edit-hotzone{display:none!important}
+  .slide{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle:not([data-deck-ink-toggle]), .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle:not([data-deck-ink-toggle])[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:not([data-deck-ink-toggle]):focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+
+.deck-toolbar > .deck-ink-toolbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-color {
+    width: 24px;
+    height: 24px;
+}
+
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const sharedButton = document.querySelector('.deck-toolbar [data-deck-ink-toggle]');
+        const button = sharedButton || document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        if (!sharedButton) {
+            button.className = 'deck-ink-button';
+            const anchor = stage.querySelector('[data-deck-ink-anchor]');
+            if (anchor) {
+                anchor.after(button);
+            } else {
+                button.classList.add('deck-ink-floating');
+                stage.append(button);
+            }
+        }
+
+        const toolPanelHost = sharedButton?.closest('.deck-toolbar') || stage;
+        toolPanelHost.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<div class="deck-viewport"><main class="deck-stage">
+<section class="slide cover active" data-label="百分数专项复习">
+  <div class="rail"><span data-copy>六年级上册数学</span><span class="source" data-copy>《5·3》P74–80</span></div>
+  <div class="cover-main">
+    <div><h1><span data-copy>百分数</span><span data-copy>专项复习</span></h1>
+    <p class="subtitle" data-copy>一个数是另一个数的百分之几</p></div>
+    <div class="mark" aria-hidden="true"><span>%</span></div>
+  </div>
+  <div class="topics" aria-label="五个复习主题"><button class="topic" type="button" data-goto="2">意义和读写</button><button class="topic" type="button" data-goto="7">百分率</button><button class="topic" type="button" data-goto="12">求一个数的百分之几</button><button class="topic" type="button" data-goto="22">折扣</button><button class="topic" type="button" data-goto="28">利率</button></div>
+</section>
+<section class="slide figure-slide" data-label="复习路线｜五个主题，同一条数量关系"><div class="rail"><span data-copy>复习路线</span><span class="source" data-copy>课件目录</span></div><div class="lead"><h2 data-copy>五个主题，同一条数量关系</h2><p data-copy>每学一个百分数，先说清它在比较哪两个量。</p></div><div class="map-grid"><button class="map-link" type="button" data-goto="2"><span class="chapter-no">01</span><span class="chapter-name" data-copy>意义和读写</span><span class="chapter-task" data-copy>解释在比哪两个量，读写百分数，分清比例与实际数量。</span></button><button class="map-link" type="button" data-goto="7"><span class="chapter-no">02</span><span class="chapter-name" data-copy>百分率</span><span class="chapter-task" data-copy>从“命中率、达标率”等名称找到分子、分母。</span></button><button class="map-link" type="button" data-goto="12"><span class="chapter-no">03</span><span class="chapter-name" data-copy>求一个数的百分之几</span><span class="chapter-task" data-copy>先掌握三数互化，再用图建立数量关系。</span></button><button class="map-link" type="button" data-goto="22"><span class="chapter-no">04</span><span class="chapter-name" data-copy>折扣</span><span class="chapter-task" data-copy>对照原价、现价和优惠额，辨别折上折与满减。</span></button><button class="map-link" type="button" data-goto="28"><span class="chapter-no">05</span><span class="chapter-name" data-copy>利率</span><span class="chapter-task" data-copy>认清本金、利息、本息，按利率周期统一存期。</span></button></div></section><section class="slide lesson" data-label="意义和读写｜这里的 130% 表示什么？"><div class="rail"><span data-copy>意义和读写</span><span class="source" data-copy>《5·3》P74 第1题（2）</span></div><div class="lead"><h2 data-copy>这里的 130% 表示什么？</h2><p data-copy>某视频 7 月的播放量是 6 月的 130%。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>播放量比一比</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>6 月播放量</span><em data-with-step="2" data-copy>100%（标准）</em></div><div class="visual-track" aria-hidden="true" style="width:77%"><i class="secondary" style="width:100%" ></i></div><div class="bar-copy"><span data-copy>7 月播放量</span><em data-with-step="3" data-copy>130%</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="secondary" style="width:77%" ></i><i class="" style="width:23%"  data-with-step="3"></i></div></div><p class="cue" data-copy>两条线里，6 月的播放量是比较的标准。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>找比较的对象</b><span class="eq" data-math data-copy>比较量：7 月播放量</span><span class="why" data-math data-copy>看是谁的播放量在和别人比。</span></div><div class="step"><b data-copy>找比较的标准</b><span class="eq" data-math data-copy>6 月播放量对应 100%</span><span class="why" data-math data-copy>把“是……的”后面的量看成单位“1”。</span></div><div class="step"><b data-copy>说出完整的关系</b><span class="eq" data-math data-copy>7 月播放量 ÷ 6 月播放量＝130%</span><span class="why" data-math data-copy>7 月的播放量相当于 6 月的 1.3 倍。百分数表示两个数之间的倍比关系。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="意义和读写｜百分号前，整数和小数都可以"><div class="rail"><span data-copy>意义和读写</span><span class="source" data-copy>《5·3》P74 第1题</span></div><div class="lead"><h2 data-copy>百分号前，整数和小数都可以</h2><p data-copy>读时先读“百分之”，写时先写数，再写百分号。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>读一读</h3><p class="metric" data-copy>2.9%</p><p data-copy>读作“百分之二点九”。</p><p class="card-note" data-copy>小数点后的数字逐个读。</p></article><article class="teaching-card"><h3 data-copy>写一写</h3><p class="metric" data-copy>24.6%</p><p data-copy>“百分之二十四点六”写作 24.6%。</p><p class="card-note" data-copy>写数字和百分号时，保留原来的小数点。</p></article><article class="teaching-card"><h3 data-copy>说完整</h3><p class="metric" data-copy>130%</p><p data-copy>读作“百分之一百三十”。</p><p class="card-note" data-copy>要解释它的意义，还要说清谁和谁比。</p></article></div><p class="takeaway" data-copy>易错点　同一个百分数的读法固定，实际含义要看它所对应的两个量。</p></div></section><section class="slide lesson" data-label="意义和读写｜涂色部分占整幅图的百分之几？"><div class="rail"><span data-copy>意义和读写</span><span class="source" data-copy>《5·3》P74 第3题</span></div><div class="lead"><h2 data-copy>涂色部分占整幅图的百分之几？</h2><p data-copy>原题要求先估一估，再连一连。这里把其中三种涂色比例改画成百格图。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>把图形改画成百格图</h3><div class="visual-frame"><div class="square-list"><div class="square-group"><div class="square" aria-hidden="true"><div class="shade" data-with-step="1" style="--clip:inset(0 50% 0 0)"></div></div><span data-with-step="1" data-copy>50%</span></div><div class="square-group"><div class="square" aria-hidden="true"><div class="shade" data-with-step="2" style="--clip:inset(0 75% 0 0)"></div></div><span data-with-step="2" data-copy>25%</span></div><div class="square-group"><div class="square" aria-hidden="true"><div class="shade" data-with-step="2" style="--clip:polygon(0 0,10% 0,10% 75%,20% 75%,20% 100%,0 100%)"></div></div><span data-with-step="2" data-copy>12.5%</span></div></div></div><p class="cue" data-copy>一整格是 1%。例如 12.5% 相当于 12 格半。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>涂一半</b><span class="eq" data-math data-copy>50%＝1/2</span><span class="why" data-math data-copy>原题长方形平均分为 2 份，涂了 1 份。</span></div><div class="step"><b data-copy>读另外两个图形</b><span class="eq" data-math data-copy>25%＝1/4，12.5%＝1/8</span><span class="why" data-math data-copy>同一整幅图作标准，八分之一是四分之一的一半。</span></div><div class="step"><b data-copy>留意近似值</b><span class="eq" data-math data-copy>1/3≈33.3%</span><span class="why" data-math data-copy>原题连线选 33%，它是对 1/3 的近似。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="意义和读写｜百分数和分数都能表示关系"><div class="rail"><span data-copy>意义和读写</span><span class="source" data-copy>《5·3》P76 第1题（1）、第2题</span></div><div class="lead"><h2 data-copy>百分数和分数都能表示关系</h2><p data-copy>同样可用来描述“占整体多少”，分数还可以直接表示一个具体数量。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>写同一个数</h3><p class="metric medium" data-copy>12.5%＝1/8</p><p data-copy>两种写法对应同一个数值。</p><p class="card-note" data-copy>这两种写法都能表示“占整体的八分之一”。</p></article><article class="teaching-card"><h3 data-copy>解释比例</h3><p class="metric" data-copy>40%</p><p data-copy>第二次用去的是剩余蜀锦的 40%。</p><p class="card-note" data-copy>这里的 40% 说明所用部分和余量的关系。</p></article><article class="teaching-card"><h3 data-copy>读实际数量</h3><p class="metric" data-copy>8 dm</p><p data-copy>“第二次用去 8 dm”是一个带单位的量。</p><p class="card-note" data-copy>分数也可以带单位，例如 1/3 dm。</p></article></div><p class="takeaway" data-copy>易错点　百分数本身不带计量单位。40% 表比例，乘上相应的总长度才得到长度。</p></div></section><section class="slide lesson" data-label="意义和读写｜娜娜和霖霖已读的页数相同吗？"><div class="rail"><span data-copy>意义和读写</span><span class="source" data-copy>《5·3》P74 第5题</span></div><div class="lead"><h2 data-copy>娜娜和霖霖已读的页数相同吗？</h2><p data-copy>娜娜在读《寂静的春天》，已经读完 60%。霖霖在读《昆虫记》，还差 40% 就读完了。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>两本书，各有各的 100%</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>第一本书｜100 页</span><em data-with-step="2" data-copy>已读 60 页</em></div><div class="visual-track" aria-hidden="true" style="width:67%"><i class="" style="width:60%"  data-with-step="2"></i><i class="secondary" style="width:40%" ></i></div><div class="bar-copy"><span data-copy>第二本书｜150 页</span><em data-with-step="3" data-copy>已读 90 页</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="" style="width:60%"  data-with-step="3"></i><i class="secondary" style="width:40%" ></i></div></div><p class="cue" data-copy>图中的 100 页和 150 页是用来说明问题的假设。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>统一读书进度</b><span class="eq" data-math data-copy>100% − 40%＝60%</span><span class="why" data-math data-copy>两人各读了自己那本书的 60%。</span></div><div class="step"><b data-copy>想两本页数不同的书</b><span class="eq" data-math data-copy>100×60%＝60（页）</span><span class="why" data-math data-copy>先假定第一本书有 100 页。</span></div><div class="step"><b data-copy>再用另一本书的总页数</b><span class="eq" data-math data-copy>150×60%＝90（页）</span><span class="why" data-math data-copy>两本书的总页数未知，已读页数不一定相等。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="百分率｜这次活动的中奖率是多少？"><div class="rail"><span data-copy>百分率</span><span class="source" data-copy>《5·3》P75 第4题</span></div><div class="lead"><h2 data-copy>这次活动的中奖率是多少？</h2><p data-copy>开业大酬宾！某电器商城第一天开业，推出下面的抽奖活动，前 500 名消费的顾客，每人可抽奖一次。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>抽奖活动</h3><dl class="data-list"><div><dt data-copy>参加抽奖</dt><dd data-copy>500 人</dd></div><div><dt data-copy>一等奖</dt><dd data-copy>1 名，奖金 800 元</dd></div><div><dt data-copy>二等奖</dt><dd data-copy>5 名，奖金 200 元</dd></div><div><dt data-copy>三等奖</dt><dd data-copy>10 名，奖金 50 元</dd></div></dl></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>找整体</b><span class="eq" data-math data-copy>参加抽奖 500 人</span><span class="why" data-math data-copy>所有参加者是分母。</span></div><div class="step"><b data-copy>找符合条件的部分</b><span class="eq" data-math data-copy>1＋5＋10＝16（人）</span><span class="why" data-math data-copy>把各奖项的中奖人数相加。奖金金额不参加计算。</span></div><div class="step"><b data-copy>求中奖率</b><span class="eq" data-math data-copy>16÷500＝3.2%</span><span class="why" data-math data-copy>先求人数的商，再把结果写成百分数。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="百分率｜第几批的达标率最高？"><div class="rail"><span data-copy>百分率</span><span class="source" data-copy>《5·3》P75 第2题</span></div><div class="lead"><h2 data-copy>第几批的达标率最高？</h2><p data-copy>某小学六年级的学生分批参加音乐测试，下面是三个批次的测试情况。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>音乐测试原始数据</h3><div class="visual-frame"><table class="mini-table"><thead><tr><th data-copy>批次</th><th data-copy>第一批</th><th data-copy>第二批</th><th data-copy>第三批</th></tr></thead><tbody><tr><td data-copy>总人数</td><td data-copy>40</td><td data-copy>45</td><td data-copy>36</td></tr><tr><td data-copy>达标人数</td><td data-copy>35</td><td data-copy>36</td><td data-copy>27</td></tr></tbody></table></div><p class="cue" data-copy>“总人数”要和同一批的“达标人数”配对。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>第一批</b><span class="eq" data-math data-copy>35÷40＝87.5%</span><span class="why" data-math data-copy>第一批达标率最高。</span></div><div class="step"><b data-copy>第二批</b><span class="eq" data-math data-copy>36÷45＝80%</span><span class="why" data-math data-copy>第二批的人数虽多，分母也更大。</span></div><div class="step"><b data-copy>第三批</b><span class="eq" data-math data-copy>27÷36＝75%</span><span class="why" data-math data-copy>比较率时，用三个百分数来判断。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="百分率｜什么情况下不会超过 100%"><div class="rail"><span data-copy>百分率</span><span class="source" data-copy>《5·3》P74 第1题、P75 第3题</span></div><div class="lead"><h2 data-copy>什么情况下不会超过 100%</h2><p data-copy>判断取值范围，先看比较量是不是标准量里面的一部分。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>部分 ÷ 整体</h3><p class="metric" data-copy>0%—100%</p><p data-copy>出勤率＝实到人数÷应到人数。</p><p class="card-note" data-copy>命中率、发芽率、合格率也用这一结构。</p></article><article class="teaching-card"><h3 data-copy>部分等于整体</h3><p class="metric" data-copy>100%</p><p data-copy>种了 90 棵红柳，全部成活。</p><p class="card-note" data-copy>90÷90＝100%。</p></article><article class="teaching-card"><h3 data-copy>两个时期的量</h3><p class="metric medium" data-copy>可以超过 100%</p><p data-copy>7 月播放量是 6 月的 130%。</p><p class="card-note" data-copy>6 月是标准量，7 月的播放量可以比它多。</p></article></div><p class="takeaway" data-copy>易错点　“是原来的 130%”和“比原来多 30%”说的是同一组数据中的两个不同关系。</p></div></section><section class="slide lesson" data-label="百分率｜关于下一场的投篮命中率，哪项说法不正确？"><div class="rail"><span data-copy>百分率</span><span class="source" data-copy>《5·3》P74 第2题、P75 第3题</span></div><div class="lead"><h2 class="compact" data-copy>关于下一场的投篮命中率，哪项说法不正确？</h2><p data-copy>下表是某位选手连续 5 场比赛的投篮命中情况。根据表中信息判断下一场的说法。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>五场比赛的命中率和原题选项</h3><div class="visual-frame"><table class="mini-table"><thead><tr><th data-copy>场次</th><th data-copy>1</th><th data-copy>2</th><th data-copy>3</th><th data-copy>4</th><th data-copy>5</th></tr></thead><tbody><tr><td data-copy>命中率</td><td data-copy>62%</td><td data-copy>61%</td><td data-copy>65%</td><td data-copy>67%</td><td data-copy>67%</td></tr></tbody></table><div class="source-options"><p data-copy>A. 可能在 60% 左右</p><p data-copy>B. 可能达到 70%</p><p data-copy>C. 一定大于 60%</p><p data-copy>D. 可能是 67%</p></div></div></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>观察已有的数据</b><span class="eq" data-math data-copy>五场命中率都超过 60%</span><span class="why" data-math data-copy>可以据此描述这五场。</span></div><div class="step"><b data-copy>判断原题选项</b><span class="eq" data-math data-copy>C 项说法不正确</span><span class="why" data-math data-copy>“一定大于 60%”这个说法缺少依据。</span></div><div class="step"><b data-copy>联系 P75 的合格率说法</b><span class="eq" data-math data-copy>合格率 98% ≠ 每 100 个恰好合格 98 个</span><span class="why" data-math data-copy>从中另取一小组时，合格率可能变化。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="百分率｜百分率的分母要随情境找"><div class="rail"><span data-copy>百分率</span><span class="source" data-copy>《5·3》P75 第3题 A、第5—6题</span></div><div class="lead"><h2 data-copy>百分率的分母要随情境找</h2><p data-copy>率的名称提示了分子，题意决定分母是哪一个整体。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>缺勤率</h3><p class="metric medium" data-copy>4÷44≈9.1%</p><p data-copy>实到 40 人，缺勤 4 人，应到 44 人。</p><p class="card-note" data-copy>易错：拿缺勤人数去除以已经到的人数。</p></article><article class="teaching-card"><h3 data-copy>含盐率</h3><p class="metric medium" data-copy>9÷600＝1.5%</p><p data-copy>600 g 湖水样本中含盐 9 g。</p><p class="card-note" data-copy>按原题的分类区间，这个样本判为咸水湖。</p></article><article class="teaching-card"><h3 data-copy>混合后的含糖率</h3><p class="metric" data-copy>上升</p><p data-copy>新加入 10 g 糖和 10 g 水。</p><p class="card-note" data-copy>新增部分的含糖率为 50%，高于原糖水的 30%。</p></article></div><p class="takeaway" data-copy>先给分子、分母标上名称，确认两个数量来自同一总体并使用相同单位。</p></div></section><section class="slide figure-slide light" data-label="三数互化｜百分数、小数、分数怎么互相改写"><div class="rail"><span data-copy>三数互化</span><span class="source" data-copy>《5·3》P75 第1题、P76 第1题（1）</span></div><div class="lead"><h2 data-copy>百分数、小数、分数怎么互相改写</h2><p data-copy>顺着出发形式和目标形式找箭头，数值保持相等。</p></div><div class="card-zone"><div class="route-grid"><article class="teaching-card route-card"><h3 data-copy>小数 ⇄ 百分数</h3><div class="route-direction"><b data-copy>小数 → 百分数</b><p data-copy>小数点向右移动两位，加百分号。</p><p class="ex" data-copy>0.875＝87.5%</p></div><div class="route-direction"><b data-copy>百分数 → 小数</b><p data-copy>去掉百分号，小数点向左移动两位。</p><p class="ex" data-copy>0.4%＝0.004</p></div></article><article class="teaching-card route-card"><h3 data-copy>分数 ⇄ 百分数</h3><div class="route-direction"><b data-copy>分数 → 百分数</b><p data-copy>可先化成分母是 100 的等值分数，也可先化小数。</p><p class="ex" data-copy>3/25＝12/100＝12%</p></div><div class="route-direction"><b data-copy>百分数 → 分数</b><p data-copy>先按“除以 100”写，再化成最简分数。</p><p class="ex" data-copy>12.5%＝125/1000＝1/8</p></div></article><article class="teaching-card route-card"><h3 data-copy>小数 ⇄ 分数</h3><div class="route-direction"><b data-copy>小数 → 分数</b><p data-copy>按小数位数写成分母为 10、100、1000… 的分数，再约分。</p><p class="ex" data-copy>0.125＝125/1000＝1/8</p></div><div class="route-direction"><b data-copy>分数 → 小数</b><p data-copy>分子除以分母，除不尽时依题意取近似。</p><p class="ex" data-copy>3/25＝3÷25＝0.12</p></div></article></div><p class="takeaway" data-copy>0.4% 可以用 0.4÷100 来理解。写成分子、分母为整数的分数，并约分，结果是 1/250。</p></div></section><section class="slide lesson" data-label="三数互化｜把 4/9 化成百分数"><div class="rail"><span data-copy>三数互化</span><span class="source" data-copy>《5·3》P75 第1题</span></div><div class="lead"><h2 data-copy>把 4/9 化成百分数</h2><p data-copy>原题要求：除不尽的，百分号前保留一位小数。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>4/9 的三种写法</h3><div class="visual-frame"><p class="formula-stripe" data-copy>分数　4/9</p><p class="formula-stripe" data-with-step="1" data-copy>小数　0.444…</p><p class="formula-stripe" data-with-step="2" data-copy>百分数　44.444…%</p><p class="formula-stripe" data-with-step="3" data-copy>保留一位　约 44.4%</p></div><p class="cue" data-copy>百分号前一位小数，对应小数形式保留三位小数。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>先用分子除以分母</b><span class="eq" data-math data-copy>4÷9＝0.444…</span><span class="why" data-math data-copy>这是循环小数。</span></div><div class="step"><b data-copy>改写成百分数</b><span class="eq" data-math data-copy>0.444…＝44.444…%</span><span class="why" data-math data-copy>用省略号表示后面仍有数字。</span></div><div class="step"><b data-copy>按题意四舍五入</b><span class="eq" data-math data-copy>4/9≈44.4%</span><span class="why" data-math data-copy>看百分号前小数的第二位，保留第一位。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide figure-slide" data-label="三数互化｜哪个数最大？哪个最小？哪两个相等？"><div class="rail"><span data-copy>三数互化</span><span class="source" data-copy>《5·3》P77 第1题</span></div><div class="lead"><h2 data-copy>哪个数最大？哪个最小？哪两个相等？</h2><p data-copy>原题给出这组数：1/8、0.34、4%、12.5%、340%、2/5。把它们放到数轴上比较。</p></div><div class="panel numberline-box"><h3 data-copy>先看 0 到 0.5 内的数</h3><div class="axis"><div class="axis-stroke"></div><div class="axis-tick" style="left:0%"><span>0</span></div><div class="axis-tick" style="left:20%"><span>0.1</span></div><div class="axis-tick" style="left:40%"><span>0.2</span></div><div class="axis-tick" style="left:60%"><span>0.3</span></div><div class="axis-tick" style="left:80%"><span>0.4</span></div><div class="axis-tick" style="left:100%"><span>0.5</span></div><div class="axis-point low" style="left:8%"><span data-copy>4%＝0.04</span></div><div class="axis-point " style="left:25%"><span data-copy>1/8＝12.5%＝0.125</span></div><div class="axis-point " style="left:68%"><span data-copy>0.34</span></div><div class="axis-point " style="left:80%"><span data-copy>2/5＝0.4</span></div></div><p class="axis-note" data-copy>340%＝3.4，在这段数轴的右边。原题这组数中，340% 最大，4% 最小，1/8 与 12.5% 相等。</p></div></section><section class="slide concept light" data-label="求一个数的百分之几｜先问单位“1”，再问谁乘谁"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P76—77 数量关系归纳</span></div><div class="lead"><h2 data-copy>先问单位“1”，再问谁乘谁</h2><p data-copy>把图和算式对齐。每道题里，100% 都要指向一个具体的量。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>一、读关系</h3><p class="metric" data-copy>谁是谁的几％</p><p data-copy>圈出被比较的量和比较的标准。</p><p class="card-note" data-copy>把标准量标成 100%，统一单位。</p></article><article class="teaching-card"><h3 data-copy>二、画图列式</h3><p class="metric medium" data-copy>标准量 × 率＝比较量</p><p data-copy>同一张图标出已知量和未知量。</p><p class="card-note" data-copy>求谁就留谁，按乘除互逆决定运算。</p></article><article class="teaching-card"><h3 data-copy>三、回到题意</h3><p class="metric" data-copy>把结果代回</p><p data-copy>检查数量对应哪个百分率。</p><p class="card-note" data-copy>问题求率就写百分数，求实际量就带单位。</p></article></div><p class="takeaway" data-copy>先分析关键句，再画图、列数量关系、计算、检验。</p></div></section><section class="slide lesson" data-label="求一个数的百分之几｜妈妈已使用了多少流量？"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P76 第1题（2）</span></div><div class="lead"><h2 data-copy>妈妈已使用了多少流量？</h2><p data-copy>下面是妈妈的手机流量使用情况。套餐总流量为 500 GB，已使用 25%。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>同一条流量条里的量和率</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>总流量＝500 GB</span><em data-copy>100%</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="" style="width:25%"  data-with-step="1"></i><i class="secondary" style="width:75%" ></i></div><p class="formula-stripe" data-with-step="2" data-copy>已使用 25% 对应 125 GB</p></div><p class="cue" data-copy>完整的流量条是 500 GB，对应 100%。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>确定标准量</b><span class="eq" data-math data-copy>500 GB 对应 100%</span><span class="why" data-math data-copy>“套餐总流量”是单位“1”。</span></div><div class="step"><b data-copy>求比较量</b><span class="eq" data-math data-copy>500×25%＝125（GB）</span><span class="why" data-math data-copy>求 500 GB 的四分之一，用乘法。</span></div><div class="step"><b data-copy>用结果检验</b><span class="eq" data-math data-copy>125÷500＝25%</span><span class="why" data-math data-copy>125 GB 小于 500 GB，且与已用比例对应。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="求一个数的百分之几｜这台笔记本电脑电池满电时，能工作多少分钟？"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P77 第3题</span></div><div class="lead"><h2 class="compact" data-copy>这台笔记本电脑电池满电时，能工作多少分钟？</h2><p data-copy>张老师使用笔记本电脑时，听到电量不足的提示音。电脑提示：剩余电量 6%，还能工作 24 分钟。请按同样的耗电速度计算。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>满电是整条，剩余是其中一段</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>满电时间？</span><em data-copy>100%</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="" style="width:6%"  data-with-step="1"></i><i class="secondary" style="width:94%" ></i></div><p class="annotation" data-copy>剩余部分对应 24 分钟</p><p class="formula-stripe" data-with-step="2" data-copy>整条对应 400 分钟</p></div><p class="cue" data-copy>看清 24 分钟标在 6% 处，满电时间是未知量。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>找量率对应</b><span class="eq" data-math data-copy>6% ↔ 24 分钟</span><span class="why" data-math data-copy>这里的 6% 对应剩余电量及其可用时间。</span></div><div class="step"><b data-copy>反求单位“1”</b><span class="eq" data-math data-copy>24÷6%＝400（分钟）</span><span class="why" data-math data-copy>等量关系可写成“满电时间×6%＝24”。</span></div><div class="step"><b data-copy>检查乘除方向</b><span class="eq" data-math data-copy>400×6%＝24（分钟）</span><span class="why" data-math data-copy>24 分钟只是整体的一小段，满电时间应更长。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="求一个数的百分之几｜同一个关系，可能求三个不同的量"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P77 第2—3题、P76 第1题（2）</span></div><div class="lead"><h2 data-copy>同一个关系，可能求三个不同的量</h2><p data-copy>先写标准量 × 百分率＝比较量，再决定哪一个未知。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>求百分率</h3><p class="metric medium" data-copy>比较量 ÷ 标准量</p><p data-copy>逐光导航：172÷224≈76.8%。</p><p class="card-note" data-copy>题目问识别准确率，结果表示百分数。</p></article><article class="teaching-card"><h3 data-copy>求比较量</h3><p class="metric medium" data-copy>标准量 × 百分率</p><p data-copy>云行导航：200×82%＝164 条。</p><p class="card-note" data-copy>题目问正确识别条数，结果带单位。</p></article><article class="teaching-card"><h3 data-copy>求标准量</h3><p class="metric medium" data-copy>比较量 ÷ 百分率</p><p data-copy>满电续航：24÷6%＝400 分钟。</p><p class="card-note" data-copy>确认已知时间对应的就是 6%。</p></article></div><p class="takeaway" data-copy>易错点　百分率和比较量必须一一对应。不能仅凭“看见百分数”就决定用乘法。</p></div></section><section class="slide lesson" data-label="求一个数的百分之几｜第二次用去了多少分米蜀锦？"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P76 第2题</span></div><div class="lead"><h2 data-copy>第二次用去了多少分米蜀锦？</h2><p data-copy>一段蜀锦长 30 dm，第一次用去了全长的 1/3，第二次用去了剩下部分长度的 40%。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>先在全长中找剩余，再看剩余</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>全长 30 dm</span><em data-copy>100%</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="secondary" style="width:33.333%" ></i><i class="" style="width:66.667%"  data-with-step="1"></i></div><div class="sub-track"><div class="bar-copy"><span data-copy>剩余 20 dm</span><em data-with-step="2" data-copy>第二个 100%</em></div><div class="visual-track" aria-hidden="true" style="width:66.667%"><i class="" style="width:40%"  data-with-step="3"></i><i class="secondary" style="width:60%" ></i></div></div></div><p class="cue" data-copy>第一步以 30 dm 作单位“1”，第二步换成剩余段。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>求第一次用去多少</b><span class="eq" data-math data-copy>30×1/3＝10（dm）</span><span class="why" data-math data-copy>1/3 的单位“1”是全长。</span></div><div class="step"><b data-copy>得到第二次的基准</b><span class="eq" data-math data-copy>30 − 10＝20（dm）</span><span class="why" data-math data-copy>关键词“剩下部分”让单位“1”发生变化。</span></div><div class="step"><b data-copy>求第二次用去多少</b><span class="eq" data-math data-copy>20×40%＝8（dm）</span><span class="why" data-math data-copy>第二次乘的是 20 dm。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="求一个数的百分之几｜阳光小区这周共产生了多少吨垃圾？"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P76 第3题</span></div><div class="lead"><h2 data-copy>阳光小区这周共产生了多少吨垃圾？</h2><p data-copy>环保小组调查了阳光小区一周的垃圾分类情况。若可回收物的回收利用率为 42%，这周产生的可回收物中，有多少吨能被回收利用？</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>原题给出的数据</h3><dl class="data-list"><div><dt data-copy>厨余垃圾</dt><dd data-copy>56%</dd></div><div><dt data-copy>可回收物</dt><dd data-copy>25%</dd></div><div><dt data-copy>其他垃圾</dt><dd data-copy>2.7 吨</dd></div><div><dt data-copy>有害垃圾</dt><dd data-copy>1%</dd></div><div><dt data-copy>可回收物的回收利用率</dt><dd data-copy>42%</dd></div></dl><div class="visual-frame"><div class="visual-track" aria-hidden="true" style="width:100%"><i class="secondary" style="width:56%" ></i><i class="" style="width:25%" ></i><i class="accent" style="width:18%"  data-with-step="1"></i><i class="secondary" style="width:1%" ></i></div></div><p class="cue" data-copy>区分“全部垃圾”和“可回收物”。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>补出其他垃圾的占比</b><span class="eq" data-math data-copy>100%−56%−25%−1%＝18%</span><span class="why" data-math data-copy>同一周的全部垃圾是 100%。</span></div><div class="step"><b data-copy>用已知量反求总量</b><span class="eq" data-math data-copy>2.7÷18%＝15（吨）</span><span class="why" data-math data-copy>2.7 吨只对应其他垃圾。</span></div><div class="step"><b data-copy>换用可回收物作标准</b><span class="eq" data-math data-copy>15×25%×42%＝1.575（吨）</span><span class="why" data-math data-copy>先求可回收物的 3.75 吨，再求其中的 42%。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="求一个数的百分之几｜这则宣传广告有误吗？"><div class="rail"><span data-copy>求一个数的百分之几</span><span class="source" data-copy>《5·3》P76 第4题</span></div><div class="lead"><h2 data-copy>这则宣传广告有误吗？</h2><p data-copy>下面是某房地产销售商计划发布的一则宣传广告。小区总占地面积为 25 公顷，绿化面积占 25%，住宅楼占地 16 公顷，剩余 20% 为公共设施。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>广告中的三项面积</h3><dl class="data-list"><div><dt data-copy>总面积</dt><dd data-copy>25 公顷</dd></div><div><dt data-copy>绿化占比</dt><dd data-copy>25%</dd></div><div><dt data-copy>住宅面积</dt><dd data-copy>16 公顷</dd></div><div><dt data-copy>声称的剩余占比</dt><dd data-copy>20%</dd></div></dl><p class="cue" data-copy>同一个总面积是这三部分共同的单位“1”。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>将绿化占比变成面积</b><span class="eq" data-math data-copy>25×25%＝6.25（公顷）</span><span class="why" data-math data-copy>住宅面积和绿化面积现在单位相同。</span></div><div class="step"><b data-copy>求实际剩余面积</b><span class="eq" data-math data-copy>25−6.25−16＝2.75（公顷）</span><span class="why" data-math data-copy>从总面积中减去已占用部分。</span></div><div class="step"><b data-copy>核对广告中的百分率</b><span class="eq" data-math data-copy>2.75÷25＝11%</span><span class="why" data-math data-copy>按给出的条件，剩余占 11%。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="折扣｜门票打六折，现价是多少元？"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P78 第1题（1）（2）</span></div><div class="lead"><h2 data-copy>门票打六折，现价是多少元？</h2><p data-copy>游乐场门票打六折，原价 150 元时求现价，现价 150 元时求原价。一台节能冰箱原价 3480 元，打九折后，现价比原价便宜多少元？</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>门票的原价、现价和优惠</h3><div class="visual-frame"><div class="bar-copy"><span data-copy>原价</span><em data-copy>100%</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="" style="width:60%"  data-with-step="1"></i><i class="secondary" style="width:40%"  data-with-step="1"></i></div><div data-with-step="1"><div class="bar-copy"><span data-copy>现价占 60%</span><em data-copy>省下 40%</em></div></div></div></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>已知原价，求现价</b><span class="eq" data-math data-copy>150×60%＝90（元）</span><span class="why" data-math data-copy>求原价的 60%，用乘法。</span></div><div class="step"><b data-copy>已知现价，求原价</b><span class="eq" data-math data-copy>150÷60%＝250（元）</span><span class="why" data-math data-copy>现价 150 元对应的是原价的 60%。</span></div><div class="step"><b data-copy>已知九折，求便宜多少</b><span class="eq" data-math data-copy>3480×(1−90%)＝348（元）</span><span class="why" data-math data-copy>问优惠额时，用原价乘省下的比例。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="折扣｜一套折扣关系，可以向两边推"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P78 第2—3题</span></div><div class="lead"><h2 data-copy>一套折扣关系，可以向两边推</h2><p data-copy>现价＝原价 × 折扣率。先区分题目给的是哪种价格。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>家电原价 320 元</h3><p class="metric" data-copy>256 元</p><p data-copy>八折现价：320×80%＝256。</p><p class="card-note" data-copy>从原价走到现价，用乘法。</p></article><article class="teaching-card"><h3 data-copy>家电现价 320 元</h3><p class="metric" data-copy>400 元</p><p data-copy>八折反求原价：320÷80%＝400。</p><p class="card-note" data-copy>同样的 320 元，在这一栏是现价。</p></article><article class="teaching-card"><h3 data-copy>ETC 实付 57 元</h3><p class="metric" data-copy>省 3 元</p><p data-copy>九五折原价：57÷95%＝60。</p><p class="card-note" data-copy>题目问省多少，再算 60−57。</p></article></div><p class="takeaway" data-copy>易错点　同样的数据出现在不同位置，先给数字标“原价”“现价”或“优惠额”。</p></div></section><section class="slide lesson" data-label="折扣｜买回 5 盒牛奶，相当于打了几折？"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P78 第1题（3）</span></div><div class="lead"><h2 data-copy>买回 5 盒牛奶，相当于打了几折？</h2><p data-copy>超市的牛奶清仓促销，12 元一盒，买 4 盒送 1 盒。妈妈买回了 5 盒牛奶。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>拿走五盒，其中四盒付费</h3><div class="visual-frame"><div class="blocks"><span>付费</span><span>付费</span><span>付费</span><span>付费</span><span>赠送</span></div><div class="bar-copy"><span data-copy>按五盒的原价作比较标准</span><em data-copy>5 盒</em></div></div><p class="cue" data-copy>比较的是“实际付的钱”和“五盒按原价买的钱”。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>找原价基准</b><span class="eq" data-math data-copy>5×12＝60（元）</span><span class="why" data-math data-copy>5 盒是拿到手的数量。</span></div><div class="step"><b data-copy>求实际应付的钱</b><span class="eq" data-math data-copy>4×12＝48（元）</span><span class="why" data-math data-copy>有 1 盒赠送，只付 4 盒的钱。</span></div><div class="step"><b data-copy>用实际付出除以原价</b><span class="eq" data-math data-copy>48÷60＝80%（八折）</span><span class="why" data-math data-copy>也可以用同价商品的盒数：4÷5。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="折扣｜单买凤冠，或买纸雕灯和高足杯，各需付多少元？"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P78 第4题</span></div><div class="lead"><h2 class="compact" data-copy>单买凤冠，或买纸雕灯和高足杯，各需付多少元？</h2><p data-copy>某文创商店全场打八五折促销，单次购买满 100 元（标价），可以在八五折的基础上再打九五折。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>冰箱贴标价</h3><dl class="data-list"><div><dt data-copy>凤冠</dt><dd data-copy>46 元</dd></div><div><dt data-copy>纸雕灯</dt><dd data-copy>69 元</dd></div><div><dt data-copy>青铜人头像</dt><dd data-copy>45 元</dd></div><div><dt data-copy>高足杯</dt><dd data-copy>55 元</dd></div></dl><p class="cue" data-copy>轩轩有 85 元，想买两枚不同款式的冰箱贴，可以怎样购买？写出一种方案。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>单买凤冠</b><span class="eq" data-math data-copy>46×85%＝39.10（元）</span><span class="why" data-math data-copy>标价不满 100 元，只用一次折扣。</span></div><div class="step"><b data-copy>买纸雕灯和高足杯</b><span class="eq" data-math data-copy>124×85%×95%＝100.13（元）</span><span class="why" data-math data-copy>标价 69＋55＝124 元，达到门槛。</span></div><div class="step"><b data-copy>85 元预算的一种买法</b><span class="eq" data-math data-copy>(46＋45)×85%＝77.35（元）</span><span class="why" data-math data-copy>选凤冠和青铜人头像，符合预算。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="折扣｜爸爸选择的支付方式是最划算的吗？"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P80 第3题</span></div><div class="lead"><h2 data-copy>爸爸选择的支付方式是最划算的吗？</h2><p data-copy>某商场周年促销，全部商品打八折。爸爸买了一台原价 1000 元的数码相机，选择用 B 软件支付，随机减免了 104 元。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>在八折基础上的优惠</h3><dl class="data-list"><div><dt data-copy>现金全付</dt><dd data-copy>再打八五折</dd></div><div><dt data-copy>A 软件</dt><dd data-copy>每实付 500 元减 100 元</dd></div><div><dt data-copy>B 软件</dt><dd data-copy>随机减免 50～200 元</dd></div></dl></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>现金</b><span class="eq" data-math data-copy>800×85%＝680（元）</span><span class="why" data-math data-copy>先算共同折后价 1000×80%＝800 元，再打八五折。</span></div><div class="step"><b data-copy>A 软件</b><span class="eq" data-math data-copy>800−100＝700（元）</span><span class="why" data-math data-copy>满减减去的是金额。</span></div><div class="step"><b data-copy>B 软件</b><span class="eq" data-math data-copy>800−104＝696（元）</span><span class="why" data-math data-copy>680 元最少，本题条件下现金最省。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="折扣｜这件商品的进价是多少元？"><div class="rail"><span data-copy>折扣</span><span class="source" data-copy>《5·3》P78 第5题</span></div><div class="lead"><h2 data-copy>这件商品的进价是多少元？</h2><p data-copy>如果按原价打九折出售，那么仍可盈利 90 元。如果按原价打八折出售，那么就会亏损 120 元。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>两档售价分布在进价的两侧</h3><div class="visual-frame"><div class="terms-three"><span>八折价</span><span class="mid">进价</span><span>九折价</span></div><div class="bar-copy"><span data-copy>低于进价 120 元</span><em data-copy>高于进价 90 元</em></div><div class="visual-track" aria-hidden="true" style="width:100%"><i class="secondary" style="width:57.143%" ></i><i class="" style="width:42.857%" ></i></div><p class="formula-stripe" data-with-step="1" data-copy>两档售价相差 210 元</p></div><p class="cue" data-copy>在同一条线上标出两种售价和进价。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>求两种售价的差</b><span class="eq" data-math data-copy>90＋120＝210（元）</span><span class="why" data-math data-copy>一个售价在进价上方，一个在下方。</span></div><div class="step"><b data-copy>确定差量对应的基准</b><span class="eq" data-math data-copy>210÷(90%−80%)＝2100（元）</span><span class="why" data-math data-copy>2100 元是原标价。</span></div><div class="step"><b data-copy>从售价扣回利润</b><span class="eq" data-math data-copy>2100×90%−90＝1800（元）</span><span class="why" data-math data-copy>也可用八折售价加亏损，得到同一进价。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="利率｜到期时，李奶奶能获得多少元利息？"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P79 第1题</span></div><div class="lead"><h2 data-copy>到期时，李奶奶能获得多少元利息？</h2><p data-copy>下面是李奶奶一张存单中的部分信息。到期时，她一共能取出多少元？</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>原题的定期存单</h3><dl class="data-list"><div><dt data-copy>存入的本金</dt><dd data-copy>16 000 元</dd></div><div><dt data-copy>年利率</dt><dd data-copy>1.25%</dd></div><div><dt data-copy>定期存期</dt><dd data-copy>3 年</dd></div><div><dt data-copy>存入日</dt><dd data-copy>2026.02.09</dd></div><div><dt data-copy>到期日</dt><dd data-copy>2029.02.09</dd></div></dl><p class="cue" data-copy>年利率对应一年，存期按“年”代入。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>先求一年的利息</b><span class="eq" data-math data-copy>16 000×1.25%＝200（元）</span><span class="why" data-math data-copy>年利率乘的基准是本金。</span></div><div class="step"><b data-copy>算三年的利息</b><span class="eq" data-math data-copy>200×3＝600（元）</span><span class="why" data-math data-copy>按题设，这一存期内以同一笔本金计息。</span></div><div class="step"><b data-copy>求到期可取回的钱</b><span class="eq" data-math data-copy>16 000＋600＝16 600（元）</span><span class="why" data-math data-copy>本息合计包括原来存入的本金。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide concept light" data-label="利率｜题目问“取回多少”，要把本金加回去"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P79 第2题、P80 第1题（2）</span></div><div class="lead"><h2 data-copy>题目问“取回多少”，要把本金加回去</h2><p data-copy>在这些题的计息方式中，先算利息，再根据问题决定是否加本金。</p></div><div class="card-zone"><div class="card-grid"><article class="teaching-card"><h3 data-copy>只求利息</h3><p class="metric long" data-copy>本金 × 利率 × 对应存期</p><p data-copy>2 万元，年利率 1.05%，存两年。</p><p class="card-note" data-copy>20000×1.05%×2＝420 元。</p></article><article class="teaching-card"><h3 data-copy>到期本息</h3><p class="metric" data-copy>本金 ＋ 利息</p><p data-copy>上面这笔存款能取回 20420 元。</p><p class="card-note" data-copy>把本金和利息各算一次。</p></article><article class="teaching-card"><h3 data-copy>同一个式子</h3><p class="metric long" data-copy>3000×(1＋1.50%×5)</p><p data-copy>P80 也可写作 3000＋3000×1.50%×5。</p><p class="card-note" data-copy>括号中的 1 代表本金的 100%。</p></article></div><p class="takeaway" data-copy>易错点　“一年利息”才按年数累加。“本金＋一年利息”不能再整体乘年数。</p></div></section><section class="slide lesson" data-label="利率｜他归还时应付多少利息？"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P80 第4题</span></div><div class="lead"><h2 data-copy>他归还时应付多少利息？</h2><p data-copy>《九章算术》中，某人借款 750 钱，约定 9 天后归还，以“每借 1000 钱付利息 30 钱”的月利率来计算利息。一个月按 30 天计算。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>原题已知</h3><dl class="data-list"><div><dt data-copy>借款本金</dt><dd data-copy>750 钱</dd></div><div><dt data-copy>每千钱的月息</dt><dd data-copy>30 钱</dd></div><div><dt data-copy>借款时间</dt><dd data-copy>9 天</dd></div><div><dt data-copy>题设每月天数</dt><dd data-copy>30 天</dd></div></dl><p class="cue" data-copy>率的时间单位与存期的时间单位一致。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>求月利率</b><span class="eq" data-math data-copy>30÷1000＝3%</span><span class="why" data-math data-copy>30 是每月所付利息，1000 是对应本金。</span></div><div class="step"><b data-copy>天数化成月数</b><span class="eq" data-math data-copy>9÷30＝0.3（个月）</span><span class="why" data-math data-copy>按题设的 30 天为一个月换算。</span></div><div class="step"><b data-copy>求 9 天的利息</b><span class="eq" data-math data-copy>750×3%×0.3＝6.75（钱）</span><span class="why" data-math data-copy>题目只问利息，结果不用加本金。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="利率｜这种理财产品的年收益率是多少？"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P79 第4题</span></div><div class="lead"><h2 data-copy>这种理财产品的年收益率是多少？</h2><p data-copy>李阿姨之前购买了 5 万元的二年期理财产品，到期后发现，所得利息正好够交一年的物业费。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>题目给出的数据</h3><dl class="data-list"><div><dt data-copy>建筑面积</dt><dd data-copy>100 m²</dd></div><div><dt data-copy>每月每平方米费用</dt><dd data-copy>2.5 元</dd></div><div><dt data-copy>物业费优惠</dt><dd data-copy>八折</dd></div><div><dt data-copy>资金与期限</dt><dd data-copy>5 万元，2 年</dd></div></dl><p class="cue" data-copy>一年的物业费，恰好等于题设两年产生的利息。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>求一年物业费</b><span class="eq" data-math data-copy>2.5×100×12×80%＝2400（元）</span><span class="why" data-math data-copy>每月费用先按 12 个月换算。</span></div><div class="step"><b data-copy>求对应一年的利息</b><span class="eq" data-math data-copy>2400÷2＝1200（元）</span><span class="why" data-math data-copy>2400 元是两年合计。</span></div><div class="step"><b data-copy>用一年利息除以本金</b><span class="eq" data-math data-copy>1200÷50 000＝2.4%</span><span class="why" data-math data-copy>写成百分数，就是题设的年收益率。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="利率｜一年后，刘叔叔连本带息一共要还多少万元？"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P79 第5题</span></div><div class="lead"><h2 class="compact" data-copy>一年后，刘叔叔连本带息一共要还多少万元？</h2><p data-copy>刘叔叔以 5% 的年利率借款 10 万元，两年到期只还了 10 万元。双方约定把未还利息作为新的本金，以 6% 的年利率再借一年。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>两段计息，各有一个起点</h3><div class="visual-frame"><div class="relation-chain"><p class="formula-stripe" data-copy>第 1 段　原本金 10 万元</p><p class="formula-stripe" data-with-step="1" data-copy>两年后　未付利息 1 万元</p><p class="formula-stripe" data-with-step="2" data-copy>第 2 段　新本金 1 万元</p></div></div><p class="cue" data-copy>原本金已归还，第二段只对未付的利息计息。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>计算前两年的未付利息</b><span class="eq" data-math data-copy>10×5%×2＝1（万元）</span><span class="why" data-math data-copy>第一段用 10 万元作本金。</span></div><div class="step"><b data-copy>读清新一笔借款</b><span class="eq" data-math data-copy>新本金 1 万元，年利率 6%</span><span class="why" data-math data-copy>题目明确两段的本金发生变化。</span></div><div class="step"><b data-copy>求一年后需归还的钱</b><span class="eq" data-math data-copy>1＋1×6%＝1.06（万元）</span><span class="why" data-math data-copy>总数含新本金和第二段产生的利息。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide lesson" data-label="利率｜你建议他选择哪种存款方式？"><div class="rail"><span data-copy>利率</span><span class="source" data-copy>《5·3》P80 第5题</span></div><div class="lead"><h2 data-copy>你建议他选择哪种存款方式？</h2><p data-copy>陈叔叔获得了公司的创新成果奖，税后奖金是 50000 元。他计划存入银行三年。假设三年内年利率不变。</p></div><div class="example-grid"><article class="panel"><h3 class="data-title" data-copy>存款利率和三种存法</h3><dl class="data-list"><div><dt data-copy>一年期</dt><dd data-copy>0.95%</dd></div><div><dt data-copy>两年期</dt><dd data-copy>1.05%</dd></div><div><dt data-copy>三年期</dt><dd data-copy>1.25%</dd></div></dl><p class="cue" data-copy>方式一：连续存三次一年定期（本息自动转存）。
+方式二：先存两年定期，到期后连本带息再存一年定期。
+方式三：存三年定期。</p></article><article class="derivation"><div class="derivation-head"><h3>分步推导</h3><span class="progress" aria-live="polite"></span></div><div class="step-list"><div class="step"><b data-copy>逐年转存三次</b><span class="eq eq-wide" data-math data-copy>50000×(1＋0.95%)³ ≈ 51 438.58 元</span><span class="why" data-math data-copy>每存满一年，该段本息转入下一年。</span></div><div class="step"><b data-copy>先存两年，再存一年</b><span class="eq eq-wide" data-math data-copy>50000×(1＋1.05%×2)×1.0095 ≈ 51 534.98 元</span><span class="why" data-math data-copy>第二段从两年期到期本息开始。</span></div><div class="step"><b data-copy>直接存三年</b><span class="eq" data-math data-copy>50000×(1＋1.25%×3)＝51 875 元</span><span class="why" data-math data-copy>按本题数据，直接存三年的到期本息最高。</span></div></div><button class="advance" type="button">揭示第一步</button></article></div></section><section class="slide figure-slide" data-label="复习小结｜把每个百分数放回它的数量关系"><div class="rail"><span data-copy>复习小结</span><span class="source" data-copy>《5·3》P74–80</span></div><div class="lead"><h2 data-copy>把每个百分数放回它的数量关系</h2><p data-copy>先问谁是单位“1”，再问百分率与哪个量对应。</p></div><div class="map-grid"><div class="recap-row"><span class="chapter-no">01</span><span class="chapter-name" data-copy>意义和读写</span><span class="chapter-task" data-copy>说清“谁是谁的百分之几”，对比两端各代表什么。</span></div><div class="recap-row"><span class="chapter-no">02</span><span class="chapter-name" data-copy>百分率</span><span class="chapter-task" data-copy>比较量 ÷ 标准量，结果写成百分数。</span></div><div class="recap-row"><span class="chapter-no">03</span><span class="chapter-name" data-copy>求一个数的百分之几</span><span class="chapter-task" data-copy>先画出 100%，把同一对象的数量与百分率对齐。</span></div><div class="recap-row"><span class="chapter-no">04</span><span class="chapter-name" data-copy>折扣</span><span class="chapter-task" data-copy>用原价作标准。几折表示现价是原价的百分之几十。</span></div><div class="recap-row"><span class="chapter-no">05</span><span class="chapter-name" data-copy>利率</span><span class="chapter-task" data-copy>按题设算利息，需要到期总额时再加本金。</span></div></div></section></main></div>
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" type="button" aria-pressed="false">编辑文字</button>
+<script>/* Inline after the slides, then connect the toolbar to the deck controller. */
+function mountDeckToolbar({ slides, goTo, nextStep, previousStep, initialIndex = 0 }) {
+    const pages = Array.from(slides);
+    const toolbar = document.createElement('nav');
+    toolbar.className = 'deck-toolbar';
+    toolbar.setAttribute('aria-label', '演示工具栏');
+    toolbar.innerHTML = `
+        <button type="button" data-action="next">下一步</button>
+        <button type="button" data-action="previous">上一步</button>
+        <button type="button" data-action="directory" aria-controls="deck-directory" aria-expanded="false">目录</button>
+        <button type="button" data-deck-ink-toggle aria-pressed="false">画笔</button>
+        <button type="button" data-action="hide">隐藏</button>
+        <div class="deck-directory" id="deck-directory" role="group" aria-label="目录" hidden></div>`;
+
+    const next = toolbar.querySelector('[data-action="next"]');
+    const previous = toolbar.querySelector('[data-action="previous"]');
+    const directoryButton = toolbar.querySelector('[data-action="directory"]');
+    const pen = toolbar.querySelector('[data-deck-ink-toggle]');
+    const hide = toolbar.querySelector('[data-action="hide"]');
+    const directory = toolbar.querySelector('.deck-directory');
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'deck-toolbar-restore';
+    restore.textContent = '显示';
+    restore.setAttribute('aria-label', '显示工具栏');
+    restore.hidden = true;
+    let activeIndex = initialIndex;
+
+    function setDirectoryOpen(open) {
+        directory.hidden = !open;
+        directoryButton.setAttribute('aria-expanded', String(open));
+    }
+
+    const directoryItems = pages.map((slide, index) => {
+        const title = slide.dataset.label || slide.querySelector('h1, h2, h3')?.textContent.trim();
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title ? `${index + 1}. ${title}` : `第 ${index + 1} 页`;
+        item.addEventListener('click', () => {
+            goTo(index);
+            setDirectoryOpen(false);
+            directoryButton.focus();
+        });
+        directory.append(item);
+        return item;
+    });
+    document.body.append(toolbar, restore);
+
+    function update(index = activeIndex) {
+        activeIndex = index;
+        next.disabled = index === pages.length - 1 && !nextStep?.available(pages[index]);
+        previous.disabled = index === 0 && !previousStep?.available(pages[index]);
+        directoryItems.forEach((item, itemIndex) => {
+            item.setAttribute('aria-current', itemIndex === index ? 'page' : 'false');
+        });
+    }
+
+    function move(step, pageOffset) {
+        const slide = pages[activeIndex];
+        if (step?.available(slide)) {
+            step.run(slide);
+            update();
+            return;
+        }
+        goTo(activeIndex + pageOffset);
+    }
+
+    next.addEventListener('click', () => move(nextStep, 1));
+    previous.addEventListener('click', () => move(previousStep, -1));
+    directoryButton.addEventListener('click', () => {
+        const open = directory.hidden;
+        if (open && pen.getAttribute('aria-pressed') === 'true') pen.click();
+        setDirectoryOpen(open);
+        if (open) directoryItems[activeIndex].focus();
+    });
+    pen.addEventListener('click', () => setDirectoryOpen(false));
+    hide.addEventListener('click', () => {
+        setDirectoryOpen(false);
+        if (pen.getAttribute('aria-pressed') === 'true') pen.click();
+        toolbar.hidden = true;
+        restore.hidden = false;
+        restore.focus();
+    });
+    restore.addEventListener('click', () => {
+        toolbar.hidden = false;
+        restore.hidden = true;
+        hide.focus();
+    });
+    document.addEventListener('click', (event) => {
+        if (!toolbar.contains(event.target)) setDirectoryOpen(false);
+    });
+    document.addEventListener('keydown', async (event) => {
+        if (event.defaultPrevented || event.repeat || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key === 'Escape' && !directory.hidden) {
+            setDirectoryOpen(false);
+            directoryButton.focus();
+            return;
+        }
+        if (event.key.toLowerCase() !== 'f') return;
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea, select')) return;
+        event.preventDefault();
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch (error) {
+            // Embedded viewers can deny fullscreen even with a user gesture.
+            console.info('浏览器未允许课件全屏。', error);
+        }
+    });
+
+    update();
+    return { update };
+}
+</script>
+<script>
+// Fit the fixed stage before revealing any slide.
+const stage = document.querySelector('.deck-stage');
+const slides = [...stage.querySelectorAll('.slide')];
+const advances = new Map();
+const stepCounts = new Map();
+let current = 0;
+let toolbar;
+let lastScroll = 0;
+let touch = null;
+function fit(){
+  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = `translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
+}
+function show(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => {
+    const active = current === i;
+    slide.classList.toggle('active',active);
+    slide.inert = !active;
+    slide.setAttribute('aria-hidden',String(!active));
+  });
+  toolbar?.update(current);
+}
+function drawSteps(slide, value) {
+  const steps = advances.get(slide);
+  if (!steps) return;
+  stepCounts.set(slide, value);
+  steps.forEach((step, index) => {
+    const revealed = index < value;
+    step.classList.toggle('is-revealed',revealed);
+    step.classList.toggle('is-current',index===value-1);
+    step.querySelectorAll('[data-math]').forEach(line => line.setAttribute('aria-hidden',String(!revealed)));
+  });
+  const button = slide.querySelector('.advance');
+  button.disabled = value === steps.length;
+  button.textContent = ['揭示第一步','揭示第二步','揭示第三步','推导完成'][value];
+  slide.querySelector('.progress').textContent = `已揭示 ${value} / ${steps.length} 步`;
+  slide.querySelectorAll('[data-with-step]').forEach(mark => {
+    const reached = value >= Number(mark.dataset.withStep);
+    mark.classList.toggle('reached',reached);
+    mark.setAttribute('aria-hidden',String(!reached));
+  });
+  toolbar?.update(current);
+}
+const forward={
+  available: slide => (stepCounts.get(slide) ?? 0) < (advances.get(slide)?.length ?? 0),
+  run: slide => drawSteps(slide, (stepCounts.get(slide) ?? 0) + 1),
+};
+const backward={
+  available: slide => (stepCounts.get(slide) ?? 0) > 0,
+  run: slide => drawSteps(slide, (stepCounts.get(slide) ?? 0) - 1),
+};
+function move(direction){
+  const slide = slides[current];
+  const step = direction > 0 ? forward : backward;
+  if (step.available(slide)) step.run(slide);
+  else show(current + direction);
+}
+slides.forEach(slide => {
+  const button = slide.querySelector('.advance');
+  if (!button) return;
+  advances.set(slide, [...slide.querySelectorAll('.step')]);
+  button.addEventListener('click', () => forward.run(slide));
+  drawSteps(slide,0);
+});
+toolbar = mountDeckToolbar({slides,goTo:show,nextStep:forward,previousStep:backward});
+window.addEventListener('resize',fit);
+document.addEventListener('fullscreenchange',fit);
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      event.target.matches('input,select,textarea,[contenteditable]') ||
+      (event.code==='Space' && event.target.closest('button'))) return;
+  if (event.target.closest('.deck-directory')) return;
+  const dir = ['ArrowRight','ArrowDown','PageDown','Space'].includes(event.code) ? 1 :
+    ['ArrowLeft','ArrowUp','PageUp'].includes(event.code) ? -1 : 0;
+  if (dir) {event.preventDefault(); move(dir);}
+  else if(event.code==='Home') {event.preventDefault(); show(0);}
+  else if(event.code==='End') {event.preventDefault(); show(slides.length-1);}
+});
+document.querySelector('.deck-viewport').addEventListener('wheel',event=>{
+  if (event.target.closest('button,canvas') || Date.now()-lastScroll<700 || Math.abs(event.deltaY)<20) return;
+  lastScroll=Date.now(); move(Math.sign(event.deltaY));
+},{passive:true});
+stage.addEventListener('touchstart',event=>{
+  touch=event.target.closest('button,canvas') ? null : event.changedTouches[0];
+},{passive:true});
+stage.addEventListener('touchend',event=>{
+  if (!touch) return;
+  const end=event.changedTouches[0], dx=end.clientX-touch.clientX, dy=end.clientY-touch.clientY;
+  if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.5) move(dx<0 ? 1 : -1);
+  touch=null;
+},{passive:true});
+stage.querySelectorAll('[data-goto]').forEach(button => {
+  button.addEventListener('click', () => show(Number(button.dataset.goto)));
+});
+fit();
+const requestedPage = Number(new URLSearchParams(location.hash.slice(1)).get('page'));
+show(Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage - 1 : 0);
+</script>
+<script>/* === Editable on-slide copy === */
+(() => {
+  const items = [...document.querySelectorAll('[data-copy]')];
+  const toggle = document.querySelector('.edit-toggle');
+  const hotzone = document.querySelector('.edit-hotzone');
+  const storageKey = 'percent-lesson-copy-v1:' + location.pathname;
+  let timer;
+  let editing = false;
+  let values = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+    if (saved && typeof saved === 'object') values = saved;
+  } catch {}
+  items.forEach((item,i) => {
+    if (typeof values[i] === 'string') item.textContent = values[i];
+    item.addEventListener('input', () => {
+      values[i] = item.textContent;
+      try { localStorage.setItem(storageKey,JSON.stringify(values)); } catch {}
+    });
+  });
+  function setEditing(value) {
+    editing = value;
+    toggle.setAttribute('aria-pressed',String(editing));
+    toggle.textContent = editing ? '结束编辑' : '编辑文字';
+    items.forEach(item => {
+      if (editing) item.contentEditable = 'plaintext-only';
+      else item.removeAttribute('contenteditable');
+    });
+  }
+  function showToggle(){
+    clearTimeout(timer);
+    toggle.classList.add('show');
+  }
+  function hideToggle(){
+    timer = setTimeout(() => {
+      if (!editing) toggle.classList.remove('show');
+    }, 400);
+  }
+  for (const target of [hotzone,toggle]) {
+    target.addEventListener('pointerenter',showToggle);
+    target.addEventListener('pointerleave',hideToggle);
+  }
+  toggle.addEventListener('click',()=>setEditing(!editing));
+  hotzone.addEventListener('click',()=>setEditing(!editing));
+  function saveCopy(){
+    const copy = document.documentElement.cloneNode(true);
+    copy.querySelectorAll('.deck-toolbar,.deck-toolbar-restore,.deck-ink-toolbar,#deck-ink-canvas').forEach(node => node.remove());
+    copy.querySelectorAll('[contenteditable]').forEach(node => node.removeAttribute('contenteditable'));
+    const editButton = copy.querySelector('.edit-toggle');
+    editButton.classList.remove('show');
+    editButton.setAttribute('aria-pressed','false');
+    editButton.textContent = '编辑文字';
+    const blob = new Blob(['<!doctype html>\n', copy.outerHTML],{type:'text/html;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '百分数专项复习课_修改副本.html';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  document.addEventListener('keydown',event => {
+    if (event.ctrlKey && event.key.toLowerCase()==='s' && editing){
+      event.preventDefault();
+      saveCopy();
+    } else if (!event.ctrlKey && !event.altKey && !event.metaKey &&
+               !event.target.isContentEditable && event.key.toLowerCase()==='e') {
+      event.preventDefault();
+      setEditing(!editing);
+    } else if (event.key==='Escape' && editing) {
+      setEditing(false);
+    }
+  });
+})();
+
+</script>
+</body>
+</html>

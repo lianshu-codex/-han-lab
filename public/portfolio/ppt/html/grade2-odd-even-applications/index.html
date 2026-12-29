@@ -1,0 +1,1151 @@
+<!doctype html>
+<!-- 《奇与偶的应用》可离线打开。每一页的标题及内容位于对应的 section。 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二年级数学 · 奇与偶的应用</title>
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+
+:root {
+    --stage-bg: #24362d;
+    --slide-bg: #fff8e8;
+    --ink: #233a2e;
+    --muted: #506154;
+    --even: #236452;
+    --odd: #97483e;
+    --sand: #efddbb;
+    --paper: #fffdf6;
+    --mint: #e6f1dd;
+    --peach: #fbe6d6;
+}
+* { box-sizing: border-box; }
+body { color: var(--ink); font: 40px/1.4 "Microsoft YaHei", "PingFang SC", sans-serif; }
+p, h1, h2, h3, blockquote { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 5px solid #286758; outline-offset: 5px; }
+.slide {
+    padding: 70px 112px 122px;
+    background: radial-gradient(ellipse at 92% 1%, #ebefda 0%, transparent 52%), var(--slide-bg);
+    transition: opacity 360ms ease, visibility 360ms ease;
+}
+.slide::after {
+    position: absolute;
+    right: 112px;
+    top: 77px;
+    width: 120px;
+    height: 35px;
+    content: "";
+    pointer-events: none;
+    background: radial-gradient(circle at center, #db9c76 0 8px, transparent 9px) 0 0 / 40px 35px;
+}
+.slide-head { display: grid; gap: 8px; margin-bottom: 42px; }
+.slide-head p, .ribbon { color: #53705c; font-size: 29px; letter-spacing: .12em; font-weight: 700; }
+h2 { font: 800 80px/1.15 "Microsoft YaHei", "PingFang SC", sans-serif; }
+h3 { font-size: 53px; }
+.slide-body { position: relative; }
+.cover { background: radial-gradient(ellipse at 84% 35%, #dfefcf 0%, transparent 58%), var(--slide-bg); }
+.cover .slide-body { display: flex; align-items: center; min-height: 835px; gap: 52px; }
+.cover-copy { flex: 1; }
+h1 { font-size: 155px; line-height: 1.03; letter-spacing: -.055em; margin: 37px 0; }
+.subtitle { color: var(--muted); font-size: 52px; }
+.cover-art { width: 780px; height: 650px; position: relative; }
+.cover-card {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 16px;
+    width: 420px;
+    height: 462px;
+    border: 3px solid #fffff1;
+    border-radius: 54px;
+    box-shadow: 0 19px 45px #51442329;
+}
+.cover-card:first-child { top: 36px; left: 55px; transform: rotate(-10deg); }
+.cover-card:last-child { bottom: 46px; right: 65px; transform: rotate(10deg); }
+.cover-card strong { font-size: 145px; line-height: 1; }
+.mint { background: var(--mint); }
+.peach { background: var(--peach); }
+.odd { color: var(--odd); }
+.even { color: var(--even); }
+.goals { display: grid; gap: 24px; }
+.goals div {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    align-items: center;
+    gap: 36px;
+    min-height: 174px;
+    padding: 26px 46px;
+    border-radius: 28px;
+    background: var(--paper);
+    border-left: 11px solid #8db48b;
+}
+.goals div:nth-child(2) { border-color: #de996e; }
+.goals b { font-size: 52px; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+.card { min-height: 430px; padding: 38px 44px; border-radius: 42px; display: grid; align-content: center; gap: 26px; }
+.card > strong { font-size: 53px; }
+.dots { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 66px; }
+.pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px;
+    border: 2px solid #7f8d784d;
+    border-radius: 50px;
+    background: #fff8;
+}
+.pair i, .single { display: inline-block; width: 30px; aspect-ratio: 1; border-radius: 50%; background: #478775; }
+.single { background: #c66751; margin-inline: 10px; }
+.digit-rows { display: grid; gap: 24px; margin: 34px 0; }
+.digit-row {
+    display: grid;
+    grid-template-columns: 250px 1fr 330px;
+    align-items: center;
+    gap: 18px;
+    padding: 34px 46px;
+    border-radius: 32px;
+}
+.digit-row b { font-size: 58px; }
+.digit-row div { font-weight: 750; font-size: 64px; }
+.digit-row span strong { border-bottom: 6px solid #bc7858; color: var(--odd); }
+.digit-row.mint span strong { border-color: #55947f; color: var(--even); }
+.footnote { color: var(--muted); margin-top: 30px; font-size: 35px; }
+.equation-cards { display: grid; grid-template-columns: 1fr 90px 1fr 90px 1.08fr; gap: 16px; align-items: center; }
+.equation-cards .card { padding: 25px; text-align: center; min-height: 310px; }
+.equation-cards .dots { justify-content: center; }
+.equation-cards h3 { font-size: 86px; }
+.equation-cards .result .pair { padding: 8px; }
+.sign { font-size: 62px; text-align: center; }
+.equation-cards + .lead { margin-top: 28px; }
+.math { font-variant-numeric: tabular-nums; font-size: 63px; letter-spacing: -.03em; font-weight: 750; }
+.operation .card { min-height: 390px; }
+.rule-list { display: grid; gap: 13px; }
+.rule-list > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr 220px;
+    align-items: center;
+    min-height: 98px;
+    padding: 10px 38px;
+    border-radius: 24px;
+    background: var(--paper);
+}
+.rule-list strong { justify-self: end; }
+.takeaway { margin-top: 28px; border-left: 8px solid #79a48a; padding: 11px 24px; font-weight: 700; }
+.practice-wide, .demo, .question {
+    background: var(--paper);
+    border: 2px solid #ebdfc7;
+    border-radius: 32px;
+}
+.practice-wide { padding: 30px 42px; }
+.fill-class { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.fill-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin: 32px 0; }
+.fill-grid p { background: #f4eee0; border-radius: 23px; padding: 18px 23px; white-space: nowrap; }
+.blank { display: inline-block; min-width: 64px; min-height: 1em; border-bottom: 4px solid #a28a68; color: #22634f; text-align: center; font-weight: 750; }
+.fill-class .blank { min-width: 300px; }
+.prompt { font-size: 46px; line-height: 1.47; max-width: 1600px; margin: 0 0 28px; }
+.practice-body { display: grid; grid-template-columns: .92fr 1.08fr; gap: 30px; }
+.demo, .question { min-width: 0; min-height: 317px; padding: 25px 28px; }
+.track { display: grid; grid-template-columns: 1fr 54px 1fr 54px 1fr; gap: 9px; align-items: center; text-align: center; }
+.track > span { color: #5c7660; }
+.spot {
+    min-height: 150px;
+    padding: 8px;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: end;
+    font-size: 31px;
+}
+.spot i { display: block; min-height: 55px; font: normal 53px/1 "Segoe UI Emoji", sans-serif; }
+.spot > span { font: 42px/1.04 "Segoe UI Emoji", sans-serif; }
+.animals .spot { min-height: 174px; }
+.demo-steps, .action-row, .choices { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.demo-steps { margin-top: 19px; }
+output { margin-left: auto; font-size: 32px; color: var(--muted); }
+[data-act] {
+    background: #245b48;
+    color: #fff;
+    border: 0;
+    border-radius: 18px;
+    padding: 11px 22px;
+    font-size: 32px;
+    font-weight: 700;
+}
+[data-act]:hover { background: #346c57; }
+[data-act="reset"], [data-act="reason"], [data-act="choose"] { background: #eee7d7; color: var(--ink); }
+[data-act="reset"]:hover, [data-act="reason"]:hover, [data-act="choose"]:hover { background: #dfd8c4; }
+[data-act="choose"].correct { background: #d4ead6; box-shadow: inset 0 0 0 3px #538565; }
+[data-act="choose"].incorrect { background: #fbe3d9; box-shadow: inset 0 0 0 3px #cc8a75; }
+[data-act]:disabled { opacity: .45; cursor: default; }
+.question .action-row { margin-top: 14px; }
+.feedback { margin-top: 15px; font-size: 35px; line-height: 1.3; min-height: 2.6em; color: var(--even); }
+.feedback.hint { color: var(--odd); }
+.dialogue { display: grid; grid-template-columns: .79fr 1.21fr; gap: 24px; margin-bottom: 16px; }
+.dialogue blockquote { background: #fbe6d6; padding: 21px 27px; border-radius: 30px 30px 30px 7px; font-size: 37px; }
+.dialogue blockquote:last-child { background: #e6f1dd; border-radius: 30px 30px 7px 30px; }
+.short { margin-bottom: 17px; font-size: 35px; }
+.paper-set { display: flex; gap: 20px; align-items: center; justify-content: center; }
+.paper {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    width: 31%;
+    height: 155px;
+    background: #fffdf7;
+    border: 3px solid #d0aa7d;
+    border-radius: 10px 25px 25px 10px;
+    box-shadow: 5px 6px 0 #ecd7b7;
+}
+.paper b { font-size: 38px; }
+.paper span { font-size: 23px; color: var(--muted); }
+.page-problem .question { min-height: 224px; }
+.nav {
+    position: absolute;
+    z-index: 120;
+    left: 50%;
+    bottom: 23px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    white-space: nowrap;
+    border-radius: 25px;
+    border: 1px solid #fff;
+    background: #fffdf3dc;
+    box-shadow: 0 10px 28px #29403627;
+    backdrop-filter: blur(15px);
+}
+.nav button, .show-nav, .toc button {
+    background: #f3edde;
+    color: var(--ink);
+    border: 0;
+    border-radius: 17px;
+    padding: 8px 15px;
+    font-size: 25px;
+    min-height: 46px;
+    font-weight: 700;
+}
+.nav button:hover, .show-nav:hover, .toc button:hover { background: #e4ebd9; }
+.nav button:disabled { opacity: .4; cursor: default; }
+.nav-counter { padding: 0 11px; min-width: 92px; text-align: center; font-size: 23px; color: var(--muted); }
+.show-nav { position: absolute; z-index: 120; right: 30px; bottom: 23px; }
+.toc {
+    position: absolute;
+    z-index: 121;
+    bottom: 101px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(2,minmax(380px,1fr));
+    gap: 10px;
+    padding: 20px;
+    background: #fffdf4;
+    border: 2px solid #eadfc4;
+    border-radius: 25px;
+    box-shadow: 0 10px 28px #29403633;
+}
+.toc button { text-align: left; }
+.toc button[aria-current="page"] { background: var(--mint); }
+[hidden] { display: none !important; }
+@media print { .nav, .show-nav, .toc, .demo-steps, .action-row { display: none !important; } }
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle, .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const button = document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.className = 'deck-ink-button';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        const anchor = stage.querySelector('[data-deck-ink-anchor]');
+        if (anchor) {
+            anchor.after(button);
+        } else {
+            button.classList.add('deck-ink-floating');
+            stage.append(button);
+        }
+
+        stage.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<main class="deck-viewport" aria-label="奇与偶的应用课堂课件">
+<div class="deck-stage" style="--deck-ink-toolbar-bottom: 101px; --deck-ink-z: 115;">
+<!-- 第 1 页：奇与偶的应用 -->
+<section class="slide cover active" data-title="奇与偶的应用">
+<div class="slide-body">
+<div class="cover-copy">
+<p class="ribbon">二年级数学 · 第 2 讲</p>
+<h1>奇与偶<br>的应用</h1>
+<p class="subtitle">两个两个找朋友</p>
+</div>
+<div class="cover-art" aria-hidden="true">
+<div class="cover-card mint"><b>偶数</b><strong>6</strong><div class="dots" data-pairs="3,0"></div></div>
+<div class="cover-card peach"><b>奇数</b><strong>5</strong><div class="dots" data-pairs="2,1"></div></div>
+</div>
+</div>
+</section>
+
+<!-- 第 2 页：今天学什么？ -->
+<section class="slide " data-title="今天学什么？">
+<header class="slide-head"><p>学习目标</p><h2>今天学什么？</h2></header>
+<div class="slide-body">
+<div class="goals">
+<div><b>看个位</b><p>会分辨一个数是奇数还是偶数。</p></div>
+<div><b>看加减</b><p>会判断两数相加减的结果是奇数还是偶数。</p></div>
+<div><b>找规律</b><p>会判断最多四个数的加减，并用奇偶解决简单问题。</p></div>
+</div>
+</div>
+</section>
+
+<!-- 第 3 页：两个两个配一配 -->
+<section class="slide " data-title="两个两个配一配">
+<header class="slide-head"><p>认识奇偶</p><h2>两个两个配一配</h2></header>
+<div class="slide-body">
+<div class="split">
+<div class="card peach"><h3>5 颗纽扣</h3><div class="dots" data-pairs="2,1"></div>
+<p>两颗一组，还剩 1 颗。</p><strong class="odd">5 是奇数</strong></div>
+<div class="card mint"><h3>6 颗纽扣</h3><div class="dots" data-pairs="3,0"></div>
+<p>两颗一组，正好分完。</p><strong class="even">6 是偶数</strong></div>
+</div>
+</div>
+</section>
+
+<!-- 第 4 页：只看个位，就能分奇偶 -->
+<section class="slide " data-title="只看个位，就能分奇偶">
+<header class="slide-head"><p>认识奇偶</p><h2>只看个位，就能分奇偶</h2></header>
+<div class="slide-body">
+<p class="lead">每个十都能两两配完，只需要看个位还剩几个一。</p>
+<div class="digit-rows">
+<div class="digit-row peach"><b>奇数</b><div>1　3　5　7　9</div><span>例如 2<strong>7</strong></span></div>
+<div class="digit-row mint"><b>偶数</b><div>0　2　4　6　8</div><span>例如 3<strong>0</strong></span></div>
+</div>
+<p class="footnote">0 也是偶数。</p>
+</div>
+</section>
+
+<!-- 第 5 页：奇数＋奇数，结果是什么？ -->
+<section class="slide " data-title="奇数＋奇数，结果是什么？">
+<header class="slide-head"><p>两个数相加</p><h2>奇数＋奇数，结果是什么？</h2></header>
+<div class="slide-body">
+<div class="equation-cards">
+<div class="card peach"><h3>3</h3><div class="dots" data-pairs="1,1"></div></div>
+<b class="sign">＋</b>
+<div class="card peach"><h3>5</h3><div class="dots" data-pairs="2,1"></div></div>
+<b class="sign">＝</b>
+<div class="card mint result"><h3>8</h3><div class="dots" data-pairs="4,0"></div></div>
+</div>
+<p class="lead">两边各剩 1 颗，合在一起又配成一对。</p>
+<div class="takeaway">奇数＋奇数＝<strong class="even">偶数</strong></div>
+</div>
+</section>
+
+<!-- 第 6 页：加法还会遇到这两种 -->
+<section class="slide " data-title="加法还会遇到这两种">
+<header class="slide-head"><p>两个数相加</p><h2>加法还会遇到这两种</h2></header>
+<div class="slide-body">
+<div class="split operation">
+<div class="card mint"><h3>偶数＋偶数</h3><div class="math">4 ＋ 6 ＝ 10</div>
+<p>两边都能配完。</p><strong class="even">结果是偶数</strong></div>
+<div class="card peach"><h3>奇数＋偶数</h3><div class="math">5 ＋ 4 ＝ 9</div>
+<p>合起来还剩 1 个。</p><strong class="odd">结果是奇数</strong></div>
+</div>
+<p class="footnote">把两个加数换个位置，结果的奇偶性一样。</p>
+</div>
+</section>
+
+<!-- 第 7 页：减法也看两数的奇偶 -->
+<section class="slide " data-title="减法也看两数的奇偶">
+<header class="slide-head"><p>两个数相减</p><h2>减法也看两数的奇偶</h2></header>
+<div class="slide-body">
+<div class="rule-list">
+<div><b>奇数 − 奇数</b><span>9 − 3 ＝ 6</span><strong class="even">偶数</strong></div>
+<div><b>偶数 − 偶数</b><span>8 − 2 ＝ 6</span><strong class="even">偶数</strong></div>
+<div><b>奇数 − 偶数</b><span>9 − 4 ＝ 5</span><strong class="odd">奇数</strong></div>
+<div><b>偶数 − 奇数</b><span>8 − 3 ＝ 5</span><strong class="odd">奇数</strong></div>
+</div>
+<div class="takeaway">同奇同偶，差是<strong class="even">偶数</strong>。一奇一偶，差是<strong class="odd">奇数</strong>。</div>
+</div>
+</section>
+
+<!-- 第 8 页：两个两个判 -->
+<section class="slide " data-title="两个两个判">
+<header class="slide-head"><p>三个数和四个数</p><h2>两个两个判</h2></header>
+<div class="slide-body">
+<div class="split operation">
+<div class="card mint"><h3>先看 3 个数</h3><div class="math">3 ＋ 5 ＋ 4</div>
+<p><b>3 ＋ 5</b> 得偶数。</p><p>再加 <b>4</b>，仍是偶数。</p></div>
+<div class="card peach"><h3>再看 4 个数</h3><div class="math">9 − 3 ＋ 4 − 1</div>
+<p><b>9 − 3</b> 得偶数，加 <b>4</b> 还是偶数。</p><p>再减 <b>1</b>，变成奇数。</p></div>
+</div>
+<div class="takeaway">从左到右，每次只判断两个数。</div>
+</div>
+</section>
+
+<!-- 第 9 页：奇偶规律填一填 -->
+<section class="slide " data-title="奇偶规律填一填">
+<header class="slide-head"><p>课堂练习 1</p><h2>奇偶规律填一填</h2></header>
+<div class="slide-body">
+<div class="practice-wide fill">
+<div class="fill-class">
+<p>奇数的个位是 <span class="blank" data-fill="1、3、5、7、9"></span></p>
+<p>偶数的个位是 <span class="blank" data-fill="0、2、4、6、8"></span></p>
+</div>
+<div class="fill-grid">
+<p>奇数 ＋ 奇数 ＝ <span class="blank" data-fill="偶"></span>数</p>
+<p>偶数 ＋ 偶数 ＝ <span class="blank" data-fill="偶"></span>数</p>
+<p>奇数 ＋ 偶数 ＝ <span class="blank" data-fill="奇"></span>数</p>
+<p>奇数 − 奇数 ＝ <span class="blank" data-fill="偶"></span>数</p>
+<p>偶数 − 偶数 ＝ <span class="blank" data-fill="偶"></span>数</p>
+<p>奇数 − 偶数 ＝ <span class="blank" data-fill="奇"></span>数</p>
+</div>
+<div class="action-row"><button data-act="fill">揭晓答案</button></div>
+</div>
+</div>
+</section>
+
+<!-- 第 10 页：小狗换座位 -->
+<section class="slide " data-title="小狗换座位">
+<header class="slide-head"><p>课堂练习 2</p><h2>小狗换座位</h2></header>
+<div class="slide-body">
+<p class="prompt">小狗开始坐在 1 号座位，每次都换到相邻的座位。换了 9 次后，
+小狗在几号座位？</p>
+<div class="practice-body" data-demo="dog">
+<div class="demo">
+<div class="track" aria-label="三个相邻座位">
+<div class="spot peach"><i data-player>🐶</i><b>1 号</b></div><span>⇄</span>
+<div class="spot mint"><i></i><b>2 号</b></div><span>⇄</span>
+<div class="spot peach"><i></i><b>3 号</b></div></div>
+<div class="demo-steps">
+<button data-act="step">换一次</button><button data-act="reset">重来</button>
+<output aria-live="polite">已换 0 次</output>
+</div></div>
+<div class="question" data-correct="2" data-hint="每换一次，座位号的奇偶就变一次。"
+data-reason="起点是奇数座位，换奇数次后到偶数座位。只有 2 号是偶数。">
+<div class="choices"><button data-act="choose" data-value="1">1 号</button>
+<button data-act="choose" data-value="2">2 号</button>
+<button data-act="choose" data-value="3">3 号</button></div>
+<div class="action-row"><button data-act="reason">揭晓理由</button></div>
+<p class="feedback" aria-live="polite"></p></div>
+</div>
+</div>
+</section>
+
+<!-- 第 11 页：小动物传气球 -->
+<section class="slide " data-title="小动物传气球">
+<header class="slide-head"><p>课堂练习 3</p><h2>小动物传气球</h2></header>
+<div class="slide-body">
+<p class="prompt">灰鼠贝贝、恐龙维维和小象佳佳排成一排，每次只传给相邻的伙伴。
+气球一开始在恐龙维维手中，传了 10 次后，气球在谁手里？</p>
+<div class="practice-body" data-demo="balloon">
+<div class="demo">
+<div class="track animals" aria-label="灰鼠、恐龙和小象从左到右排列">
+<div class="spot peach"><i></i><span>🐭</span><b>贝贝</b></div><span>⇄</span>
+<div class="spot mint"><i data-player>🎈</i><span>🦖</span><b>维维</b></div><span>⇄</span>
+<div class="spot peach"><i></i><span>🐘</span><b>佳佳</b></div></div>
+<div class="demo-steps">
+<button data-act="step">传一次</button><button data-act="reset">重来</button>
+<output aria-live="polite">已传 0 次</output>
+</div></div>
+<div class="question" data-correct="维维" data-hint="从中间出发，传两次会回到哪里？"
+data-reason="传 1 次到两边，传 2 次回到中间。10 是偶数，气球在中间的恐龙维维手里。">
+<div class="choices"><button data-act="choose" data-value="贝贝">贝贝</button>
+<button data-act="choose" data-value="维维">维维</button>
+<button data-act="choose" data-value="佳佳">佳佳</button></div>
+<div class="action-row"><button data-act="reason">揭晓理由</button></div>
+<p class="feedback" aria-live="polite"></p></div>
+</div>
+</div>
+</section>
+
+<!-- 第 12 页：猜一猜页码和 -->
+<section class="slide " data-title="猜一猜页码和">
+<header class="slide-head"><p>课堂练习 4</p><h2>猜一猜页码和</h2></header>
+<div class="slide-body">
+<div class="dialogue">
+<blockquote>那你已经看了多少页了？看完借给我看看呗！</blockquote>
+<blockquote>我刚随便看了 3 张！你要是知道我这 3 张上的页码之和是奇数还是偶数，
+我就先让你看！</blockquote></div>
+<p class="prompt short">约定每张纸的正反两面都印有页码，两面都算。</p>
+<div class="practice-body page-problem">
+<div class="paper-set" aria-label="每张纸有正面和反面">
+<div class="paper"><b>第 1 张</b><span>正面 / 反面</span></div>
+<div class="paper"><b>第 2 张</b><span>正面 / 反面</span></div>
+<div class="paper"><b>第 3 张</b><span>正面 / 反面</span></div>
+</div>
+<div class="question" data-correct="奇数" data-hint="同一张纸的两个页码，一奇一偶。"
+data-reason="每张的页码和是奇数。把三张的和各看成一个数，奇＋奇＋奇，结果是奇数。">
+<div class="choices"><button data-act="choose" data-value="奇数">奇数</button>
+<button data-act="choose" data-value="偶数">偶数</button></div>
+<div class="action-row"><button data-act="reason">揭晓理由</button></div>
+<p class="feedback" aria-live="polite"></p></div>
+</div>
+</div>
+</section>
+
+<!-- 第 13 页：今天记住这三件事 -->
+<section class="slide " data-title="今天记住这三件事">
+<header class="slide-head"><p>课堂小结</p><h2>今天记住这三件事</h2></header>
+<div class="slide-body">
+<div class="goals">
+<div><b>看个位</b><p>1、3、5、7、9 是奇数的个位。0、2、4、6、8 是偶数的个位。</p></div>
+<div><b>判加减</b><p>同奇同偶，和与差都是偶数。一奇一偶，和与差都是奇数。</p></div>
+<div><b>看步数</b><p>每次在奇、偶间切换时，走奇数次会变，走偶数次不变。</p></div>
+</div>
+</div>
+</section>
+<nav class="nav" aria-label="课件控制">
+<button data-nav="prev">← 上一页</button>
+<output class="nav-counter" aria-label="页数"></output>
+<button data-nav="next">下一页 →</button>
+<button data-nav="toc" data-deck-ink-anchor aria-controls="toc" aria-expanded="false">目录</button>
+<button data-nav="fullscreen" title="也可按 F">全屏</button>
+<button data-nav="hide" title="也可按 H">隐藏</button>
+</nav>
+<button data-nav="show" class="show-nav" title="也可按 H" hidden>显示工具栏</button>
+<div id="toc" class="toc" aria-label="课件目录" hidden></div>
+</div>
+</main>
+<script>
+
+const stage = document.querySelector('.deck-stage');
+const pages = Array.from(stage.querySelectorAll('.slide'));
+const nav = stage.querySelector('.nav');
+const menu = stage.querySelector('.toc');
+const counter = nav.querySelector('.nav-counter');
+const showNav = stage.querySelector('.show-nav');
+const designWidth = 1920;
+const designHeight = 1080;
+const demos = {
+    dog: { path: [0, 1, 2, 1], total: 9, verb: '换' },
+    balloon: { path: [1, 0, 1, 2], total: 10, verb: '传' },
+};
+let current = 0;
+
+function refit() {
+    const scale = Math.min(innerWidth / designWidth, innerHeight / designHeight);
+    const x = (innerWidth - designWidth * scale) / 2;
+    const y = (innerHeight - designHeight * scale) / 2;
+    stage.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + scale + ')';
+}
+
+function getNav(action) {
+    return nav.querySelector('[data-nav="' + action + '"]');
+}
+
+function toggleMenu(open) {
+    menu.hidden = !open;
+    getNav('toc').setAttribute('aria-expanded', String(open));
+}
+
+function show(index) {
+    current = Math.max(0, Math.min(pages.length - 1, index));
+    pages.forEach((page, i) => {
+        page.classList.toggle('active', i === current);
+        page.inert = i !== current;
+    });
+    Array.from(menu.children).forEach((btn, i) => {
+        btn.setAttribute('aria-current', i === current ? 'page' : 'false');
+    });
+    counter.value = (current + 1) + ' / ' + pages.length;
+    getNav('prev').disabled = current === 0;
+    getNav('next').disabled = current === pages.length - 1;
+    toggleMenu(false);
+}
+
+function setNavHidden(hidden) {
+    nav.hidden = hidden;
+    showNav.hidden = !hidden;
+    toggleMenu(false);
+}
+
+async function toggleFullscreen() {
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else {
+            await document.documentElement.requestFullscreen();
+        }
+    } catch {
+        counter.title = '可用浏览器的 F11 全屏';
+    }
+}
+
+function updateDemo(demo, reset) {
+    const { path, total, verb } = demos[demo.dataset.demo];
+    const step = reset ? 0 : Math.min(total, Number(demo.dataset.step || 0) + 1);
+    const spots = demo.querySelectorAll('.spot i');
+    const marker = demo.dataset.demo === 'dog' ? '🐶' : '🎈';
+    demo.dataset.step = String(step);
+    spots.forEach((spot, i) => {
+        spot.textContent = i === path[step % path.length] ? marker : '';
+    });
+    demo.querySelector('output').value = '已' + verb + ' ' + step + ' 次';
+    demo.querySelector('[data-act="step"]').disabled = step === total;
+}
+
+function showAnswer(question, chosen) {
+    const feedback = question.querySelector('.feedback');
+    const correct = chosen === undefined || chosen === question.dataset.correct;
+    question.querySelectorAll('[data-value]').forEach(btn => {
+        const match = btn.dataset.value === question.dataset.correct;
+        btn.classList.toggle('correct', correct && match);
+        btn.classList.toggle('incorrect', !correct && btn.dataset.value === chosen);
+    });
+    feedback.classList.toggle('hint', !correct);
+    feedback.textContent = correct ? question.dataset.reason : '再想想。' + question.dataset.hint;
+}
+
+stage.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const action = button.dataset.nav;
+    const lessonAction = button.dataset.act;
+    if (action === 'prev') show(current - 1);
+    if (action === 'next') show(current + 1);
+    if (action === 'toc') toggleMenu(menu.hidden);
+    if (action === 'jump') show(Number(button.dataset.index));
+    if (action === 'hide') setNavHidden(true);
+    if (action === 'show') setNavHidden(false);
+    if (action === 'fullscreen') toggleFullscreen();
+    if (lessonAction === 'step' || lessonAction === 'reset') {
+        updateDemo(button.closest('[data-demo]'), lessonAction === 'reset');
+    }
+    if (lessonAction === 'choose' || lessonAction === 'reason') {
+        showAnswer(button.closest('.question'), button.dataset.value);
+    }
+    if (lessonAction === 'fill') {
+        const reveal = button.textContent === '揭晓答案';
+        button.closest('.fill').querySelectorAll('.blank').forEach(blank => {
+            blank.textContent = reveal ? blank.dataset.fill : '';
+        });
+        button.textContent = reveal ? '收起答案' : '揭晓答案';
+    }
+});
+
+document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+    const { key, target } = event;
+    if (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
+    if (key === 'ArrowRight' || key === 'PageDown') {
+        event.preventDefault();
+        show(current + 1);
+    }
+    if (key === 'ArrowLeft' || key === 'PageUp') {
+        event.preventDefault();
+        show(current - 1);
+    }
+    if (key === 'Home') show(0);
+    if (key === 'End') show(pages.length - 1);
+    if (key.toLowerCase() === 'f') toggleFullscreen();
+    if (key.toLowerCase() === 'h') setNavHidden(!nav.hidden);
+    if (key === 'Escape') toggleMenu(false);
+});
+
+pages.forEach((page, i) => {
+    const link = document.createElement('button');
+    link.dataset.nav = 'jump';
+    link.dataset.index = String(i);
+    link.textContent = (i + 1) + '　' + page.dataset.title;
+    menu.append(link);
+});
+
+document.querySelectorAll('[data-pairs]').forEach(group => {
+    const [pairs, singles] = group.dataset.pairs.split(',').map(Number);
+    const pair = '<span class="pair"><i></i><i></i></span>';
+    const single = '<span class="single"></span>';
+    group.innerHTML = pair.repeat(pairs) + single.repeat(singles);
+    group.setAttribute('role', 'img');
+    group.setAttribute('aria-label', pairs + ' 对' + (singles ? '，另有 1 个' : ''));
+});
+
+document.addEventListener('fullscreenchange', refit);
+window.addEventListener('resize', refit);
+refit();
+show(0);
+
+</script>
+</body>
+</html>

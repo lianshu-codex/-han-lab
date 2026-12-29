@@ -1,0 +1,6 @@
+Chapter Scrubber
+Author: Ruixen
+Source: https://ruixen.com/r/chapter-scrubber.json
+Discovery: https://21st.dev/@ruixen.ui/components/chapter-scrubber
+
+Distributed under the separate redistribution permission confirmed by the PODIE operator on 2026-10-01. Original files and comments are retained in originals/. Import paths are scoped for independent installation; the authored demo is included. Third-party assets retain their authors' rights.

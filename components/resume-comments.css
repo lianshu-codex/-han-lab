@@ -1,0 +1,49 @@
+.resume-comments {
+  max-width: 44rem;
+  margin: clamp(1rem, 4vw, 2.5rem) auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 6rem;
+}
+.resume-comments h2 {
+  margin-bottom: .75rem;
+  color: var(--ink);
+  font-size: clamp(1.125rem, 3vw, 1.4rem);
+  font-weight: 700;
+}
+.resume-comment-list, .resume-comment-form {
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+  background: color-mix(in srgb, var(--surface) 48%, transparent);
+}
+.resume-comment-list {
+  min-height: 9rem;
+  max-height: 19rem;
+  padding: .85rem 1rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.resume-comment-list > p, .resume-comment-meta time { color: var(--muted); }
+.resume-comment-list > p button { margin-inline-start: .35rem; cursor: pointer; }
+.resume-comment-list li { padding-block: .65rem; }
+.resume-comment-list li + li { border-top: 1px solid var(--line); }
+.resume-comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .6rem; font-size: .82rem; }
+.resume-comment-list li p { margin-top: .2rem; white-space: pre-wrap; }
+.resume-comment-reaction { font-size: 1.3rem; }
+.resume-comment-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: .55rem;
+}
+.resume-comment-form:focus-within, .resume-comment-list:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.resume-comment-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .8rem;
+  color: var(--ink);
+  background: transparent;
+  outline: none;
+}
+.resume-comment-form button { padding-inline: .8rem; color: var(--link); font-weight: 650; cursor: pointer; }
+.resume-comment-form button:disabled { opacity: .55; cursor: default; }
+.resume-comment-error { margin-top: .4rem; color: var(--accent); font-size: .9rem; }

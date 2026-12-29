@@ -74,7 +74,7 @@ function resolveCssColor(css: string, fallback: number): number {
   return (r << 16) | (g << 8) | b;
 }
 
-export const StarfieldBackground: React.FC = () => {
+export const StarfieldBackground: React.FC<{ adaptive?: boolean }> = ({ adaptive = false }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
 
@@ -99,7 +99,9 @@ export const StarfieldBackground: React.FC = () => {
 
         let w = window.innerWidth;
         let h = window.innerHeight;
-        let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        let quality = 1;
+        const renderRatio = () => Math.min(window.devicePixelRatio || 1, 1.5) * quality;
+        let dpr = renderRatio();
 
         // alpha:true keeps the canvas transparent in the brief window before the first
         // frame renders, so the page bg shows through instead of WebGL's opaque-black
@@ -108,7 +110,7 @@ export const StarfieldBackground: React.FC = () => {
         // the first painted frames themselves ramping up from dark.)
         const renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: true,
+          antialias: !adaptive,
           alpha: true,
         });
         renderer.setPixelRatio(dpr);
@@ -280,7 +282,7 @@ export const StarfieldBackground: React.FC = () => {
           mouse.x += (mouse.tx - mouse.x) * 0.05;
           mouse.y += (mouse.ty - mouse.y) * 0.05;
 
-          const speed = WARP_SPEED * 2.4;
+          const speed = WARP_SPEED * (adaptive ? 4.8 : 2.4);
           const arr = geo.attributes.position.array as Float32Array;
           for (let i = 2; i < arr.length; i += 3) {
             arr[i] += speed;
@@ -317,22 +319,51 @@ export const StarfieldBackground: React.FC = () => {
           renderer.render(postScene, postCam);
         };
 
-        const loop = () => {
+        // Only the home page shares its frame budget with animated paper cutouts.
+        // Keep the background cadence stable across 60/90/120 Hz displays.
+        const interval = 1000 / 30;
+        let next = 0;
+        let sampleStart = 0;
+        let rendered = 0;
+        const loop = (now: number) => {
           if (disposed) return;
-          // ponytail: skip work when the tab is hidden — no point animating an unseen background
-          if (!document.hidden) frame();
+          if (!document.hidden && (!adaptive || now + 1 >= next)) {
+            if (adaptive) {
+              if (!next || now - next > 250) {
+                next = sampleStart = now;
+                rendered = 0;
+              }
+              next += interval * Math.max(1, Math.floor((now + 1 - next) / interval) + 1);
+              // Back off only after sustained misses. Never rescale the page or SVGs.
+              const elapsed = now - sampleStart;
+              if (elapsed >= 900) {
+                const fps = rendered * 1000 / elapsed;
+                if (fps < 29 && quality > .35) {
+                  quality = Math.max(.35, quality * Math.min(.75, Math.sqrt(fps / 60)));
+                  onResize();
+                }
+                rendered = 0;
+                sampleStart = now;
+              }
+              rendered++;
+            }
+            frame();
+          }
           raf = requestAnimationFrame(loop);
         };
 
         const onResize = () => {
           w = window.innerWidth;
           h = window.innerHeight;
-          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          dpr = renderRatio();
           renderer.setPixelRatio(dpr);
           renderer.setSize(w, h, false);
           camera.aspect = w / h;
           camera.updateProjectionMatrix();
           rt.setSize(Math.floor(w * dpr), Math.floor(h * dpr));
+          renderer.setRenderTarget(rt);
+          renderer.clear();
+          renderer.setRenderTarget(null);
           mat.uniforms.uPixelRatio.value = dpr;
           mat.uniforms.uAspect.value = w / h;
           if (reduced) frame();
@@ -378,7 +409,7 @@ export const StarfieldBackground: React.FC = () => {
       cancelAnimationFrame(raf);
       cleanups.forEach((c) => c());
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, adaptive]);
 
   // key on the theme so a toggle remounts a pristine canvas — the new renderer
   // never reuses the disposed renderer's WebGL context. The scrim sits above the

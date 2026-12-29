@@ -1,0 +1,1318 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="template-source" content="beautiful-html-templates/pin-and-paper"><title>第9课 设未知数与等量关系 纸页蓝墨</title><style>/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+:root {
+  --paper:    #EFE56A;
+  --paper-2:  #F5ECA0;
+  --paper-3:  #E8D85A;
+  --cream:    #F8F1D6;
+  --kraft:    #C9A66B;
+  --ink:      #1F3A8A;
+  --ink-soft: #2D4FB8;
+  --ink-line: #3457C4;
+  --black:    #0E1430;
+  --red:      #C2342B;
+  --olive:    #6B7A2E;
+  --orange:   #D8702A;
+}
+
+html, body { margin:0; padding:0; background:#1a1a1a; }
+body { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif; color: var(--ink); }
+deck-stage { background: #1a1a1a; }
+
+section.slide {
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(255,255,255,.18), transparent 60%),
+    radial-gradient(140% 100% at 80% 95%, rgba(0,0,0,.05), transparent 55%),
+    var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+  position: relative;
+}
+section.slide.cream { background:
+    radial-gradient(120% 90% at 20% 10%, rgba(255,255,255,.5), transparent 60%),
+    var(--cream); }
+section.slide.deep  { background:
+    radial-gradient(120% 90% at 30% 10%, rgba(255,255,255,.18), transparent 60%),
+    var(--paper-3); }
+section.slide.ink {
+  background:
+    radial-gradient(120% 90% at 20% 10%, rgba(255,255,255,.06), transparent 60%),
+    var(--ink);
+  color: var(--paper);
+}
+
+/* paper grain */
+section.slide::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  opacity: .35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.2  0 0 0 .25 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+section.slide.ink::before { opacity: .25; mix-blend-mode: screen; }
+
+/* chrome */
+.top {
+  position: absolute; top: 44px; left: 64px; right: 64px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-weight: 500; font-size: 18px;
+  letter-spacing: .12em; text-transform: uppercase; line-height: 1;
+}
+.top .lockup { display: flex; align-items: center; gap: 14px; }
+.top .lockup svg { width: 32px; height: 16px; }
+.top .meta { display: flex; gap: 36px; opacity: .7; }
+section.slide.ink .top { color: var(--paper); }
+
+.footer {
+  position: absolute; left: 64px; right: 64px; bottom: 36px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: "DM Mono", ui-monospace, monospace;
+  font-weight: 500; font-size: 15px;
+  letter-spacing: .14em; text-transform: uppercase;
+  opacity: .65;
+}
+section.slide.ink .footer { color: var(--paper); opacity: .75; }
+
+.scribble {
+  font-family: "Caveat", cursive;
+  color: var(--ink);
+  line-height: 1.05;
+}
+
+.stamp {
+  display: inline-block;
+  border: 3px solid var(--red);
+  color: var(--red);
+  padding: 6px 16px;
+  font-family: "DM Mono", monospace;
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+}
+
+/* ============ 01 COVER ============ */
+.s-cover { padding: 0; }
+.s-cover .stage {
+  position: absolute; inset: 0;
+  padding: 110px 64px 80px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 24px;
+  z-index: 2;
+}
+.s-cover .super {
+  font-family: "DM Mono", monospace;
+  font-weight: 500;
+  font-size: 18px; letter-spacing: .22em; text-transform: uppercase;
+  opacity: .85;
+}
+.s-cover h1 {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 700;
+  font-size: 196px;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  color: var(--ink);
+  margin: 0;
+  align-self: center;
+  max-width: 14ch;
+}
+.s-cover .pin-1 {
+  position: absolute; top: 130px; right: 80px;
+  width: 420px; transform: rotate(-8deg);
+  color: var(--ink); z-index: 1;
+}
+.s-cover .pin-2 {
+  position: absolute; bottom: 200px; right: 140px;
+  width: 360px; transform: rotate(14deg);
+  color: var(--ink); z-index: 1;
+}
+.s-cover .handwritten {
+  position: absolute;
+  right: 80px; bottom: 360px;
+  font-family: "Caveat", cursive;
+  font-size: 38px;
+  line-height: 1.1;
+  color: var(--ink);
+  transform: rotate(-3deg);
+  transform-origin: right bottom;
+  text-align: right;
+  z-index: 3;
+}
+.s-cover .handwritten .underline {
+  border-bottom: 2px solid var(--ink);
+}
+.s-cover .row {
+  display: flex; align-items: end; justify-content: space-between;
+  gap: 32px;
+}
+.s-cover .row .who {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .18em; text-transform: uppercase;
+}
+.s-cover .row .who small {
+  display: block; opacity: .7; margin-top: 6px; letter-spacing: .14em;
+}
+.s-cover .row .date {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .18em; text-transform: uppercase;
+  text-align: right;
+}
+
+/* ============ 02 AGENDA ============ */
+.s-agenda h2 {
+  position: absolute; left: 64px; top: 110px;
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 96px; line-height: 1.05; letter-spacing: -.03em;
+  margin: 0; color: var(--ink);
+}
+.s-agenda .list {
+  position: absolute; left: 64px; right: 64px; top: 340px; bottom: 100px;
+  display: flex; flex-direction: column;
+}
+.s-agenda .row {
+  display: grid;
+  grid-template-columns: 90px 1fr 140px 240px;
+  align-items: center;
+  gap: 32px;
+  padding: 22px 0;
+  border-bottom: 1.5px dashed rgba(31,58,138,.45);
+}
+.s-agenda .row:last-child { border-bottom: 0; }
+.s-agenda .row .num {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 22px; letter-spacing: .14em;
+}
+.s-agenda .row .lab {
+  font-family: "Space Grotesk", sans-serif; font-weight: 600;
+  font-size: 44px; letter-spacing: -.02em; line-height: 1;
+}
+.s-agenda .row .pin {
+  width: 120px; height: 28px; color: var(--ink);
+  transform: rotate(-3deg);
+}
+.s-agenda .row .meta {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 15px; letter-spacing: .14em; text-transform: uppercase;
+  opacity: .7; text-align: right;
+}
+
+/* ============ 03 NOTECARDS ============ */
+.s-notes .head { position: absolute; left: 64px; right: 64px; top: 110px; }
+.s-notes h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 84px; line-height: 1.05; letter-spacing: -.03em; margin: 0;
+}
+.s-notes .sub {
+  margin-top: 14px;
+  font-size: 22px; line-height: 1.45; max-width: 60ch; opacity: .85;
+}
+.s-notes .grid {
+  position: absolute; left: 64px; right: 64px; top: 430px; bottom: 100px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+}
+.s-notes .card {
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 36px 28px 28px;
+  display: flex; flex-direction: column;
+  position: relative;
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+.s-notes .card.alt  { background: var(--paper-2); }
+.s-notes .card.alt2 { background: #FBE6A4; transform: rotate(.6deg); }
+.s-notes .card .pin {
+  position: absolute; top: -16px; left: 28px;
+  width: 110px; height: 32px;
+  color: var(--ink);
+  transform: rotate(-10deg);
+}
+.s-notes .card .num {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .2em; text-transform: uppercase;
+  opacity: .65; margin-top: 8px;
+}
+.s-notes .card h3 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 38px; line-height: 1.02; letter-spacing: -.02em;
+  margin: 14px 0 16px;
+}
+.s-notes .card p { font-size: 20px; line-height: 1.45; margin: 0; }
+.s-notes .card .scribble {
+  margin-top: auto; padding-top: 18px;
+  font-size: 32px; line-height: 1.05;
+  transform: rotate(-1.5deg);
+  transform-origin: left;
+}
+.s-notes .card .scribble .underline { border-bottom: 2px solid var(--ink); }
+
+/* ============ 04 SECTION DIVIDER (ink) ============ */
+.s-sec { padding: 0; }
+.s-sec .marker {
+  position: absolute; left: 64px; top: 110px;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--paper); opacity: .8;
+}
+.s-sec .label {
+  position: absolute; right: 64px; top: 110px;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--paper); opacity: .8; text-align: right;
+}
+.s-sec h2 {
+  position: absolute;
+  left: 64px; right: 480px; bottom: 180px;
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 168px; line-height: 1.05; letter-spacing: -.04em;
+  color: var(--paper); margin: 0;
+}
+.s-sec .pin-big {
+  position: absolute; right: 64px; top: 280px;
+  width: 640px; color: var(--paper);
+  transform: rotate(-14deg); opacity: .85;
+}
+.s-sec .scribble {
+  position: absolute; left: 64px; bottom: 90px;
+  font-size: 36px; color: var(--paper); opacity: .9;
+  transform: rotate(-2deg);
+}
+
+/* ============ 05 NOTICE (text-dense) ============ */
+.s-notice .head {
+  position: absolute; left: 64px; right: 64px; top: 110px;
+  display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: start;
+}
+.s-notice .head .pre {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .2em; text-transform: uppercase;
+  border-right: 2px solid var(--ink);
+  padding-right: 28px; padding-top: 14px;
+  white-space: nowrap;
+}
+.s-notice .head h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 50px; line-height: 1.05; letter-spacing: -.02em; margin: 0;
+}
+.s-notice .grid {
+  position: absolute; left: 64px; right: 64px; top: 320px; bottom: 90px;
+  display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 28px;
+}
+.s-notice .col {
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 28px 28px 24px;
+  display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 4px 5px 0 0 var(--ink);
+}
+.s-notice .col.b { background: var(--paper-2); }
+.s-notice .col h3 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 28px; letter-spacing: -.01em;
+  border-bottom: 1.5px solid var(--ink); padding-bottom: 12px; margin: 0;
+}
+.s-notice .col .meta {
+  font-family: "Caveat", cursive; font-weight: 600;
+  font-size: 38px; line-height: 1.05;
+}
+.s-notice .col p { font-size: 19px; line-height: 1.5; margin: 0; }
+.s-notice .col ul { margin: 0; padding-left: 20px; font-size: 19px; line-height: 1.45; }
+.s-notice .col ul li { margin-bottom: 8px; }
+.s-notice .col .src {
+  margin-top: auto;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+  border-top: 1px dashed rgba(31,58,138,.45); padding-top: 10px; opacity: .75;
+}
+
+/* ============ 06 CHART ============ */
+.s-chart { padding: 0; }
+.s-chart .left {
+  position: absolute; left: 64px; top: 200px; bottom: 110px; width: 600px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+.s-chart .left h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 110px; line-height: 1.05; letter-spacing: -.035em; margin: 0;
+  color: var(--paper);
+}
+.s-chart .left p { font-size: 21px; line-height: 1.5; color: var(--paper); opacity: .85; max-width: 36ch; }
+.s-chart .left .legend { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+.s-chart .left .legend .li {
+  display: flex; align-items: center; gap: 14px;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: var(--paper);
+}
+.s-chart .left .legend .li i { width: 32px; height: 4px; }
+.s-chart .right {
+  position: absolute; right: 64px; top: 180px; bottom: 110px; left: 720px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 28px 32px 24px 76px;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 6px 7px 0 0 rgba(239,229,106,.25);
+}
+.s-chart .right .yhead {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+  margin-bottom: 8px; opacity: .7;
+}
+.s-chart .plot { flex: 1; min-height: 0; position: relative;
+  border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); }
+.s-chart .plot .gline { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(31,58,138,.25); }
+.s-chart .plot .yticks {
+  position: absolute; left: -48px; top: 0; bottom: 0;
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-family: "DM Mono", monospace; font-weight: 500; font-size: 14px;
+}
+.s-chart .plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.s-chart .right .xticks {
+  display: flex; justify-content: space-between; padding-top: 8px;
+  font-family: "DM Mono", monospace; font-weight: 500; font-size: 14px; letter-spacing: .1em;
+}
+.s-chart .pin-deco {
+  position: absolute; top: 110px; right: 60px;
+  width: 240px; color: var(--paper);
+  transform: rotate(20deg); opacity: .35;
+}
+
+/* ============ 07 PROCESS (5 pinned cards) ============ */
+.s-process .head {
+  position: absolute; left: 64px; right: 64px; top: 110px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 40px;
+}
+.s-process .head h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 88px; line-height: 1.05; letter-spacing: -.035em; margin: 0;
+}
+.s-process .head .sub {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 19px; line-height: 1.5; max-width: 36ch; opacity: .85; margin-top: 12px;
+}
+.s-process .flow {
+  position: absolute; left: 64px; right: 64px; top: 460px; bottom: 200px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px;
+}
+.s-process .node {
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 32px 22px 22px;
+  display: flex; flex-direction: column; gap: 8px; position: relative;
+  box-shadow: 4px 5px 0 0 var(--ink);
+}
+.s-process .node.alt  { background: var(--paper-2); }
+.s-process .node.alt2 { background: #FBE6A4; }
+.s-process .node .pin {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(-6deg);
+  width: 96px; height: 28px; color: var(--ink);
+}
+.s-process .node .n {
+  font-family: "Caveat", cursive; font-weight: 700;
+  font-size: 70px; line-height: .9; color: var(--ink);
+}
+.s-process .node h3 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 28px; line-height: 1.05; letter-spacing: -.015em; margin: 0;
+}
+.s-process .node p { font-size: 18px; line-height: 1.4; margin: 0; }
+.s-process .node .arr {
+  position: absolute; right: -16px; top: 44%;
+  width: 28px; height: 28px; z-index: 2; color: var(--ink);
+}
+.s-process .node:last-child .arr { display: none; }
+.s-process .timeline {
+  position: absolute; left: 64px; right: 64px; bottom: 110px; height: 48px;
+  background: transparent;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .12em; text-transform: uppercase;
+}
+
+/* ============ 08 LEDGER (comparison) ============ */
+.s-matrix .head {
+  position: absolute; left: 64px; right: 64px; top: 110px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 40px;
+}
+.s-matrix .head h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 88px; line-height: 1.05; letter-spacing: -.035em; margin: 0;
+}
+.s-matrix .head .sub {
+  font-size: 19px; line-height: 1.5; max-width: 36ch; opacity: .85; margin-top: 12px;
+}
+.s-matrix .table {
+  position: absolute; left: 64px; right: 64px; top: 460px; bottom: 110px;
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  grid-auto-rows: 1fr; overflow: hidden;
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+.s-matrix .cell {
+  padding: 18px 22px; display: flex; align-items: center;
+  font-size: 21px; line-height: 1.35;
+  border-bottom: 1.5px solid rgba(31,58,138,.5);
+  border-right: 1.5px solid rgba(31,58,138,.5);
+}
+.s-matrix .cell:nth-child(4n) { border-right: 0; }
+.s-matrix .cell.last { border-bottom: 0; }
+.s-matrix .cell.head-row {
+  background: var(--ink); color: var(--paper);
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 22px; letter-spacing: -.005em;
+  border-right-color: rgba(239,229,106,.3);
+}
+.s-matrix .cell.row-label {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 24px; letter-spacing: -.01em;
+}
+.s-matrix .pill {
+  display: inline-block;
+  font-family: "Caveat", cursive; font-weight: 600;
+  font-size: 28px; line-height: 1;
+  padding: 4px 14px; border-radius: 999px;
+  border: 1.5px solid var(--ink);
+}
+.s-matrix .pill.yes  { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.s-matrix .pill.part { background: var(--paper-2); color: var(--ink); }
+.s-matrix .pill.no   {
+  background: transparent; color: var(--red); border-color: var(--red);
+  font-family: "DM Mono", monospace; font-weight: 500; font-size: 16px;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.s-matrix .pill.note { background: transparent; }
+
+/* ============ 09 STATS ============ */
+.s-stats .head {
+  position: absolute; left: 64px; right: 64px; top: 110px;
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 40px;
+}
+.s-stats .head h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 92px; line-height: 1.05; letter-spacing: -.035em; margin: 0;
+}
+.s-stats .head .sub {
+  font-size: 19px; line-height: 1.5; max-width: 36ch; opacity: .85; margin-top: 12px;
+}
+.s-stats .grid {
+  position: absolute; left: 64px; right: 64px; top: 460px; bottom: 110px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+}
+.s-stats .stat {
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 32px 30px;
+  display: flex; flex-direction: column; gap: 14px;
+  position: relative;
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+.s-stats .stat.alt  { background: var(--paper-2); }
+.s-stats .stat.alt2 { background: #FBE6A4; }
+.s-stats .stat .pin {
+  position: absolute; top: -14px; left: 32px;
+  width: 110px; height: 32px;
+  color: var(--ink);
+  transform: rotate(-8deg);
+}
+.s-stats .stat .big {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 168px; line-height: .85; letter-spacing: -.04em;
+  margin-top: 16px;
+}
+.s-stats .stat .big small {
+  font-family: "Caveat", cursive; font-weight: 700;
+  font-size: 60px; vertical-align: top; margin-left: 6px;
+}
+.s-stats .stat h3 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 26px; letter-spacing: -.015em;
+  margin: auto 0 0; line-height: 1.05;
+}
+.s-stats .stat p { font-size: 19px; line-height: 1.45; margin: 0; }
+
+/* ============ 10 QUOTE ============ */
+.s-quote { padding: 0; }
+.s-quote .panel {
+  position: absolute; left: 80px; right: 80px; top: 140px; bottom: 130px;
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 60px 80px;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 60px;
+  align-items: center;
+  box-shadow: 8px 9px 0 0 var(--ink);
+}
+.s-quote .panel .qmark {
+  font-family: "Caveat", cursive; font-weight: 700;
+  font-size: 360px; line-height: .8; color: var(--ink);
+  margin-top: -100px;
+}
+.s-quote .panel blockquote {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif; font-weight: 500;
+  font-size: 50px; line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -.02em;
+}
+.s-quote .panel .who {
+  margin-top: 32px;
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 18px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ink);
+}
+.s-quote .panel .who small {
+  display: block; font-weight: 500; font-size: 16px; opacity: .7; margin-top: 6px;
+}
+.s-quote .panel .pin {
+  position: absolute; top: -22px; left: 90px;
+  width: 160px; color: var(--ink);
+  transform: rotate(-12deg);
+}
+
+/* ============ 11 CTA ============ */
+.s-cta { padding: 0; }
+.s-cta .stage {
+  position: absolute; inset: 0;
+  padding: 110px 64px 90px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+}
+.s-cta .pane {
+  border-radius: 4px;
+  padding: 40px;
+  display: flex; flex-direction: column; gap: 20px;
+  position: relative;
+}
+.s-cta .pane.l {
+  background: var(--ink); color: var(--paper);
+  justify-content: space-between;
+}
+.s-cta .pane.r {
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  box-shadow: 5px 6px 0 0 var(--ink);
+}
+.s-cta .pane.l .super {
+  font-family: "DM Mono", monospace; font-weight: 500;
+  font-size: 16px; letter-spacing: .22em; text-transform: uppercase;
+  opacity: .8;
+}
+.s-cta .pane.l h2 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 130px; line-height: 1.05; letter-spacing: -.035em; margin: 0;
+}
+.s-cta .pane.l p { font-size: 21px; line-height: 1.5; opacity: .9; max-width: 30ch; }
+.s-cta .pane.l .pin {
+  position: absolute; bottom: 40px; right: 40px;
+  width: 220px; color: var(--paper); opacity: .9;
+  transform: rotate(-12deg);
+}
+.s-cta .pane.r h3 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 32px; letter-spacing: -.015em; margin: 0;
+}
+.s-cta .pane.r .step {
+  display: grid; grid-template-columns: 70px 1fr; gap: 14px; align-items: start;
+  padding: 12px 0;
+  border-top: 1.5px dashed rgba(31,58,138,.45);
+}
+.s-cta .pane.r .step:first-of-type { border-top: 0; }
+.s-cta .pane.r .step .n {
+  font-family: "Caveat", cursive; font-weight: 700;
+  font-size: 60px; line-height: .9; color: var(--ink);
+}
+.s-cta .pane.r .step h4 {
+  font-family: "Space Grotesk", sans-serif; font-weight: 700;
+  font-size: 22px; letter-spacing: -.005em; margin: 0 0 4px;
+}
+.s-cta .pane.r .step p { font-size: 18px; line-height: 1.4; margin: 0; }
+
+/* === Fixed classroom canvas: preserve the template while scaling the entire page === */
+* { box-sizing: border-box; }
+html { font-size:16px; }
+body { color:var(--text); font-family:var(--body-font); }
+.deck-stage { background:var(--page); }
+.deck-stage .slide { position:absolute; inset:0; width:1920px; height:1080px;
+  padding:0; display:flex; visibility:hidden; opacity:0; pointer-events:none;
+  transition:opacity 1.2s ease, visibility 0s 1.2s; }
+.deck-stage .slide.active { visibility:visible; opacity:1; pointer-events:auto;
+  z-index:2; transition:opacity 1.2s ease, visibility 0s; }
+.deck-stage .slide.leaving { visibility:visible; z-index:1; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:5px solid var(--accent); outline-offset:6px; }
+.lesson-head { position:absolute; top:76px; left:90px; right:90px; }
+.eyebrow { font-size:22px; font-weight:700; letter-spacing:3px; }
+.lesson-head h2 { margin:18px 0 0; font-family:var(--heading-font);
+  font-size:70px; line-height:1.2; letter-spacing:0; color:inherit; }
+.lesson-head .head-mark { float:right; font-size:24px; line-height:1.8; }
+.stem { margin:0; font-size:38px; line-height:1.65; font-weight:500; }
+.math { font-family:'Cambria Math','Times New Roman','Microsoft YaHei',serif; }
+.math i { font-family:'Cambria Math','Times New Roman',serif; }
+.question-sheet { position:absolute; left:90px; top:250px; width:755px; }
+.question-sheet .question-title { font-size:24px; margin:0 0 18px; font-weight:700; }
+.question-sheet .stem { font-size:40px; }
+.bar-diagram { margin-top:55px; font-size:30px; }
+.bar-row { display:flex; align-items:center; gap:22px; margin:27px 0; }
+.bar-label { width:85px; flex-shrink:0; }
+.units { display:flex; gap:5px; }
+.unit { width:146px; height:64px; border:3px solid var(--line);
+  background:var(--fill-a); display:grid; place-items:center; }
+.bar-row:last-child .unit { background:var(--fill-b); }
+.brace-note { font-size:27px; margin-left:106px; padding-top:12px; }
+.choice-sheet { position:absolute; left:925px; right:90px; top:258px; }
+.choice-question { font-size:33px; line-height:1.5; margin:0 0 22px; font-weight:700; }
+.choices { display:flex; flex-direction:column; gap:16px; }
+.choice { text-align:left; font-size:30px; font-weight:600; padding:21px 26px;
+  border:var(--panel-border); background:var(--card); border-radius:var(--round);
+  box-shadow:var(--panel-shadow); transition:background .2s,transform .2s; }
+.choice:hover { transform:translateX(5px); }
+.choice.chosen { background:var(--fill-a); }
+.feedback { min-height:99px; font-size:27px; line-height:1.55; margin:24px 0 0; }
+.choice-analysis { opacity:0; visibility:hidden; padding:22px 26px;
+  background:var(--fill-b); border:var(--panel-border); border-radius:var(--round);
+  font-size:32px; line-height:1.55; }
+.choice-analysis.shown { opacity:1; visibility:visible; }
+.choice-reset { margin-top:18px; }
+.action { border:var(--panel-border); background:var(--accent); font-size:27px;
+  border-radius:var(--button-round); padding:16px 26px; box-shadow:var(--small-shadow);
+  min-height:65px; font-weight:600; }
+.action.secondary { background:var(--card); }
+.lesson-footer { position:absolute; left:90px; right:90px; bottom:39px;
+  display:flex; justify-content:space-between; font-size:21px; letter-spacing:1px; }
+.age-slide .lesson-head { top:64px; }
+.age-slide .lesson-head h2 { font-size:65px; }
+.age-stem { position:absolute; left:90px; right:90px; top:216px; font-size:32px; line-height:1.6; }
+.age-stem p { margin:0; }
+.age-stem strong { font-weight:700; }
+.age-board { position:absolute; left:90px; right:90px; top:395px; }
+.age-table { border-collapse:separate; border-spacing:0; width:100%; table-layout:fixed;
+  border:var(--panel-border); border-radius:var(--round); overflow:hidden;
+  background:var(--card); box-shadow:var(--panel-shadow); text-align:center; }
+.age-table th,.age-table td { height:84px; padding:12px; font-size:34px;
+  border-right:2px solid var(--line); border-bottom:2px solid var(--line); }
+.age-table th { background:var(--fill-a); font-size:29px; font-weight:700; }
+.age-table th:first-child { width:210px; }
+.age-table tr:last-child td { border-bottom:0; }
+.age-table tr>*:last-child { border-right:0; }
+.age-table tbody td:first-child { font-size:29px; font-weight:700; background:var(--fill-b); }
+.age-table .known { font-weight:700; }
+.formula-cell { display:block; position:relative; min-height:45px; }
+.formula-cell .placeholder { opacity:.45; }
+.formula-cell .value { position:absolute; inset:0; opacity:0; visibility:hidden; }
+.formula-cell.shown .value { opacity:1; visibility:visible; }
+.formula-cell.shown .placeholder { opacity:0; visibility:hidden; }
+.age-explain { position:absolute; left:90px; right:90px; top:687px;
+  display:grid; grid-template-columns:1fr 1.15fr; gap:36px; height:214px; }
+.age-reason { position:relative; padding:22px 27px; background:var(--fill-b); border:var(--panel-border);
+  border-radius:var(--round); font-size:29px; line-height:1.5; }
+.age-reason p { margin:0 0 8px; }
+.equation-area { padding:18px 24px; background:var(--card); border:var(--panel-border);
+  border-radius:var(--round); font-size:27px; line-height:1.35; min-height:0; }
+.equation-area .equation { font-size:40px; font-weight:700; margin:6px 0; line-height:1.25; }
+.equation-area .answer { font-size:26px; line-height:1.4; }
+.hidden-step { opacity:0; visibility:hidden; }
+.hidden-step.shown { opacity:1; visibility:visible; }
+.initial-prompt { position:absolute; left:27px; right:27px; top:22px; font-size:30px; line-height:1.55; }
+.age-actions { position:absolute; top:930px; left:90px; right:90px;
+  display:flex; align-items:center; gap:22px; }
+.step-counter { font-size:25px; }
+.deck-controls { position:fixed; bottom:15px; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100vw - 16px);
+  display:flex; align-items:center; gap:8px; padding:7px; border:1px solid #c4c4c4;
+  border-radius:12px; background:#fffffff2; color:#202124; z-index:1000;
+  font:14px 'Microsoft YaHei',sans-serif; box-shadow:0 3px 12px #0002; }
+.deck-controls button { border:0; border-radius:7px; background:#eee; padding:9px 13px;
+  min-height:36px; font-size:14px; white-space:nowrap; flex-shrink:0; }
+.deck-controls button:hover { background:#ddd; }
+.deck-controls button:disabled { opacity:.35; cursor:default; }
+#pageCount { min-width:44px; text-align:center; }
+#fullStatus { position:fixed; right:20px; top:20px; max-width:310px; padding:10px;
+  color:#fff; background:#202124; border-radius:8px; font:15px 'Microsoft YaHei'; }
+#fullStatus:empty { display:none; }
+.edit-hotzone { position:fixed; top:0; left:0; width:75px; height:75px; z-index:1200; }
+.edit-toggle { position:fixed; left:18px; top:18px; opacity:0; pointer-events:none;
+  border:1px solid #aaa; background:#fff; padding:10px; border-radius:8px;
+  z-index:1201; font:14px 'Microsoft YaHei'; }
+.edit-toggle.show,.edit-toggle.editing { opacity:1; pointer-events:auto; }
+[contenteditable=true] { outline:2px dashed var(--accent); outline-offset:4px; }
+.slide::before,.grain-overlay { background-image:none!important; }
+@media(prefers-reduced-motion:reduce) {
+  .deck-stage .slide { transition:opacity .01s,visibility 0s!important; }
+  * { animation:none!important; }
+}
+@media print { .edit-hotzone,.edit-toggle,.deck-controls {display:none!important;} }
+
+:root {--page:var(--paper);--text:var(--ink);--line:var(--ink);--card:var(--cream);
+ --accent:var(--paper-2);--fill-a:var(--paper-2);--fill-b:var(--paper);--round:4px;
+ --button-round:4px;--panel-border:2px solid var(--ink);--panel-shadow:5px 6px 0 var(--ink);
+ --small-shadow:3px 4px 0 var(--ink);--body-font:'Space Grotesk','Microsoft YaHei',sans-serif;
+ --heading-font:'Space Grotesk','Microsoft YaHei',sans-serif;--stage-bg:#202020;}
+.cover .stage {padding:100px 90px 98px;}
+.cover .super {font-size:27px;letter-spacing:2px;}
+.cover h1 {font-family:var(--heading-font);font-size:141px;line-height:1.4;max-width:14ch;letter-spacing:0;}
+.cover .row .who {font-size:28px;letter-spacing:1px;line-height:1.6;}
+.cover .row .who small {font-size:25px;letter-spacing:1px;}
+.cover .row .date {font-size:27px;letter-spacing:1px;}
+.cover .pin-1 {top:160px;right:70px;width:390px;}
+.cover .pin-2 {bottom:275px;right:100px;width:360px;}
+.cover .handwritten {bottom:420px;right:110px;font:38px/1.5 'KaiTi',serif;}
+.postal-slide .question-sheet {background:var(--cream);padding:36px;border:var(--panel-border);
+ box-shadow:var(--panel-shadow);width:780px;top:248px;}
+.postal-slide .question-sheet::before {content:'';position:absolute;left:38px;top:-16px;
+ width:115px;height:31px;border:3px solid var(--ink);border-radius:20px;transform:rotate(-10deg);}
+.postal-slide .question-sheet .stem {font-size:38px;}
+.lesson-head .head-mark {border:2px solid var(--red);color:var(--red);padding:7px 18px;transform:rotate(-4deg);}
+.age-slide .age-table th {background:var(--ink);color:var(--paper);}
+.age-slide .age-reason {background:var(--paper-2);}
+.age-slide .age-board::before {content:'';position:absolute;right:35px;top:-18px;
+ width:110px;height:30px;border:3px solid var(--ink);border-radius:20px;transform:rotate(8deg);}
+
+/* === Teaching layouts extend the selected pinned-paper components === */
+.full-slide .lesson-head {top:65px;}
+.full-slide .lesson-head h2 {font-size:64px;margin-top:18px;}
+.full-slide .eyebrow {font-size:23px;letter-spacing:1px;}
+.full-slide .head-mark {font-size:22px;}
+.full-content {position:absolute;left:90px;right:90px;top:238px;bottom:170px;}
+.full-slide .action-line {position:absolute;left:90px;right:90px;bottom:83px;
+ display:flex;gap:22px;align-items:center;}
+.full-slide .action {font-size:25px;padding:13px 25px;min-height:59px;}
+.full-slide .lesson-footer {bottom:32px;font-size:20px;}
+.lesson-card {position:relative;background:var(--cream);border:2px solid var(--ink);
+ border-radius:4px;padding:32px;box-shadow:5px 6px 0 var(--ink);}
+.lesson-card.pale {background:var(--paper-2);}
+.lesson-card .pin {position:absolute;left:28px;top:-18px;width:115px;height:34px;color:var(--ink);}
+.lesson-card h3 {margin:0 0 20px;font-size:36px;line-height:1.3;}
+.lesson-card p {margin:0 0 15px;font-size:32px;line-height:1.6;}
+.lesson-card p:last-child {margin-bottom:0;}
+.tag {display:inline-block;padding:8px 17px;border:2px solid var(--ink);
+ background:var(--paper-2);font-size:24px;letter-spacing:1px;}
+.display-math {font-size:48px!important;line-height:1.4!important;font-weight:700;}
+.example-grid {display:grid;grid-template-columns:.95fr 1.05fr;gap:38px;height:100%;}
+.problem-pane {display:flex;flex-direction:column;gap:25px;}
+.problem-pane .lesson-card {flex:1;}
+.problem-pane .stem {font-size:35px;line-height:1.75;}
+.problem-pane .small {font-size:27px;line-height:1.6;}
+.problem-pane .diagram-label {font-size:27px;}
+.solution-stack {display:flex;flex-direction:column;gap:17px;}
+.reveal-step {visibility:hidden;opacity:0;transition:opacity .3s ease;
+ padding:20px 25px;border:2px solid var(--ink);border-radius:4px;background:var(--cream);}
+.reveal-step.shown {visibility:visible;opacity:1;}
+.reveal-step .step-label {font-size:22px;margin-bottom:6px;opacity:.85;}
+.reveal-step .step-text {font-size:31px;line-height:1.5;}
+.reveal-step .step-text strong {font-weight:700;}
+.reveal-step .step-text .equation {font-size:39px;line-height:1.4;}
+.reveal-step .step-text small {display:block;font-size:26px;line-height:1.5;margin-top:7px;}
+.reveal-step:nth-child(2n) {background:var(--paper-2);}
+.example-slide .solution-stack {justify-content:flex-start;}
+.example-slide .full-content {bottom:170px;}
+.cards-2 {display:grid;grid-template-columns:1fr 1fr;gap:38px;height:100%;}
+.cards-3 {display:grid;grid-template-columns:repeat(3,1fr);gap:32px;height:100%;}
+.cards-4 {display:grid;grid-template-columns:1fr 1fr;gap:32px;height:100%;}
+.full-slide .cards-3 h3 {font-size:34px;}
+.full-slide .cards-3 p {font-size:31px;}
+.number-mark {font-family:'Cambria Math',serif;font-size:78px;line-height:1;margin:15px 0 22px;}
+.caption {font-size:25px;line-height:1.5;}
+.wide-callout {font-size:38px;line-height:1.65;padding:30px 35px;background:var(--paper-2);
+ border:2px solid var(--ink);box-shadow:4px 5px 0 var(--ink);}
+.full-table {width:100%;border-collapse:collapse;table-layout:fixed;background:var(--cream);}
+.full-table th,.full-table td {border:2px solid var(--ink);padding:22px 20px;font-size:33px;
+ line-height:1.5;text-align:center;}
+.full-table th {background:var(--ink);color:var(--paper);font-size:28px;}
+.full-table .muted {font-size:25px;}
+.full-table td:first-child {background:var(--paper-2);font-weight:700;}
+.vertical-layout {display:flex;flex-direction:column;gap:30px;height:100%;}
+.vertical-layout .grow {flex:1;}
+.mini-bars {margin-top:28px;}
+.mini-bars .bar-row {margin:20px 0;font-size:28px;}
+.mini-bars .unit {width:125px;height:52px;}
+.plain-line {height:57px;background:var(--paper-2);border:2px solid var(--ink);
+ display:flex;align-items:center;justify-content:center;font-size:28px;}
+.tiny-steps .reveal-step {padding:17px 22px;}
+.tiny-steps .step-text {font-size:29px;line-height:1.4;}
+.tiny-steps .step-text .equation {font-size:35px;}
+.question-only .full-content {bottom:140px;}
+.question-only .question-text {font-size:36px;line-height:1.7;}
+.question-only .reveal-step {margin-top:28px;}
+.independent-grid {display:grid;grid-template-columns:1fr 1fr;gap:36px;height:100%;}
+.independent-grid .lesson-card {display:flex;flex-direction:column;}
+.independent-grid .question-text {font-size:33px;line-height:1.65;}
+.independent-grid .reveal-step {margin-top:auto;}
+.check-table td {text-align:left;font-size:30px;}
+.check-table th {text-align:left;}
+.age-demo .time-controls {display:flex;align-items:center;gap:30px;font-size:30px;}
+.age-demo input[type=range] {width:650px;accent-color:var(--ink);}
+.age-demo .age-number {font-size:82px;line-height:1.3;font-weight:700;}
+.age-demo .demo-stat {font-size:34px;line-height:1.5;}
+.age-demo .demo-cards {display:grid;grid-template-columns:1fr 1fr;gap:38px;}
+.age-demo .full-content {display:flex;flex-direction:column;gap:32px;}
+.age-demo .invariants {display:flex;gap:32px;font-size:30px;align-items:center;}
+.age-demo .invariants span {padding:19px 28px;border:2px solid var(--ink);background:var(--cream);}
+.time-card {display:flex;flex-direction:column;gap:20px;}
+.time-card .time-name {font-size:39px;font-weight:700;}
+.time-card .time-role {font-size:29px;line-height:1.65;}
+.time-card .time-known {font-size:43px;margin-top:auto;}
+.full-slide .choice-sheet {top:265px;}
+.full-slide .choice-question {font-size:32px;}
+.full-slide .choice-analysis {font-size:30px;}
+.full-slide .feedback {font-size:26px;}
+.end-tags {display:flex;gap:14px;flex-wrap:wrap;margin-top:26px;}
+.end-tags span {font-size:23px;border:1.5px solid var(--ink);padding:9px 15px;background:var(--paper-2);}
+.full-age .lesson-head h2 {font-size:62px;}
+.full-age .age-stem {font-size:31px;}
+.deck-controls select {width:170px;max-width:170px;background:#eee;border:0;border-radius:6px;
+ font:14px 'Microsoft YaHei';padding:8px;}
+@media(max-width:600px){.deck-controls select{display:none;}}
+@media print {.reveal-step,.hidden-step,.formula-cell .value {visibility:visible!important;opacity:1!important;}
+ .action-line,.age-actions {display:none!important;} .formula-cell .placeholder{display:none;}}
+/* === 去除黑边：舞台外背景跟随纸张色，打印仍保持白底 === */
+:root { --stage-bg: var(--paper); }
+@media screen { html, body, .deck-viewport { background: var(--paper); } }
+</style></head><body><svg aria-hidden="true" height="0" style="position:absolute" width="0">
+<defs>
+<!-- closed safety pin: coil on right, shaft sweeping left, clasp cap on the left holding the point -->
+<symbol id="pin" viewbox="0 0 360 110">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+<!-- coiled spring (one continuous loop) -->
+<path d="M312 38 C 296 32, 290 50, 304 58 C 320 66, 340 60, 342 44 C 344 28, 322 18, 300 24"></path>
+<!-- top shaft running from coil to clasp -->
+<path d="M300 24 C 240 14, 140 14, 70 30"></path>
+<!-- bottom shaft (the part holding the point) curving back under -->
+<path d="M312 56 C 250 78, 150 82, 80 70"></path>
+<!-- clasp cap (oval) covering where the two shafts meet on the left -->
+<ellipse cx="58" cy="50" rx="24" ry="14"></ellipse>
+</g>
+</symbol>
+<!-- open safety pin: clasp lifted, sharp point exposed pointing left -->
+<symbol id="pin-open" viewbox="0 0 360 130">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+<!-- coiled spring -->
+<path d="M312 48 C 296 42, 290 60, 304 68 C 320 76, 340 70, 342 54 C 344 38, 322 28, 300 34"></path>
+<!-- top shaft -->
+<path d="M300 34 C 240 24, 140 24, 70 40"></path>
+<!-- bottom shaft (the pointed one), now extending past where the clasp would be, into a sharp point -->
+<path d="M312 66 C 250 90, 150 96, 80 86 L 24 78 L 38 70 M24 78 L 38 88"></path>
+<!-- clasp, lifted above where the point used to sit -->
+<ellipse cx="82" cy="32" rx="22" ry="12" transform="rotate(-18 82 32)"></ellipse>
+</g>
+</symbol>
+<!-- arrow for process flow -->
+<symbol id="arr" viewbox="0 0 32 32">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+<path d="M6 16 H26 M19 9 L26 16 L19 23"></path>
+</g>
+</symbol>
+<!-- small inline mark for the top-chrome lockup -->
+<symbol id="mark" viewbox="0 0 32 16">
+<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+<circle cx="26" cy="8" r="5"></circle>
+<path d="M21 8 H 6 M6 5 L 3 8 L 6 11"></path>
+</g>
+</symbol>
+</defs>
+</svg>
+<div class="deck-viewport"><main class="deck-stage"><section class="slide s-cover cover active" data-om-validate="false" data-screen-label="01 Cover">
+<svg class="pin-1" viewbox="0 0 360 110"><use href="#pin"></use></svg>
+<svg class="pin-2" viewbox="0 0 360 130"><use href="#pin-open"></use></svg>
+<div class="stage">
+<div class="super">五年级奥数 · 方程应用专题</div>
+<h1>设未知数<br/>与等量关系</h1>
+<div class="row">
+<div class="who">先学会设谁，再学会找相等。<small>和差倍问题 · 年龄问题</small></div>
+<div class="date">第 9 课 · 方程应用</div>
+</div>
+</div>
+<div class="handwritten">把未知变成 <i>x</i><br/>把条件变成等式</div>
+</section><section class="slide full-slide " data-title="会解方程，还要学会列方程">
+      <header class="lesson-head"><span class="head-mark">学习目标</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>会解方程，还要学会列方程</h2></header>
+      <div class="full-content"><div class="cards-2"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>已经会：解方程</h3><p class="display-math math">3<i>x</i> − <i>x</i> = 48</p><p>给出方程，可以求出 <span class="math"><i>x</i></span>。</p><p>但故事题里，方程要自己找。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>今天学：把故事变成方程</h3><p class="number-mark">① 先设谁</p><p>让 <span class="math"><i>x</i></span> 代表一个清楚的量。</p><p class="number-mark">② 找相等</p><p>从条件中找到能写成等号的关系。</p></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>02 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="设未知数，要把话说完整">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>设未知数，要把话说完整</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">小明今年9岁，爸爸今年的年龄是小明的4倍。<br>求爸爸今年的年龄。</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 先明确所求</div><div class="step-text">题目求的是：<strong>爸爸今年的年龄</strong>。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 把设法写完整</div><div class="step-text">设爸爸<strong>今年</strong>的年龄为 <span class="math"><i>x</i></span> <strong>岁</strong>。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 检查三个要素</div><div class="step-text">对象：爸爸　　时间：今年　　单位：岁</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>03 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="直接设：问什么，可以先设什么">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>直接设：问什么，可以先设什么</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲、乙两个书架共有40本书，甲比乙多8本。<br>甲书架有多少本书？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 先设所求量</div><div class="step-text">设甲书架有 <span class="math"><i>x</i></span> 本书。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 用条件表示另一个量</div><div class="step-text">甲比乙多8本，所以乙比甲少8本。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 只表示，先不求解</div><div class="step-text">乙书架有 <span class="math">(<i>x</i> − 8)</span> 本书。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>04 / 36</span></footer>
+    </section>
+<section class="slide postal-slide full-slide" data-title="间接设：选择方便的一份量">
+  <header class="lesson-head">
+    <span class="head-mark">先学 · 设未知数</span>
+    <span class="eyebrow">01 / 选择方便的一份量</span>
+    <h2>题目问哥哥，一定要设哥哥吗？</h2>
+  </header>
+  <div class="question-sheet">
+    <p class="question-title">邮票问题</p>
+    <p class="stem">哥哥的邮票是弟弟的<strong>3倍</strong>，<br>比弟弟多<strong>48张</strong>。<br>哥哥有多少张邮票？</p>
+    <div class="bar-diagram" aria-label="弟弟一份，哥哥三份，哥哥比弟弟多48张">
+      <div class="bar-row"><span class="bar-label">弟弟</span><div class="units"><span class="unit">一份</span></div></div>
+      <div class="bar-row"><span class="bar-label">哥哥</span><div class="units"><span class="unit">一份</span><span class="unit">一份</span><span class="unit">一份</span></div></div>
+      <p class="brace-note">多出的两份，共48张。</p>
+    </div>
+  </div>
+  <div class="choice-sheet">
+    <p class="choice-question">怎样设，能直接用 <span class="math">3<i>x</i></span> 表示哥哥的张数？</p>
+    <div class="choices" role="group" aria-label="选择设法">
+      <button class="choice" data-choice="a">A　设弟弟有 <span class="math"><i>x</i></span> 张邮票。</button>
+      <button class="choice" data-choice="b">B　设哥哥有 <span class="math"><i>x</i></span> 张邮票。</button>
+      <button class="choice" data-choice="c">C　设两人共有 <span class="math"><i>x</i></span> 张邮票。</button>
+    </div>
+    <p class="feedback" role="status" aria-live="polite">先选择一种设法，再比较表示是否方便。</p>
+    <div class="choice-analysis math" aria-hidden="true">
+      弟弟：<i>x</i> 张　　哥哥：3<i>x</i> 张<br>
+      <strong>先设“一份量”，其他量更容易表示。</strong>
+    </div>
+    <button class="action secondary choice-reset" data-reset-choice>重新选择</button>
+  </div>
+  <footer class="lesson-footer"><span>设未知数与等量关系</span><span>05 / 36</span></footer>
+</section>
+<section class="slide full-slide " data-title="同一道题，设谁更简洁？">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>同一道题，设谁更简洁？</h2></header>
+      <div class="full-content"><div class="vertical-layout"><div class="cards-2 grow"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>设哥哥</h3><p>设哥哥有 <span class="math"><i>x</i></span> 张邮票。</p><p class="display-math math">哥哥：<i>x</i></p><p class="display-math math">弟弟：<i>x</i> ÷ 3</p><p>可以，但另一个量需要用除法表示。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>设弟弟</h3><p>设弟弟有 <span class="math"><i>x</i></span> 张邮票。</p><p class="display-math math">弟弟：<i>x</i></p><p class="display-math math">哥哥：3<i>x</i></p><p>一份量设为未知数，表示更直接。</p></div></div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">设法的选择</div><div class="step-text">两种设法都可以；优先选择<strong>容易表示其他量</strong>的设法。</div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 1</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>06 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="求“几年前”，可以把年数设为 x">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>求“几年前”，可以把年数设为 x</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">父亲今年36岁，孩子今年12岁。<br>几年前，父亲的年龄是孩子的5倍？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 所求不一定是年龄</div><div class="step-text">设 <span class="math"><i>x</i></span> 年前，父亲的年龄是孩子的5倍。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 父亲也要回到那一年</div><div class="step-text">父亲那时：<span class="math">(36 − <i>x</i>)</span> 岁。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 孩子也要回到那一年</div><div class="step-text">孩子那时：<span class="math">(12 − <i>x</i>)</span> 岁。<small>两个人都减去同一个年数。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>07 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="还可以设“变化后的量”">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>还可以设“变化后的量”</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲筐有300个水果，乙筐有180个。各取出同样多以后，甲筐剩下的是乙筐的3倍。</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 先看变化后的倍数关系</div><div class="step-text">把剩得少的乙筐看作“一份”。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 设变化后的量</div><div class="step-text">设乙筐剩下 <span class="math"><i>x</i></span> 个水果。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 表示另一个剩余量</div><div class="step-text">甲筐剩下 <span class="math">3<i>x</i></span> 个。<small>设未知数时，要说清“原来”还是“剩下”。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>08 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="小练习：设好以后，怎样表示？">
+      <header class="lesson-head"><span class="head-mark">先学 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>小练习：设好以后，怎样表示？</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先设，再表示</h3><p class="stem">小宁比小航多10本书。<br>设小航有 <span class="math"><i>x</i></span> 本书。</p><p class="display-math">小宁有多少本？</p></div></div><div class="solution-stack"><div class="choices" data-quiz="expression"><button class="choice" data-option="a">A　<span class="math"><i>x</i> − 10</span> 本</button><button class="choice" data-option="b">B　<span class="math"><i>x</i> + 10</span> 本</button><button class="choice" data-option="c">C　<span class="math">10<i>x</i></span> 本</button><p class="quiz-feedback feedback" aria-live="polite">先判断谁多、谁少，再选择。</p><button class="action secondary" data-quiz-reset>重新选择</button></div></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>09 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="设未知数，记住这四件事">
+      <header class="lesson-head"><span class="head-mark">设未知数 · 小结</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>设未知数，记住这四件事</h2></header>
+      <div class="full-content"><div class="cards-4"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>① 设清楚</h3><p>对象、单位要完整。<br>年龄题还要注明时间。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>② 试着设所求量</h3><p>问什么，可以先设什么。<br>再看其他量好不好表示。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>③ 倍数关系找一份量</h3><p>一份量设为 <span class="math"><i>x</i></span>，<br>三份量就能写成 <span class="math">3<i>x</i></span>。</p></div><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>④ 也能设年数或剩余量</h3><p>设“几年”，两人一起变化。<br>设“剩余”，说清变化前后。</p></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>10 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="等量关系，就是相等数量之间的关系">
+      <header class="lesson-head"><span class="head-mark">再学 · 找等量关系</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>等量关系，就是相等数量之间的关系</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲、乙两个书架共有40本书，甲比乙多8本。<br>哪些数量之间可以写“＝”？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 从“共有”找相等</div><div class="step-text">甲的本数 ＋ 乙的本数 ＝ 40</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 从“多8本”找相等</div><div class="step-text">甲的本数 − 乙的本数 ＝ 8</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 等号两边表示同样多</div><div class="step-text">先写数量关系，再把已知数和含 <span class="math"><i>x</i></span> 的式子放进去。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>11 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="总量、差量、倍数：三条常用线索">
+      <header class="lesson-head"><span class="head-mark">再学 · 找等量关系</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>总量、差量、倍数：三条常用线索</h2></header>
+      <div class="full-content"><div class="cards-3"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>从“和”找</h3><p class="number-mark">合起来</p><p>甲 ＋ 乙 ＝ 总量</p><p>线索词：共、合计、一共。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>从“差”找</h3><p class="number-mark">相差</p><p>大数 − 小数 ＝ 差</p><p>线索词：多、少、相差。</p></div><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>从“倍”找</h3><p class="number-mark">几份</p><p>大数 ＝ 小数 × 倍数</p><p>先看清谁是谁的几倍。</p></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>12 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="同一个量的两种表示，也相等">
+      <header class="lesson-head"><span class="head-mark">再学 · 找等量关系</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>同一个量的两种表示，也相等</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">小宁比小航多10本书，又是小航的2倍多3本。<br>设小航有 <span class="math"><i>x</i></span> 本书。</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 根据“多10本”表示小宁</div><div class="step-text">小宁：<span class="math">(<i>x</i> + 10)</span> 本。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 根据“2倍多3本”表示小宁</div><div class="step-text">小宁：<span class="math">(2<i>x</i> + 3)</span> 本。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 都表示小宁的本数</div><div class="step-text"><span class="equation math"><i>x</i> + 10 = 2<i>x</i> + 3</span></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>13 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="用一条条件表示，用另一条条件列式">
+      <header class="lesson-head"><span class="head-mark">再学 · 找等量关系</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>用一条条件表示，用另一条条件列式</h2></header>
+      <div class="full-content"><div class="vertical-layout"><div class="wide-callout">甲、乙共有40本书，甲比乙多8本。设甲有 <span class="math"><i>x</i></span> 本。</div><div class="cards-2 grow"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>“甲比乙多8本”</h3><p>先表示乙的本数：</p><p class="display-math math"><i>x</i> − 8</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>“甲、乙共有40本”</h3><p>再写等量关系：</p><p>甲的本数 ＋ 乙的本数 ＝ 40</p></div></div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">把表示出的数量代入关系</div><div class="step-text"><span class="equation math"><i>x</i> + (<i>x</i> − 8) = 40</span><small>不能只重复“乙＝甲−8”，还要用到总量条件。</small></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 1</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>14 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="题型① 和差问题">
+      <header class="lesson-head"><span class="head-mark">和差倍问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型① 和差问题</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲、乙两个书架共有40本书，甲比乙多8本。<br>甲书架有多少本书？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设未知数，表示其他量</div><div class="step-text">设甲有 <span class="math"><i>x</i></span> 本，乙有 <span class="math">(<i>x</i> − 8)</span> 本。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 等量关系</div><div class="step-text">甲的本数 ＋ 乙的本数 ＝ 40</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math"><i>x</i> + (<i>x</i> − 8) = 40</span><br><span class="math">2<i>x</i> = 48，<i>x</i> = 24</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并检验</div><div class="step-text">甲有24本。乙有16本。<small>24＋16＝40；24−16＝8。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>15 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="题型② 和倍问题">
+      <header class="lesson-head"><span class="head-mark">和差倍问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型② 和倍问题</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">明明的卡片是弟弟的3倍，两人共有48张。<br>明明有多少张卡片？</p><div class="mini-bars"><div class="bar-row"><span class="bar-label">弟弟</span><div class="units"><span class="unit">一份</span></div></div><div class="bar-row"><span class="bar-label">明明</span><div class="units"><span class="unit">一份</span><span class="unit">一份</span><span class="unit">一份</span></div></div></div></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设一份量</div><div class="step-text">设弟弟有 <span class="math"><i>x</i></span> 张，明明有 <span class="math">3<i>x</i></span> 张。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 等量关系</div><div class="step-text">弟弟的张数 ＋ 明明的张数 ＝ 48</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math"><i>x</i> + 3<i>x</i> = 48</span><br><span class="math"><i>x</i> = 12，3<i>x</i> = 36</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 答案对准所求</div><div class="step-text">明明有36张。<small>36＋12＝48；36＝3×12。求出 x 后，还要计算明明的张数。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>16 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="题型③ 差倍问题">
+      <header class="lesson-head"><span class="head-mark">和差倍问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型③ 差倍问题</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">哥哥的邮票是弟弟的3倍，比弟弟多48张。<br>哥哥有多少张邮票？</p><div class="mini-bars"><div class="bar-row"><span class="bar-label">弟弟</span><div class="units"><span class="unit">一份</span></div></div><div class="bar-row"><span class="bar-label">哥哥</span><div class="units"><span class="unit">一份</span><span class="unit">一份</span><span class="unit">一份</span></div></div></div></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设一份量</div><div class="step-text">设弟弟有 <span class="math"><i>x</i></span> 张，哥哥有 <span class="math">3<i>x</i></span> 张。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 等量关系</div><div class="step-text">哥哥的张数 − 弟弟的张数 ＝ 48</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math">3<i>x</i> − <i>x</i> = 48</span><br><span class="math"><i>x</i> = 24，3<i>x</i> = 72</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并检验</div><div class="step-text">哥哥有72张。<small>72−24＝48；72＝3×24。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>17 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="题型④ 同一量的两种表示">
+      <header class="lesson-head"><span class="head-mark">和差倍问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型④ 同一量的两种表示</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">小宁比小航多10本书，又是小航的2倍多3本。<br>两人各有多少本书？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设未知数</div><div class="step-text">设小航有 <span class="math"><i>x</i></span> 本书。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 同一个量的两种表示相等</div><div class="step-text">小宁的本数：<span class="math"><i>x</i> + 10</span>，也可以写成 <span class="math">2<i>x</i> + 3</span>。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math"><i>x</i> + 10 = 2<i>x</i> + 3</span><br><span class="math"><i>x</i> = 7</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并检验</div><div class="step-text">小航7本，小宁17本。<small>17−7＝10；17＝2×7＋3。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>18 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="题型⑤ 同样取出，数量差不变">
+      <header class="lesson-head"><span class="head-mark">和差倍问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑤ 同样取出，数量差不变</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲筐有300个水果，乙筐有180个。各取出同样多以后，甲筐剩下的是乙筐的3倍。<br>两筐各剩多少个？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设剩余的一份量</div><div class="step-text">设乙剩 <span class="math"><i>x</i></span> 个，甲剩 <span class="math">3<i>x</i></span> 个。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 找不变的差</div><div class="step-text">甲剩余 − 乙剩余 ＝ 300 − 180 ＝ 120</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math">3<i>x</i> − <i>x</i> = 120</span><br><span class="math"><i>x</i> = 60，3<i>x</i> = 180</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 用取出量检验</div><div class="step-text">甲剩180个，乙剩60个。<small>300−180＝120；180−60＝120，两筐取出一样多。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>19 / 36</span></footer>
+    </section><section class="slide full-slide age-demo" data-title="年龄问题：一起长大，什么不变？">
+      <header class="lesson-head"><span class="head-mark">年龄问题 · 基础规律</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>年龄问题：一起长大，什么不变？</h2></header>
+      <div class="full-content"><div class="time-controls"><label for="years">从今年往后：</label><input id="years" type="range" min="0" max="10" value="0" step="1"><output id="yearOutput">0年</output></div><div class="demo-cards"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>妈妈</h3><p class="age-number"><span id="momAge">32</span> 岁</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>孩子</h3><p class="age-number"><span id="childAge">8</span> 岁</p></div></div><div class="invariants"><span>年龄差：<strong id="ageGap">24</strong> 岁</span><span>年龄和：<strong id="ageSum">40</strong> 岁</span><span>妈妈是孩子的 <strong id="ageRatio">4</strong> 倍</span></div><div class="wide-callout">两人经过的年数相同，<strong>年龄差不变</strong>；年龄和、倍数关系会变化。</div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>20 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="题型⑥ 年龄和与年龄差">
+      <header class="lesson-head"><span class="head-mark">年龄问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑥ 年龄和与年龄差</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">父母今年的年龄和是70岁。8年后，爸爸比妈妈大4岁。<br>爸爸今年几岁？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 把年龄差对齐到今年</div><div class="step-text">年龄差不变，所以爸爸今年也比妈妈大4岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 设未知数</div><div class="step-text">设爸爸今年 <span class="math"><i>x</i></span> 岁，妈妈今年 <span class="math">(<i>x</i> − 4)</span> 岁。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 用今年的年龄和列式</div><div class="step-text"><span class="equation math"><i>x</i> + (<i>x</i> − 4) = 70</span><br><span class="math"><i>x</i> = 37</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并检验</div><div class="step-text">爸爸今年37岁，妈妈33岁。<small>37＋33＝70；8年后45−41＝4。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>21 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="题型⑦ 多人年龄和倍">
+      <header class="lesson-head"><span class="head-mark">年龄问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑦ 多人年龄和倍</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">一家三口今年共77岁，父母同岁，妈妈的年龄是孩子的3倍。<br>妈妈今年几岁？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设年龄的一份量</div><div class="step-text">设孩子今年 <span class="math"><i>x</i></span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 表示爸爸和妈妈</div><div class="step-text">妈妈 <span class="math">3<i>x</i></span> 岁，爸爸也为 <span class="math">3<i>x</i></span> 岁。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 三个人的年龄和等于77</div><div class="step-text"><span class="equation math"><i>x</i> + 3<i>x</i> + 3<i>x</i> = 77</span><br><span class="math"><i>x</i> = 11</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并检验</div><div class="step-text">妈妈今年33岁。<small>11＋33＋33＝77；33＝3×11。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>22 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="题型⑧ 几年前的倍数关系">
+      <header class="lesson-head"><span class="head-mark">年龄问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑧ 几年前的倍数关系</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">父亲今年36岁，孩子今年12岁。<br>几年前，父亲的年龄是孩子的5倍？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设年数，同时回到过去</div><div class="step-text">设 <span class="math"><i>x</i></span> 年前符合关系。父亲 <span class="math">(36−<i>x</i>)</span> 岁，孩子 <span class="math">(12−<i>x</i>)</span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 等量关系必须属于同一年</div><div class="step-text">那时父亲年龄 ＝ 那时孩子年龄 × 5</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math">36 − <i>x</i> = 5(12 − <i>x</i>)</span><br><span class="math">4<i>x</i> = 24，<i>x</i> = 6</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回到题目检验</div><div class="step-text">6年前。<small>父亲30岁，孩子6岁，30＝5×6。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>23 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="题型⑨ 几年后的倍数关系">
+      <header class="lesson-head"><span class="head-mark">年龄问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑨ 几年后的倍数关系</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">妈妈今年32岁，孩子今年8岁。<br>几年后，妈妈的年龄是孩子的3倍？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设年数，同时走向将来</div><div class="step-text">设 <span class="math"><i>x</i></span> 年后符合关系。妈妈 <span class="math">(32+<i>x</i>)</span> 岁，孩子 <span class="math">(8+<i>x</i>)</span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 等量关系必须属于同一年</div><div class="step-text">那时妈妈年龄 ＝ 那时孩子年龄 × 3</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列方程并求解</div><div class="step-text"><span class="equation math">32 + <i>x</i> = 3(8 + <i>x</i>)</span><br><span class="math">2<i>x</i> = 8，<i>x</i> = 4</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回到题目检验</div><div class="step-text">4年后。<small>妈妈36岁，孩子12岁，36＝3×12。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>24 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="题型⑩ 跨时间的年龄关系">
+      <header class="lesson-head"><span class="head-mark">年龄问题</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑩ 跨时间的年龄关系</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">王刚5年前的年龄，等于李明7年后的年龄。王刚4年后与李明3年前的年龄和是35岁。<br>李明今年几岁？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 先统一到今年</div><div class="step-text">设李明今年 <span class="math"><i>x</i></span> 岁。王刚比李明大 <span class="math">5+7=12</span> 岁，今年 <span class="math">(<i>x</i>+12)</span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 对照第二句话表示年龄</div><div class="step-text">王刚4年后：<span class="math"><i>x</i>+16</span>；李明3年前：<span class="math"><i>x</i>−3</span>。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 用题目指定的年龄和列式</div><div class="step-text"><span class="equation math">(<i>x</i> + 16) + (<i>x</i> − 3) = 35</span><br><span class="math"><i>x</i> = 11</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 回答并核对两条条件</div><div class="step-text">李明今年11岁，王刚23岁。<small>23−5＝11＋7＝18；(23＋4)＋(11−3)＝35。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>25 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="题型⑪ 当当型：先读懂“当”">
+      <header class="lesson-head"><span class="head-mark">当当型 · 读懂时间</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>题型⑪ 当当型：先读懂“当”</h2></header>
+      <div class="full-content"><div class="vertical-layout"><div class="wide-callout" style="font-size:31px">姐姐说：“当我像你现在这么大时，你才12岁；<br>　　　　　当你像我现在这么大时，我已经30岁了。”姐弟俩现在各几岁？</div><div class="cards-3 grow"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>过去</h3><div class="time-card"><p class="time-role">姐姐过去的年龄<br>＝弟弟现在的年龄</p><p class="time-known">弟弟12岁</p></div></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>现在</h3><div class="time-card"><p class="time-role">姐弟俩现在的年龄<br>就是题目所求。</p><p class="time-known">两人的年龄差不变</p></div></div><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>将来</h3><div class="time-card"><p class="time-role">弟弟将来的年龄<br>＝姐姐现在的年龄</p><p class="time-known">姐姐30岁</p></div></div></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>26 / 36</span></footer>
+    </section><section class="slide full-slide example-slide " data-title="当当型：从过去找到年龄差">
+      <header class="lesson-head"><span class="head-mark">当当型 · 设未知数</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>当当型：从过去找到年龄差</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">当姐姐像弟弟现在这么大时，弟弟才12岁。<br>如果设弟弟现在 <span class="math"><i>x</i></span> 岁，能表示出哪些年龄？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 找到两个相等的年龄</div><div class="step-text">姐姐过去的年龄 ＝ 弟弟现在的年龄 ＝ <span class="math"><i>x</i></span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 用过去的两个年龄求差</div><div class="step-text">年龄差 ＝ 姐姐过去 − 弟弟过去<br><span class="equation math"><i>x</i> − 12</span></div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 这个差也适用于现在</div><div class="step-text">姐姐现在 ＝ 弟弟现在 ＋ 年龄差<br><span class="equation math"><i>x</i> + (<i>x</i> − 12) = 2<i>x</i> − 12</span></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>27 / 36</span></footer>
+    </section>
+<section class="slide age-slide full-age" data-title="当当型：把三个时刻放进表格">
+  <header class="lesson-head">
+    <span class="head-mark">再学 · 找等量关系</span>
+    <span class="eyebrow">11 / 当当型年龄问题</span>
+    <h2>当当型：把三个时刻放进表格</h2>
+  </header>
+  <div class="age-stem">
+    <p>姐姐说：“<strong>当我像你现在这么大时</strong>，你才12岁；</p>
+    <p>　　　　　<strong>当你像我现在这么大时</strong>，我已经30岁了。”姐弟俩现在各多少岁？</p>
+  </div>
+  <div class="age-board">
+    <table class="age-table" aria-label="姐弟过去现在将来年龄对应表">
+      <thead><tr><th>人物 / 时刻</th><th>过去：姐姐像弟弟现在大</th><th>现在</th><th>将来：弟弟像姐姐现在大</th></tr></thead>
+      <tbody>
+        <tr><td>姐姐（岁）</td><td><span class="formula-cell" data-step="1"><span class="placeholder">？</span><span class="value math"><i>x</i></span></span></td><td><span class="formula-cell" data-step="2"><span class="placeholder">？</span><span class="value math">2<i>x</i> − 12</span></span></td><td class="known">30</td></tr>
+        <tr><td>弟弟（岁）</td><td class="known">12</td><td><span class="formula-cell" data-step="1"><span class="placeholder">？</span><span class="value math"><i>x</i></span></span></td><td><span class="formula-cell" data-step="2"><span class="placeholder">？</span><span class="value math">2<i>x</i> − 12</span></span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="age-explain">
+    <div class="age-reason">
+      <div class="initial-prompt">先按两句话找对应的年龄，<br>再思考：什么始终不变？</div>
+      <div class="hidden-step math" data-step="1"><p>设弟弟现在 <i>x</i> 岁。</p></div>
+      <div class="hidden-step math" data-step="2"><p>年龄差：<i>x</i> − 12 岁。</p><p>姐姐现在：<i>x</i> + (<i>x</i> − 12) 岁。</p></div>
+    </div>
+    <div class="equation-area">
+      <div class="hidden-step" data-step="3">将来姐姐年龄 = 将来弟弟年龄 + 年龄差
+        <p class="equation math">(2<i>x</i> − 12) + (<i>x</i> − 12) = 30</p>
+      </div>
+      <div class="hidden-step answer" data-step="4">解得 <span class="math"><i>x</i> = 18</span>，弟弟18岁，姐姐24岁。<br>检验：过去18与12；将来30与24，均相差6岁。</div>
+    </div>
+  </div>
+  <div class="age-actions">
+    <button class="action" data-next-step>① 设未知数</button>
+    <button class="action secondary" data-reset-age>重置本题</button>
+    <span class="step-counter" aria-live="polite">0 / 4</span>
+  </div>
+  <footer class="lesson-footer"><span>年龄差不变 · 同时经过相同年数</span><span>28 / 36</span></footer>
+</section>
+<section class="slide full-slide example-slide tiny-steps" data-title="当当型练习：换你把时间对齐">
+      <header class="lesson-head"><span class="head-mark">当当型 · 独立尝试</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>当当型练习：换你把时间对齐</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">哥哥对弟弟说：“当我像你现在这么大时，你才8岁；当你像我现在这么大时，我已经26岁了。”<br>兄弟俩现在各几岁？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 设未知数，表示年龄差</div><div class="step-text">设弟弟现在 <span class="math"><i>x</i></span> 岁。年龄差为 <span class="math">(<i>x</i>−8)</span> 岁。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 从现在走向将来</div><div class="step-text">哥哥现在：<span class="math">2<i>x</i>−8</span> 岁；弟弟将来也是 <span class="math">2<i>x</i>−8</span> 岁。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 用哥哥将来26岁列式</div><div class="step-text"><span class="equation math">(2<i>x</i> − 8) + (<i>x</i> − 8) = 26</span><br><span class="math"><i>x</i> = 14</span></div></div><div class="reveal-step" data-reveal="4" aria-hidden="true"><div class="step-label">④ 检验三个时刻</div><div class="step-text">弟弟14岁，哥哥20岁。<small>过去14与8；现在20与14；将来26与20，相差都是6岁。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 4</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>29 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="找出第一处不合理的地方">
+      <header class="lesson-head"><span class="head-mark">综合辨析</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>找出第一处不合理的地方</h2></header>
+      <div class="full-content"><div class="independent-grid"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>① 求谁，就要答谁</h3><div class="question-text">明明的卡片是弟弟的3倍，两人共有48张。求明明有多少张。<br>设弟弟有 <span class="math"><i>x</i></span> 张。<br><span class="math"><i>x</i>+3<i>x</i>=48，<i>x</i>=12</span><br><strong>答：明明有12张。</strong></div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">指出并改正</div><div class="step-text"><strong>答错了对象。</strong>12张是弟弟的张数；明明有 <span class="math">3×12=36</span> 张。</div></div></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>② 两个人都要回到过去</h3><div class="question-text">父亲40岁，孩子10岁。几年前，父亲年龄是孩子的7倍？<br>设 <span class="math"><i>x</i></span> 年前符合关系。<br><strong class="math">40−<i>x</i>=7×10</strong></div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">指出并改正</div><div class="step-text">孩子的年龄没有减去 <span class="math"><i>x</i></span>。<br>应列 <span class="math">40−<i>x</i>=7(10−<i>x</i>)</span>。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 1</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>30 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="迁移练习：两个锐角的和是多少？">
+      <header class="lesson-head"><span class="head-mark">独立练习 · 几何迁移</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>迁移练习：两个锐角的和是多少？</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">在一个直角三角形中，两个锐角相差40°。<br>求较大的角和较小的角。</p><svg width="540" height="230" viewBox="0 0 540 230" aria-label="直角三角形示意图"><path d="M65 180 L65 35 L450 180 Z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M65 154 H91 V180" fill="none" stroke="currentColor" stroke-width="3"/><text x="115" y="210" font-size="28" fill="currentColor">图形只表示关系，不按角度绘制</text></svg></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 先找题目没有直接说出的总量</div><div class="step-text">三角形内角和180°，减去直角90°，两个锐角共90°。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 设较小的角</div><div class="step-text">设较小角为 <span class="math"><i>x</i></span> 度，较大角为 <span class="math">(<i>x</i>+40)</span> 度。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 列式、求解、检验</div><div class="step-text"><span class="equation math"><i>x</i> + (<i>x</i> + 40) = 90</span><br>较小角25°，较大角65°。<small>25＋65＝90；65−25＝40。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>31 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="迁移练习：先用周长，再求面积">
+      <header class="lesson-head"><span class="head-mark">独立练习 · 几何迁移</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>迁移练习：先用周长，再求面积</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">一个长方形的周长是14米，长比宽多3米。<br>这个长方形的面积是多少平方米？</p><svg width="530" height="230" viewBox="0 0 530 230" aria-label="长方形示意图"><rect x="90" y="30" width="350" height="150" fill="none" stroke="currentColor" stroke-width="5"/><text x="220" y="220" font-size="30" fill="currentColor">长</text><text x="45" y="110" font-size="30" fill="currentColor">宽</text></svg></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 把周长转成一组长与宽</div><div class="step-text">长 ＋ 宽 ＝ 14 ÷ 2 ＝ 7（米）</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 设未知数并列式</div><div class="step-text">设宽为 <span class="math"><i>x</i></span> 米，长为 <span class="math">(<i>x</i>+3)</span> 米。<br><span class="equation math"><i>x</i> + (<i>x</i> + 3) = 7</span></div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 求解后回答面积</div><div class="step-text">宽2米，长5米。面积：<span class="math">5×2=10</span>（平方米）。<small>检验：(5＋2)×2＝14；5−2＝3。</small></div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>32 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="独立练习：先设，再找等量关系">
+      <header class="lesson-head"><span class="head-mark">独立练习 · 和差倍</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>独立练习：先设，再找等量关系</h2></header>
+      <div class="full-content"><div class="independent-grid"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>① 邮票的差倍关系</h3><div class="question-text">哥哥的邮票比弟弟多60张，是弟弟的3倍。<br>哥哥和弟弟各有多少张邮票？</div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">核对设法和关系</div><div class="step-text">设弟弟有 <span class="math"><i>x</i></span> 张。<br><span class="math">3<i>x</i>−<i>x</i>=60</span><br>弟弟30张，哥哥90张。</div></div></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>② 同一量的两种表示</h3><div class="question-text">小明比小胖多9本动漫书，是小胖的2倍多4本。<br>两人各有多少本？</div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">核对设法和关系</div><div class="step-text">设小胖有 <span class="math"><i>x</i></span> 本。<br><span class="math"><i>x</i>+9=2<i>x</i>+4</span><br>小胖5本，小明14本。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 1</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>33 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="独立练习：年龄先对齐时间">
+      <header class="lesson-head"><span class="head-mark">独立练习 · 年龄</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>独立练习：年龄先对齐时间</h2></header>
+      <div class="full-content"><div class="independent-grid"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>① 求几年前</h3><div class="question-text">爸爸今年35岁，儿子今年11岁。<br>几年前，爸爸的年龄是儿子的5倍？</div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">核对设法和关系</div><div class="step-text">设 <span class="math"><i>x</i></span> 年前符合关系。<br><span class="math">35−<i>x</i>=5(11−<i>x</i>)</span><br>5年前。检验：30＝5×6。</div></div></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>② 求年龄和达到100岁时</h3><div class="question-text">哥哥今年15岁，弟弟今年11岁。<br>当两人的年龄和是100岁时，两人各多少岁？</div><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">核对设法和关系</div><div class="step-text">年龄差始终为4岁。设那时弟弟 <span class="math"><i>x</i></span> 岁。<br><span class="math"><i>x</i>+(<i>x</i>+4)=100</span><br>弟弟48岁，哥哥52岁。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 1</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>34 / 36</span></footer>
+    </section><section class="slide full-slide example-slide tiny-steps" data-title="挑战：设剩余量，还是设取出量？">
+      <header class="lesson-head"><span class="head-mark">挑战 · 比较设法</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>挑战：设剩余量，还是设取出量？</h2></header>
+      <div class="full-content"><div class="example-grid"><div class="problem-pane"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>先读题，再分析</h3><p class="stem">甲筐有400个梨，乙筐有240个梨。各取出同样多后，甲筐剩下的恰好是乙筐的5倍。<br>两筐各剩多少个梨？</p></div></div><div class="solution-stack"><div class="reveal-step" data-reveal="1" aria-hidden="true"><div class="step-label">① 一种设法：设乙的剩余量</div><div class="step-text">设乙剩 <span class="math"><i>x</i></span> 个，甲剩 <span class="math">5<i>x</i></span> 个。<br>剩余的差仍为 <span class="math">400−240=160</span> 个。</div></div><div class="reveal-step" data-reveal="2" aria-hidden="true"><div class="step-label">② 列式并求解</div><div class="step-text"><span class="equation math">5<i>x</i> − <i>x</i> = 160</span><br><span class="math"><i>x</i>=40</span>，甲剩200个，乙剩40个。</div></div><div class="reveal-step" data-reveal="3" aria-hidden="true"><div class="step-label">③ 另一种设法：设取出量</div><div class="step-text">设各取出 <span class="math"><i>y</i></span> 个。<br><span class="equation math">400 − <i>y</i> = 5(240 − <i>y</i>)</span><br><span class="math"><i>y</i>=200</span>，两种设法得到同一结果。</div></div></div></div></div><div class="action-line"><button class="action" data-reveal-next>展开下一步</button><button class="action secondary" data-reveal-reset>重置本页</button><span class="step-counter">0 / 3</span></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>35 / 36</span></footer>
+    </section><section class="slide full-slide " data-title="把今天的方法，变成自己的解题顺序">
+      <header class="lesson-head"><span class="head-mark">课堂小结</span><span class="eyebrow">第9课 · 设未知数与等量关系</span><h2>把今天的方法，变成自己的解题顺序</h2></header>
+      <div class="full-content"><div class="vertical-layout"><div class="cards-3 grow"><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>① 设清楚</h3><p>确定 <span class="math"><i>x</i></span> 代表什么。</p><p>说清对象、单位和时间。</p><p>优先选择容易表示其他量的设法。</p></div><div class="lesson-card pale"><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>② 找相等</h3><p>先用含 <span class="math"><i>x</i></span> 的式子表示其他量。</p><p>再找总量、差量、倍数，或同一量的两种表示。</p></div><div class="lesson-card "><svg class="pin" viewBox="0 0 360 110" aria-hidden="true"><use href="#pin"></use></svg><h3>③ 解完还要检验</h3><p>求出 <span class="math"><i>x</i></span> 后，回答题目真正问的量。</p><p>把结果带回全部条件。</p></div></div><div class="wide-callout" style="font-size:33px">年龄题特别检查：<strong>时间有没有对齐？两人是否同时变化？年龄差是否保持不变？</strong></div><div class="end-tags"><span>和差</span><span>和倍</span><span>差倍</span><span>同一量两种表示</span><span>同减后倍数</span><span>年龄和差</span><span>多人和倍</span><span>几年前</span><span>几年后</span><span>跨时间</span><span>当当型</span></div></div></div>
+      <footer class="lesson-footer"><span>五年级奥数 · 方程应用</span><span>36 / 36</span></footer>
+    </section></main></div>
+<nav class="deck-controls" aria-label="课件操作"><button id="prev" aria-label="上一页">←</button><span id="pageCount"></span><button id="next" aria-label="下一页">→</button>
+<select id="jump" aria-label="跳转页面"><option value="0">01 设未知数与等量关系</option><option value="1">02 会解方程，还要学会列方程</option><option value="2">03 设未知数，要把话说完整</option><option value="3">04 直接设：问什么，可以先设什么</option><option value="4">05 间接设：选择方便的一份量</option><option value="5">06 同一道题，设谁更简洁？</option><option value="6">07 求“几年前”，可以把年数设为 x</option><option value="7">08 还可以设“变化后的量”</option><option value="8">09 小练习：设好以后，怎样表示？</option><option value="9">10 设未知数，记住这四件事</option><option value="10">11 等量关系，就是相等数量之间的关系</option><option value="11">12 总量、差量、倍数：三条常用线索</option><option value="12">13 同一个量的两种表示，也相等</option><option value="13">14 用一条条件表示，用另一条条件列式</option><option value="14">15 题型① 和差问题</option><option value="15">16 题型② 和倍问题</option><option value="16">17 题型③ 差倍问题</option><option value="17">18 题型④ 同一量的两种表示</option><option value="18">19 题型⑤ 同样取出，数量差不变</option><option value="19">20 年龄问题：一起长大，什么不变？</option><option value="20">21 题型⑥ 年龄和与年龄差</option><option value="21">22 题型⑦ 多人年龄和倍</option><option value="22">23 题型⑧ 几年前的倍数关系</option><option value="23">24 题型⑨ 几年后的倍数关系</option><option value="24">25 题型⑩ 跨时间的年龄关系</option><option value="25">26 题型⑪ 当当型：先读懂“当”</option><option value="26">27 当当型：从过去找到年龄差</option><option value="27">28 当当型：把三个时刻放进表格</option><option value="28">29 当当型练习：换你把时间对齐</option><option value="29">30 找出第一处不合理的地方</option><option value="30">31 迁移练习：两个锐角的和是多少？</option><option value="31">32 迁移练习：先用周长，再求面积</option><option value="32">33 独立练习：先设，再找等量关系</option><option value="33">34 独立练习：年龄先对齐时间</option><option value="34">35 挑战：设剩余量，还是设取出量？</option><option value="35">36 把今天的方法，变成自己的解题顺序</option></select><button id="fullscreen" aria-pressed="false">全屏 F</button></nav>
+<div id="fullStatus" role="status"></div><div class="edit-hotzone" title="编辑文字"></div><button class="edit-toggle" id="editToggle">编辑文字 E</button><script>
+/* === Fixed-stage navigation; fullscreen controls stay outside the teaching canvas === */
+const slides=[...document.querySelectorAll('.deck-stage>.slide')],stage=document.querySelector('.deck-stage');
+let current=0,leaveTimer,editing=false;
+function fit(){const h=Math.max(1,innerHeight-68),s=Math.min(innerWidth/1920,h/1080);stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(h-1080*s)/2}px) scale(${s})`;}
+function go(n){n=Math.max(0,Math.min(slides.length-1,n));clearTimeout(leaveTimer);slides.forEach((s,i)=>{s.classList.toggle('leaving',i===current&&i!==n);s.classList.toggle('active',i===n);s.setAttribute('aria-hidden',String(i!==n));s.inert=i!==n;});current=n;document.querySelector('#pageCount').textContent=`${n+1} / ${slides.length}`;document.querySelector('#prev').disabled=n===0;document.querySelector('#next').disabled=n===slides.length-1;document.querySelector('#jump').value=String(n);leaveTimer=setTimeout(()=>slides.forEach(s=>s.classList.remove('leaving')),1250);}
+document.querySelector('#prev').onclick=()=>go(current-1);document.querySelector('#next').onclick=()=>go(current+1);document.querySelector('#jump').onchange=e=>go(Number(e.target.value));
+async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();document.querySelector('#fullStatus').textContent='';}catch{document.querySelector('#fullStatus').textContent='请在浏览器打开后按 F 或 F11 全屏。';}}
+document.querySelector('#fullscreen').onclick=fullscreen;
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;document.querySelector('#fullscreen').textContent=on?'退出全屏 F':'全屏 F';document.querySelector('#fullscreen').setAttribute('aria-pressed',String(on));fit();});addEventListener('resize',fit);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable=true]')||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current+1);}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(current-1);}if(e.key==='Home'){e.preventDefault();go(0);}if(e.key==='End'){e.preventDefault();go(slides.length-1);}if(e.key.toLowerCase()==='f'){e.preventDefault();fullscreen();}if(e.key.toLowerCase()==='e'){e.preventDefault();toggleEdit();}});
+let wheelAt=0;addEventListener('wheel',e=>{if(editing||Math.abs(e.deltaY)<20||Date.now()-wheelAt<1250||e.target.closest('input,select'))return;wheelAt=Date.now();go(current+(e.deltaY>0?1:-1));},{passive:true});
+let tx=0,ty=0;addEventListener('touchstart',e=>{tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});addEventListener('touchend',e=>{if(editing||e.target.closest('button,input,select'))return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))go(current+(dx<0?1:-1));},{passive:true});
+
+/* === Per-page reveal state prevents a revealed answer on one page from exposing another === */
+slides.forEach(slide=>{
+ const blocks=[...slide.querySelectorAll('[data-reveal]')];
+ if(!blocks.length)return;let step=0;const max=Math.max(...blocks.map(x=>Number(x.dataset.reveal)));
+ function update(){blocks.forEach(el=>{const on=Number(el.dataset.reveal)<=step;el.classList.toggle('shown',on);el.setAttribute('aria-hidden',String(!on));});const b=slide.querySelector('[data-reveal-next]');b.textContent=step===max?'已全部展开':'展开下一步';b.disabled=step===max;slide.querySelector('.step-counter').textContent=`${step} / ${max}`;}
+ slide.querySelector('[data-reveal-next]').onclick=()=>{step=Math.min(max,step+1);update();};slide.querySelector('[data-reveal-reset]').onclick=()=>{step=0;update();};update();
+});
+const postal=document.querySelector('.postal-slide'),feed=postal.querySelector('.feedback'),analysis=postal.querySelector('.choice-analysis');
+postal.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{postal.querySelectorAll('[data-choice]').forEach(x=>{x.classList.toggle('chosen',x===b);x.setAttribute('aria-pressed',String(x===b));});const ok=b.dataset.choice==='a';feed.textContent=ok?'选对了！弟弟是一份，哥哥就能直接表示为 3x 张。':b.dataset.choice==='b'?'设哥哥也可以，但弟弟要用 x÷3 表示。再找能直接用 3x 表示哥哥的设法。':'设总量后还要分出每人的张数，再试一试。';analysis.classList.toggle('shown',ok);analysis.setAttribute('aria-hidden',String(!ok));});
+postal.querySelector('[data-reset-choice]').onclick=()=>{postal.querySelectorAll('[data-choice]').forEach(x=>{x.classList.remove('chosen');x.setAttribute('aria-pressed','false');});feed.textContent='先选择一种设法，再比较表示是否方便。';analysis.classList.remove('shown');analysis.setAttribute('aria-hidden','true');};
+document.querySelectorAll('[data-quiz]').forEach(quiz=>{const f=quiz.querySelector('.quiz-feedback');quiz.querySelectorAll('[data-option]').forEach(b=>b.onclick=()=>{quiz.querySelectorAll('[data-option]').forEach(x=>x.classList.toggle('chosen',x===b));f.textContent=b.dataset.option==='b'?'正确！小宁比小航多10本，所以是 x＋10 本。':b.dataset.option==='a'?'x−10 表示比小航少10本；题目里小宁更多。':'10x 表示10倍；题目是多10本。';});quiz.querySelector('[data-quiz-reset]').onclick=()=>{quiz.querySelectorAll('[data-option]').forEach(x=>x.classList.remove('chosen'));f.textContent='先判断谁多、谁少，再选择。';};});
+
+/* === The age table follows the same four deliberate steps as the chosen preview === */
+const age=document.querySelector('.age-slide');let ageStep=0;
+function updateAge(){age.querySelectorAll('[data-step]').forEach(el=>{const on=Number(el.dataset.step)<=ageStep;el.classList.toggle('shown',on);el.setAttribute('aria-hidden',String(!on));});age.querySelector('.initial-prompt').hidden=ageStep>0;const labels=['① 设未知数','② 用年龄差表示','③ 找等量关系','④ 求解与检验','已全部展开'];const b=age.querySelector('[data-next-step]');b.textContent=labels[ageStep];b.disabled=ageStep===4;age.querySelector('.step-counter').textContent=`${ageStep} / 4`;}
+age.querySelector('[data-next-step]').onclick=()=>{ageStep=Math.min(4,ageStep+1);updateAge();};age.querySelector('[data-reset-age]').onclick=()=>{ageStep=0;updateAge();};updateAge();
+document.querySelector('#years').oninput=e=>{const n=Number(e.target.value),m=32+n,c=8+n;document.querySelector('#yearOutput').textContent=n+'年';document.querySelector('#momAge').textContent=m;document.querySelector('#childAge').textContent=c;document.querySelector('#ageGap').textContent=m-c;document.querySelector('#ageSum').textContent=m+c;document.querySelector('#ageRatio').textContent=Number((m/c).toFixed(2));};
+
+/* === Optional text editing; each file has its own saved text === */
+const editable=[...document.querySelectorAll('h1,h2,h3,.stem,.step-text,.question-text,.age-stem p,.hero-subtitle,.subtitle')];const storageKey='lesson-final:'+document.title;
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved)editable.forEach((el,i)=>{if(typeof saved[i]==='string')el.innerHTML=saved[i];});}catch{}
+function toggleEdit(){editing=!editing;editable.forEach(el=>el.contentEditable=String(editing));const b=document.querySelector('#editToggle');b.classList.toggle('editing',editing);b.textContent=editing?'完成编辑 E':'编辑文字 E';}
+editable.forEach(el=>el.addEventListener('input',()=>{try{localStorage.setItem(storageKey,JSON.stringify(editable.map(x=>x.innerHTML)));}catch{}}));
+const hot=document.querySelector('.edit-hotzone'),edit=document.querySelector('#editToggle');let hide;[hot,edit].forEach(el=>{el.onmouseenter=()=>{clearTimeout(hide);edit.classList.add('show');};el.onmouseleave=()=>{hide=setTimeout(()=>{if(!editing)edit.classList.remove('show');},400);};});hot.onclick=toggleEdit;edit.onclick=toggleEdit;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'&&editing){e.preventDefault();toggleEdit();const clone=document.documentElement.cloneNode(true);clone.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));const blob=new Blob(['<!DOCTYPE html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=document.title+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}});
+fit();go(0);
+</script></body></html>

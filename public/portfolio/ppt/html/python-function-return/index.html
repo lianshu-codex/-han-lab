@@ -1,0 +1,2552 @@
+<!doctype html>
+<!-- 离线 Python 课件。使用浏览器打开；修改代码后应同步更新演示状态。 -->
+<html lang="zh-CN" data-theme="a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 函数的返回值</title>
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* Keep controls legible independently of the scaled stage. */
+body > .deck-toolbar,
+body > .deck-toolbar-restore {
+    position: fixed;
+    z-index: 2147483001;
+    left: 50%;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    border: 1px solid #ffffffc9;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #ffffffed, #e6effbe0);
+    backdrop-filter: blur(18px) saturate(150%);
+    color: #172133;
+    box-shadow: 0 6px 22px #17243b38, inset 0 1px 0 #fff;
+    font: 550 14px/1.2 system-ui, sans-serif;
+}
+
+body > .deck-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    white-space: nowrap;
+}
+
+.deck-toolbar > button,
+.deck-directory > button {
+    padding: 0 9px;
+    border: 1px solid #39548124;
+    border-radius: 9px;
+    background: #ffffff9c;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.deck-toolbar > button,
+body > .deck-toolbar-restore {
+    min-height: 36px;
+}
+
+body > .deck-toolbar-restore {
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.deck-toolbar > button:disabled {
+    color: #596575;
+    cursor: default;
+}
+
+.deck-toolbar > button:not(:disabled):hover,
+.deck-directory > button:hover,
+.deck-toolbar-restore:hover {
+    background: #fff;
+}
+
+.deck-toolbar > button[aria-pressed="true"],
+.deck-toolbar > button[aria-expanded="true"],
+.deck-directory > [aria-current="page"] {
+    background: #dbeafe;
+    color: #17417a;
+}
+
+.deck-toolbar :focus-visible,
+.deck-toolbar-restore:focus-visible {
+    outline: 2px solid #2851a3;
+    outline-offset: 1px;
+}
+
+.deck-directory {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    display: grid;
+    gap: 4px;
+    box-sizing: border-box;
+    width: min(19rem, calc(100vw - 16px));
+    max-height: min(55vh, 26rem);
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+    border-radius: 12px;
+    background: #f5f9ff;
+    box-shadow: 0 6px 18px #17243b38;
+}
+
+.deck-directory > button {
+    min-height: 32px;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+body > .deck-toolbar[hidden],
+body > .deck-toolbar-restore[hidden],
+.deck-directory[hidden] {
+    display: none;
+}
+
+@media (max-width: 360px) {
+    .deck-toolbar > button { padding-inline: 5px; }
+}
+
+@media print {
+    body > .deck-toolbar,
+    body > .deck-toolbar-restore { display: none !important; }
+}
+
+:root {
+    --raw-bg: #F5F5F0;
+    --raw-ink: #1A1A1A;
+    --raw-lime: #C4D94E;
+    --raw-lavender: #C5B5E0;
+}
+* {
+    box-sizing: border-box;
+}
+:root {
+    --sans: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --serif: Georgia, "Noto Serif SC", "Microsoft YaHei", serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+    --code-bg: #18243b;
+    --code-ink: #f9fafb;
+    --code-key: #ffc98c;
+    --code-string: #b5e9c5;
+    --code-number: #a9d9ff;
+    --code-call: #bed3ff;
+    --trace-focus: #344b6f;
+    --radius: 11px;
+    --line: #bbb8ae;
+    --paper: #fff;
+}
+:root[data-theme="a"] {
+    --stage-bg: var(--slide-bg);
+    --slide-bg: var(--raw-bg);
+    --ink: var(--raw-ink);
+    --muted: #4e4c41;
+    --accent: #375624;
+    --accent-bg: var(--raw-lime);
+    --rule: #929880;
+    --zone: #edf1da;
+    --tint: var(--raw-lavender);
+    --line: #736f63;
+    --paper: #fffef8;
+    --radius: 28px;
+}
+:root[data-theme="b"] {
+    --stage-bg: #353434;
+    --slide-bg: var(--raw-bg);
+    --ink: var(--raw-ink);
+    --muted: #4c463f;
+    --accent: #285954;
+    --accent-bg: #d4e5df;
+    --rule: var(--raw-line);
+    --zone: #e1e8e2;
+    --tint: #dfd6c8;
+    --line: #766f64;
+    --paper: #f8f4ed;
+    --radius: 0;
+}
+:root[data-theme="c"] {
+    --stage-bg: #161d34;
+    --slide-bg: var(--raw-bg-light);
+    --ink: var(--raw-ink-light);
+    --muted: #4c5664;
+    --accent: #715020;
+    --accent-bg: #f3e6d0;
+    --rule: var(--raw-border-light);
+    --zone: #f4f0e6;
+    --tint: #e7dcc7;
+    --line: #7d7463;
+    --paper: #fbf8f0;
+    --radius: 4px;
+}
+body {
+    font: 20pt/1.48 var(--sans);
+    color: var(--ink);
+}
+h1, h2, h3, p, figure, pre, dl, dd {
+    margin: 0;
+}
+.slide {
+    padding: 69px 94px 74px;
+    transition: opacity 1.2s ease-in-out, visibility 0s linear 1.2s;
+}
+.slide.active {
+    z-index: 2;
+    transition: opacity 1.2s ease-in-out, visibility 0s;
+}
+.slide-header {
+    display: grid;
+    gap: 14px;
+    min-height: 219px;
+    align-content: start;
+}
+.kicker {
+    color: var(--accent);
+    font: 750 24px/1.3 var(--sans);
+}
+.slide h2 {
+    font-size: 66px;
+    font-weight: 800;
+    letter-spacing: -.045em;
+    line-height: 1.11;
+}
+.slide h3 {
+    font-size: 34px;
+    line-height: 1.3;
+}
+.lead {
+    color: var(--muted);
+    max-width: 1570px;
+}
+code, samp, output {
+    font-family: var(--mono);
+}
+:root[data-theme="a"] .kicker {
+    justify-self: start;
+    padding: 5px 20px;
+    background: var(--accent-bg);
+    border: 2px solid var(--line);
+    border-radius: 40px;
+}
+:root[data-theme="b"] .slide-header {
+    padding-top: 15px;
+    border-top: 2px solid var(--line);
+}
+:root[data-theme="c"] :is(h1, h2) {
+    font-family: var(--serif);
+}
+:root[data-theme="c"] .slide-header {
+    padding-top: 16px;
+    border-top: 3px solid var(--raw-accent);
+}
+.cover {
+    display: grid;
+    grid-template-columns: 1fr .83fr;
+    align-items: center;
+    gap: 96px;
+}
+.cover-copy {
+    display: grid;
+    gap: 33px;
+}
+.cover h1 {
+    font-size: 134px;
+    line-height: 1.05;
+    letter-spacing: -.05em;
+    font-weight: 850;
+}
+.cover h1 span {
+    display: block;
+    font-size: 88px;
+    margin-top: 18px;
+}
+.cover .lead {
+    font-size: 32px;
+}
+.cover-figure {
+    padding: 38px 45px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+}
+.cover-figure svg {
+    display: block;
+    width: 100%;
+    color: var(--accent);
+}
+.cover-figure figcaption {
+    font: 700 33px/1.35 var(--mono);
+    color: var(--accent);
+}
+:root[data-theme="a"] .cover-figure {
+    border-radius: 108px 108px 108px 32px;
+    background: var(--tint);
+    padding: 62px 55px;
+}
+:root[data-theme="b"] .cover-figure {
+    position: relative;
+    background: transparent;
+    border-width: 0 0 2px 2px;
+}
+:root[data-theme="b"] .cover-figure::after {
+    content: "";
+    position: absolute;
+    inset: -18px 0 0 22px;
+    border-top: 1px dashed var(--rule);
+    border-right: 1px dashed var(--rule);
+    pointer-events: none;
+}
+:root[data-theme="c"] .cover {
+    background: var(--raw-bg);
+    color: var(--raw-fg);
+    grid-template-columns: 1.1fr .7fr;
+    gap: 72px;
+}
+:root[data-theme="c"] .cover :is(.kicker, .lead) {
+    color: var(--raw-fg);
+}
+:root[data-theme="c"] .cover .kicker {
+    color: var(--raw-accent);
+}
+:root[data-theme="c"] .cover-figure {
+    padding: 44px 33px;
+    border-color: var(--raw-accent);
+    border-width: 2px 0;
+    background: transparent;
+    color: var(--raw-fg);
+}
+:root[data-theme="c"] .cover-figure svg,
+:root[data-theme="c"] .cover-figure figcaption {
+    color: var(--raw-accent);
+}
+.columns {
+    display: grid;
+    gap: 50px;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: start;
+}
+.stack {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+}
+.codeboard {
+    padding: 29px 38px;
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: var(--radius);
+    min-width: 0;
+}
+.codeboard pre {
+    white-space: pre;
+    font: 37px/1.49 var(--mono);
+}
+.code-line {
+    display: block;
+    min-height: 1.49em;
+    padding: 0 14px;
+}
+.code-line.active-line {
+    background: var(--trace-focus);
+}
+.code-line.skipped {
+    color: #b6bdc7;
+    opacity: .67;
+    text-decoration: line-through;
+}
+.py-key {
+    color: var(--code-key);
+}
+.py-number {
+    color: var(--code-number);
+}
+.py-string {
+    color: var(--code-string);
+}
+.py-function {
+    color: var(--code-call);
+}
+.frame {
+    padding: 31px 34px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+.frame-heading {
+    font: 800 28px/1.25 var(--sans);
+    margin-bottom: 25px;
+}
+.flow {
+    display: grid;
+    gap: 15px;
+}
+.flow > div {
+    min-height: 83px;
+    display: grid;
+    align-items: center;
+    grid-template-columns: 150px 1fr;
+    gap: 16px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 9px 18px;
+}
+.flow dt {
+    color: var(--muted);
+    font-weight: 650;
+}
+.flow dd {
+    font: 750 31px/1.35 var(--mono), var(--sans);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+.flow .current-field {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+.status {
+    min-height: 124px;
+    color: var(--ink);
+    background: var(--zone);
+    border-left: 4px solid var(--accent);
+    padding: 19px 25px;
+}
+.status p {
+    margin: 8px 0 0;
+}
+.status strong {
+    color: var(--accent);
+}
+.controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.slide button,
+.solution-sheet button {
+    color: var(--ink);
+    background: var(--paper);
+    padding: 11px 24px;
+    border: 2px solid var(--line);
+    border-radius: min(var(--radius), 34px);
+    font: 750 26px/1.25 var(--sans);
+    cursor: pointer;
+}
+.slide button.primary,
+.solution-sheet button.primary {
+    background: var(--accent-bg);
+    border-color: var(--accent);
+}
+.slide button:hover:not(:disabled),
+.solution-sheet button:hover {
+    border-color: var(--accent);
+    background: var(--zone);
+}
+.slide button:focus-visible,
+.solution-sheet button:focus-visible {
+    outline: 4px solid var(--accent);
+    outline-offset: 4px;
+}
+.slide button:disabled {
+    cursor: default;
+    opacity: .57;
+}
+.decision {
+    margin-top: 24px;
+}
+[hidden] {
+    display: none !important;
+}
+
+.columns.equal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.info p,
+.compare-result p {
+    margin-top: 10px;
+}
+.console {
+    display: block;
+    padding: 17px 23px;
+    border-left: 4px solid var(--accent);
+    background: var(--zone);
+    color: var(--ink);
+    white-space: pre-wrap;
+    font-size: 31px;
+}
+.overview {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.overview thead {
+    color: var(--ink);
+    background: var(--accent-bg);
+}
+.overview th,
+.overview td {
+    padding: 23px 24px;
+    border-bottom: 2px solid var(--rule);
+}
+.overview th:first-child {
+    width: 270px;
+}
+.overview tbody th {
+    color: var(--accent);
+}
+.overview td:last-child {
+    width: 420px;
+}
+.overview td:has(> code) {
+    line-height: 1.6;
+}
+.caption {
+    margin-top: 16px;
+    color: var(--muted);
+}
+.practice.slide {
+    padding: 42px 62px 34px;
+}
+.practice .slide-header {
+    min-height: 179px;
+}
+.practice-work {
+    min-height: 810px;
+    display: grid;
+    align-content: start;
+    gap: 30px;
+    border: 2px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 34px 42px;
+    background: var(--paper);
+}
+.quick-practice,
+.bug-practice {
+    padding-top: 54px;
+    align-content: center;
+}
+.quick-practice .columns,
+.bug-practice .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.choices {
+    display: grid;
+    align-content: start;
+    gap: 16px;
+}
+.choices button {
+    min-height: 66px;
+    text-align: left;
+}
+.slide button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+}
+.feedback {
+    min-height: 82px;
+    padding: 15px 19px;
+    color: var(--ink);
+    border-left: 4px solid var(--accent);
+    background: var(--zone);
+}
+.instruction {
+    font-weight: 750;
+}
+.line-bank {
+    display: grid;
+    gap: 6px;
+}
+.line-bank button {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    text-align: left;
+    align-items: center;
+    column-gap: 18px;
+    color: var(--code-ink);
+    background: var(--code-bg);
+    border: 2px solid transparent;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font: 30px/1.45 var(--mono);
+}
+.line-bank button:hover:not(:disabled),
+.line-bank button[aria-pressed="true"] {
+    border-color: #9ec7f3;
+    background: var(--trace-focus);
+}
+.line-bank button > span {
+    color: #b9d2ea;
+}
+.line-bank button code {
+    white-space: pre;
+}
+.blank-code-row {
+    height: 16px;
+}
+.programming {
+    grid-template-rows: auto 1fr auto;
+}
+.programming .contract {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+.contract p {
+    min-width: 220px;
+    padding: 13px 20px;
+    border: 2px solid var(--line);
+    border-radius: 40px;
+    background: var(--zone);
+    white-space: nowrap;
+}
+.contract strong {
+    margin-inline: 7px;
+    font-size: 32px;
+    color: var(--accent);
+}
+.programming .columns {
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr);
+    align-items: stretch;
+}
+.programming .stack {
+    grid-template-rows: auto 1fr auto;
+}
+.task-list {
+    margin: 0;
+    padding: 0 0 0 1.55em;
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+}
+.task-list li {
+    border-top: 1px solid var(--rule);
+    padding-block: 16px;
+    align-content: center;
+}
+.task-list li::marker {
+    font-weight: 800;
+    color: var(--accent);
+}
+.test-block {
+    background: var(--zone);
+    align-self: start;
+}
+.test-block ul {
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+.test-block code {
+    font-size: 34px;
+}
+.test-block li + li {
+    margin-top: 16px;
+}
+.solution-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    background: #19223281;
+}
+.solution-sheet {
+    position: absolute;
+    inset: 40px 65px 62px;
+    padding: 33px 52px;
+    overflow: auto;
+    border: 2px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--slide-bg);
+    color: var(--ink);
+}
+.solution-sheet header {
+    margin-bottom: 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 22px;
+}
+.solution-sheet h2 {
+    font-size: 50px;
+}
+.solution-sheet button {
+    flex: none;
+}
+.solution-explain {
+    margin-bottom: 19px;
+}
+.solution-code .codeboard pre {
+    font-size: 33px;
+}
+.solution-output {
+    margin-top: 24px;
+}
+@media print {
+    .solution-layer {
+        display: none !important;
+    }
+}
+
+</style>
+<!-- deck-ink:start -->
+<style id="deck-ink-style">
+.deck-ink-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    pointer-events: none;
+}
+.deck-ink-canvas.is-drawing {
+    pointer-events: auto;
+    touch-action: none;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg stroke=%22%23222426%22 stroke-width=%221.6%22 stroke-linejoin=%22round%22%3E%3Cpath fill=%22%23eab66b%22 d=%22M12 17 25.5 3.4a2.4 2.4 0 1 1 3.4 3.4L15.4 20.4Z%22/%3E%3Cpath fill=%22%23dce7ef%22 d=%22m10.9 16.8 4.5 4.5 4.6-4.6-4.5-4.5Z%22/%3E%3Cpath fill=%22%232568c4%22 d=%22M11 16.5a6.6 6.6 0 0 0-4.4 2C4.1 21 5.4 25.5 3.5 28.3c4.2-.3 7.5-.8 10-3.4a6.4 6.4 0 0 0 2-4Z%22/%3E%3C/g%3E%3Cpath fill=%22none%22 stroke=%22%23a9dcff%22 stroke-width=%221.3%22 stroke-linecap=%22round%22 d=%22M7.1 24.5c.6-2.3.3-3.1 2.4-5%22/%3E%3C/svg%3E") 4 28,crosshair;
+}
+.deck-ink-canvas.is-erasing { cursor: cell; }
+.deck-ink-toolbar {
+    position: absolute;
+    right: var(--deck-ink-right, 88px);
+    bottom: var(--deck-ink-toolbar-bottom, 100px);
+    z-index: var(--deck-ink-z, 40);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 2px solid #252a32;
+    border-radius: 12px;
+    background: #fffdf7;
+    color: #191919;
+    box-shadow: 0 4px 16px #1113;
+}
+.deck-ink-toolbar[hidden] { display: none !important; }
+#deck-ink-toggle:not([data-deck-ink-toggle]), .deck-ink-toolbar .deck-ink-button {
+    border: 2px solid #252a32;
+    border-radius: 8px;
+    padding: 7px 12px;
+    min-height: 46px;
+    font: 650 22px/1.25 system-ui, sans-serif;
+    white-space: nowrap;
+    background: #fff;
+    color: #191919;
+    cursor: pointer;
+}
+#deck-ink-toggle:not([data-deck-ink-toggle])[aria-pressed="true"], .deck-ink-toolbar .deck-ink-button[aria-pressed="true"] {
+    background: #ffdf70;
+}
+#deck-ink-toggle.deck-ink-floating {
+    position: absolute;
+    bottom: var(--deck-ink-button-bottom, 28px);
+    right: var(--deck-ink-right, 88px);
+    z-index: var(--deck-ink-z, 40);
+}
+.deck-ink-colors { display: flex; align-items: center; padding-inline: 4px; gap: 8px; }
+.deck-ink-toolbar .deck-ink-color {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid #252a32;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+}
+.deck-ink-color[aria-pressed="true"] { outline: 2px solid #252a32; outline-offset: 2px; }
+#deck-ink-toggle:not([data-deck-ink-toggle]):focus-visible, .deck-ink-toolbar button:focus-visible {
+    outline: 3px solid #255fcf;
+    outline-offset: 3px;
+}
+.deck-ink-toolbar button:disabled { opacity: .42; cursor: default; }
+
+.deck-toolbar > .deck-ink-toolbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(100% + 6px);
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px;
+    border: 1px solid #dfe8f1;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-button {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 13px;
+}
+
+.deck-toolbar > .deck-ink-toolbar .deck-ink-color {
+    width: 24px;
+    height: 24px;
+}
+
+@media print {
+    #deck-ink-toggle, .deck-ink-toolbar, .deck-ink-canvas { display: none !important; }
+}
+</style>
+<script id="deck-ink-script">
+(() => {
+    'use strict';
+
+    function mount() {
+        const stage = document.querySelector('[data-deck-ink-stage]') || document.querySelector('.deck-stage');
+        const slides = stage && [...stage.querySelectorAll('.slide')];
+        if (!slides?.length || document.getElementById('deck-ink-toggle')) return;
+
+        const inkCanvas = document.createElement('canvas');
+        inkCanvas.id = 'deck-ink-canvas';
+        inkCanvas.className = 'deck-ink-canvas';
+        inkCanvas.width = 1920;
+        inkCanvas.height = 1080;
+        inkCanvas.setAttribute('aria-hidden', 'true');
+
+        const sharedButton = document.querySelector('.deck-toolbar [data-deck-ink-toggle]');
+        const button = sharedButton || document.createElement('button');
+        button.id = 'deck-ink-toggle';
+        button.type = 'button';
+        button.textContent = '画笔';
+        button.title = '开启或关闭批注（D）';
+        button.setAttribute('aria-controls', 'deck-ink-toolbar');
+        button.setAttribute('aria-pressed', 'false');
+        if (!sharedButton) {
+            button.className = 'deck-ink-button';
+            const anchor = stage.querySelector('[data-deck-ink-anchor]');
+            if (anchor) {
+                anchor.after(button);
+            } else {
+                button.classList.add('deck-ink-floating');
+                stage.append(button);
+            }
+        }
+
+        const toolPanelHost = sharedButton?.closest('.deck-toolbar') || stage;
+        toolPanelHost.insertAdjacentHTML('beforeend', `<div class="deck-ink-toolbar" id="deck-ink-toolbar" role="group" aria-label="批注工具" hidden>
+        <button type="button" class="deck-ink-button" data-ink-tool="pen" aria-pressed="true">细笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="highlight" aria-pressed="false">荧光笔</button>
+        <button type="button" class="deck-ink-button" data-ink-tool="erase" aria-pressed="false">橡皮</button>
+        <div class="deck-ink-colors" role="group" aria-label="笔迹颜色">
+            <button type="button" class="deck-ink-color" data-ink-color="#c81f31" style="--swatch:#c81f31" aria-label="红色" title="红色" aria-pressed="true"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#1659c9" style="--swatch:#1659c9" aria-label="蓝色" title="蓝色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#188447" style="--swatch:#188447" aria-label="绿色" title="绿色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#f3c72b" style="--swatch:#f3c72b" aria-label="黄色" title="黄色" aria-pressed="false"></button>
+            <button type="button" class="deck-ink-color" data-ink-color="#171717" style="--swatch:#171717" aria-label="黑色" title="黑色" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="deck-ink-button" id="deck-ink-undo" disabled>撤销</button>
+        <button type="button" class="deck-ink-button" id="deck-ink-clear" disabled>清空本页</button>
+    </div>`);
+
+        const inkContext = inkCanvas.getContext('2d');
+        const inkToggle = document.getElementById('deck-ink-toggle');
+        const inkToolbar = document.getElementById('deck-ink-toolbar');
+        const inkToolButtons = [...inkToolbar.querySelectorAll('[data-ink-tool]')];
+        const inkColorButtons = [...inkToolbar.querySelectorAll('[data-ink-color]')];
+        const inkUndo = document.getElementById('deck-ink-undo');
+        const inkClear = document.getElementById('deck-ink-clear');
+        const inkPages = new Map(slides.map(slide => [slide, {strokes: [], undo: []}]));
+        const inkStyles = {
+            pen: {color: '#c81f31', width: 6, opacity: 1},
+            highlight: {color: '#f3c72b', width: 32, opacity: 0.4}
+        };
+        let inkEnabled = false;
+        let inkTool = 'pen';
+        let inkGesture = null;
+        let inkFrame = 0;
+        let currentSlide = null;
+
+        function updateInkControls() {
+            const pageInk = inkPages.get(currentSlide);
+            const drawing = inkEnabled;
+            inkToggle.setAttribute('aria-pressed', String(inkEnabled));
+            inkToolbar.hidden = !drawing;
+            inkCanvas.classList.toggle('is-drawing', drawing);
+            inkCanvas.classList.toggle('is-erasing', drawing && inkTool === 'erase');
+            inkUndo.disabled = pageInk.undo.length === 0;
+            inkClear.disabled = pageInk.strokes.length === 0;
+            inkToolButtons.forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.inkTool === inkTool));
+            });
+            const color = inkStyles[inkTool]?.color;
+            inkColorButtons.forEach(button => {
+                button.disabled = !color;
+                button.setAttribute('aria-pressed', String(button.dataset.inkColor === color));
+            });
+        }
+
+        function setInkEnabled(active) {
+            finishInkGesture();
+            inkEnabled = active;
+            updateInkControls();
+        }
+
+        function paintInkStroke(stroke) {
+            inkContext.globalAlpha = stroke.opacity;
+            if (stroke.hasLength) {
+                inkContext.strokeStyle = stroke.color;
+                inkContext.lineWidth = stroke.width;
+                inkContext.stroke(stroke.path);
+            } else {
+                inkContext.fillStyle = stroke.color;
+                inkContext.beginPath();
+                inkContext.arc(stroke.start.x, stroke.start.y, stroke.width / 2, 0, Math.PI * 2);
+                inkContext.fill();
+            }
+        }
+
+        function queueInkPaint() {
+            if (inkFrame) return;
+            inkFrame = requestAnimationFrame(() => {
+                inkFrame = 0;
+                inkContext.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+                inkContext.lineCap = 'round';
+                inkContext.lineJoin = 'round';
+                inkPages.get(currentSlide).strokes.forEach(paintInkStroke);
+                if (inkGesture?.stroke) paintInkStroke(inkGesture.stroke);
+                inkContext.globalAlpha = 1;
+            });
+        }
+
+        function inkPoint(event) {
+            const bounds = inkCanvas.getBoundingClientRect();
+            return {
+                x: (event.clientX - bounds.left) * inkCanvas.width / bounds.width,
+                y: (event.clientY - bounds.top) * inkCanvas.height / bounds.height
+            };
+        }
+
+        function eraseInkAlong(gesture, point) {
+            const {page, last} = gesture;
+            const dx = point.x - last.x;
+            const dy = point.y - last.y;
+            const samples = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 10));
+            const touching = stroke => {
+                const radius = stroke.width / 2 + 13;
+                inkContext.lineWidth = radius * 2;
+                for (let i = 0; i <= samples; i++) {
+                    const x = last.x + dx * i / samples;
+                    const y = last.y + dy * i / samples;
+                    if (stroke.hasLength) {
+                        if (inkContext.isPointInStroke(stroke.path, x, y)) return true;
+                    } else if (Math.hypot(x - stroke.start.x, y - stroke.start.y) <= radius) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const remaining = page.strokes.filter(stroke => !touching(stroke));
+            if (remaining.length !== page.strokes.length) page.strokes = remaining;
+        }
+
+        function extendInkGesture(point) {
+            const gesture = inkGesture;
+            const {stroke, last} = gesture;
+            if (stroke && Math.hypot(point.x - last.x, point.y - last.y) >= 0.5) {
+                stroke.path.lineTo(point.x, point.y);
+                stroke.hasLength = true;
+            } else if (!stroke) {
+                eraseInkAlong(gesture, point);
+            } else {
+                return;
+            }
+            gesture.last = point;
+            queueInkPaint();
+        }
+
+        function rememberInk(page, strokes) {
+            page.undo.push(strokes);
+            if (page.undo.length > 50) page.undo.shift();
+        }
+
+        function finishInkGesture() {
+            if (!inkGesture) return;
+            const {id, page, before, stroke} = inkGesture;
+            inkGesture = null;
+            if (inkCanvas.hasPointerCapture(id)) inkCanvas.releasePointerCapture(id);
+            if (stroke) page.strokes = [...page.strokes, stroke];
+            if (page.strokes !== before) rememberInk(page, before);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        inkCanvas.addEventListener('pointerdown', event => {
+            if (!inkEnabled || inkGesture || !event.isPrimary || event.button !== 0) return;
+            event.preventDefault();
+            inkCanvas.setPointerCapture(event.pointerId);
+            const point = inkPoint(event);
+            const page = inkPages.get(currentSlide);
+            inkGesture = {id: event.pointerId, page, before: page.strokes, last: point, stroke: null};
+            if (inkTool === 'erase') {
+                eraseInkAlong(inkGesture, point);
+            } else {
+                const path = new Path2D();
+                path.moveTo(point.x, point.y);
+                inkGesture.stroke = {...inkStyles[inkTool], path, start: point, hasLength: false};
+            }
+            queueInkPaint();
+        });
+        inkCanvas.addEventListener('pointermove', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            const samples = event.getCoalescedEvents?.();
+            if (samples?.length) samples.forEach(sample => extendInkGesture(inkPoint(sample)));
+            else extendInkGesture(inkPoint(event));
+        });
+        inkCanvas.addEventListener('pointerup', event => {
+            if (event.pointerId !== inkGesture?.id) return;
+            extendInkGesture(inkPoint(event));
+            finishInkGesture();
+        });
+        ['pointercancel', 'lostpointercapture'].forEach(type => {
+            inkCanvas.addEventListener(type, event => {
+                if (event.pointerId === inkGesture?.id) finishInkGesture();
+            });
+        });
+
+        inkToggle.onclick = () => setInkEnabled(!inkEnabled);
+        inkToolButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkTool = button.dataset.inkTool;
+                updateInkControls();
+            };
+        });
+        inkColorButtons.forEach(button => {
+            button.onclick = () => {
+                finishInkGesture();
+                inkStyles[inkTool].color = button.dataset.inkColor;
+                updateInkControls();
+            };
+        });
+        inkUndo.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.undo.length) return;
+            page.strokes = page.undo.pop();
+            updateInkControls();
+            queueInkPaint();
+        };
+        inkClear.onclick = () => {
+            finishInkGesture();
+            const page = inkPages.get(currentSlide);
+            if (!page.strokes.length) return;
+            rememberInk(page, page.strokes);
+            page.strokes = [];
+            updateInkControls();
+            queueInkPaint();
+        };
+
+        function attachToActiveSlide() {
+            const next = slides.find(slide => slide.dataset.deckInkCurrent === 'true')
+                || slides.find(slide => slide.classList.contains('active'))
+                || slides.find(slide => slide.classList.contains('visible'))
+                || slides[0];
+            if (next === currentSlide) return;
+            finishInkGesture();
+            currentSlide = next;
+            // Let slide transitions carry the ink and keep presentation controls above it.
+            currentSlide.append(inkCanvas);
+            updateInkControls();
+            queueInkPaint();
+        }
+
+        attachToActiveSlide();
+        const observer = new MutationObserver(attachToActiveSlide);
+        slides.forEach(slide => observer.observe(slide, {
+            attributes: true,
+            attributeFilter: ['class', 'data-deck-ink-current']
+        }));
+
+        ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(type => {
+            inkCanvas.addEventListener(type, event => event.stopPropagation(), {passive: true});
+        });
+        document.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+            if (event.key.toLowerCase() === 'd') {
+                event.preventDefault();
+                setInkEnabled(!inkEnabled);
+            } else if (event.key === 'Escape' && inkEnabled) {
+                setInkEnabled(false);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, {once: true});
+    } else {
+        mount();
+    }
+})();
+</script>
+<!-- deck-ink:end -->
+</head>
+<body>
+<div class="deck-viewport">
+<main class="deck-stage" id="deck-stage">
+<!-- === 第 01 页：Python 函数的返回值 === -->
+<section class="slide active cover" data-label="Python 函数的返回值">
+<div class="cover-copy">
+<p class="kicker">Python · 函数进阶</p>
+<h1>函数的<span>返回值</span></h1>
+<p class="lead">函数算出的结果，怎样交回给调用它的那行代码？</p>
+</div><figure class="cover-figure">
+<svg viewBox="0 0 548 270" role="img" aria-label="输入参数经过函数得到返回值">
+    <g fill="none" stroke="currentColor" stroke-width="4">
+        <path d="M116 130h81m-14-13 14 13-14 13"/>
+        <path d="M350 130h81m-14-13 14 13-14 13"/>
+        <rect x="14" y="73" width="104" height="114" rx="15"/>
+        <rect x="200" y="58" width="148" height="144" rx="15"/>
+        <rect x="430" y="73" width="104" height="114" rx="15"/>
+    </g>
+    <g text-anchor="middle" fill="currentColor" font-family="Microsoft YaHei, sans-serif">
+        <text x="66" y="148" font-size="55">3</text>
+        <text x="274" y="140" font-size="32" font-family="Consolas, monospace">double</text>
+        <text x="482" y="148" font-size="55">6</text>
+        <text x="66" y="230" font-size="24">参数</text>
+        <text x="482" y="230" font-size="24">返回值</text>
+    </g>
+</svg>
+</figure>
+</section>
+<!-- === 第 02 页：知识目标 === -->
+<section class="slide" data-label="知识目标" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">本课导航</p>
+<h2>知识目标</h2>
+<p class="lead">沿着一次调用，看看数据怎样传进来，算好的结果怎样交回来。</p>
+</header>
+<table class="overview">
+<thead>
+<tr><th scope="col">学习任务</th><th scope="col">下课前能做到</th><th scope="col">对应页</th></tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">复习创建函数</th>
+<td>用 def 定义函数，写出调用，知道参数从哪里传入。</td>
+<td>第 3 页</td>
+</tr>
+<tr>
+<th scope="row">读懂返回值</th>
+<td>判断调用得到什么，用变量接住，再把结果用到下一步。</td>
+<td>第 4–5 页</td>
+</tr>
+<tr>
+<th scope="row">分清输出与交回</th>
+<td>理解 print 显示内容，return 把一个值交回调用处。</td>
+<td>第 6 页</td>
+</tr>
+<tr>
+<th scope="row">追踪执行顺序</th>
+<td>执行 return 后结束本次调用，调用处之后的代码继续。</td>
+<td>第 7–8 页</td>
+</tr>
+<tr>
+<th scope="row">独立创建函数</th>
+<td>根据任务判断需不需要参数、需不需要显式交回结果。</td>
+<td>第 9–17 页</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- === 第 03 页：函数定义好，什么时候运行？ === -->
+<section class="slide" data-label="函数定义好，什么时候运行？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">课前复习</p>
+<h2>函数定义好，什么时候运行？</h2>
+<p class="lead">已经学过定义和参数。先圈出函数名、形参和真正调用函数的那一行。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">show_level</span>(level):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;电量提醒&quot;</span>, level)</span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4"><span
+    class="py-function">show_level</span>(<span
+    class="py-number">20</span>)</span></code></pre>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-output"
+>核对屏幕输出</button>
+</div>
+<output class="console" aria-live="polite" hidden></output>
+</div>
+<div class="stack">
+<article class="frame info">
+<h3>先定义</h3>
+<p>用 <code>def</code> 定义函数。<code>level</code> 接收调用时传入的电量。</p>
+</article>
+<article class="frame info">
+<h3>再调用</h3>
+<p>执行 <code>show_level(20)</code> 时，函数体开始运行，<code>level</code> 得到 20。</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 04 页：函数把结果交给谁？ === -->
+<section class="slide" data-label="函数把结果交给谁？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">返回值</p>
+<h2>函数把结果交给谁？</h2>
+<p class="lead">调用 double(6) 后，猜一猜 points 会得到什么。</p>
+</header>
+<div class="columns">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">double</span>(n):</span><span
+ class="code-line" data-line="2">    result = n * <span class="py-number">2</span></span><span
+ class="code-line" data-line="3">    <span class="py-key">return</span> result</span><span
+ class="code-line" data-line="4"></span><span
+ class="code-line" data-line="5">points = <span
+    class="py-function">double</span>(<span
+    class="py-number">6</span>)</span></code></pre>
+</div>
+<div class="stack">
+<article class="frame">
+<h3 class="frame-heading">跟着程序走</h3>
+<dl class="flow">
+<div><dt>传入参数</dt><dd>—</dd></div>
+<div><dt>函数内结果</dt><dd>—</dd></div>
+<div><dt>调用处变量</dt><dd>—</dd></div>
+</dl>
+</article>
+<div class="controls">
+<button type="button" class="primary" data-act="step"
+>执行下一步</button>
+<button type="button" data-act="reset"
+>重置演示</button>
+</div>
+<div class="status" aria-live="polite">
+<strong></strong>
+<p></p>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 05 页：接住结果，还能拿它做什么？ === -->
+<section class="slide" data-label="接住结果，还能拿它做什么？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">使用返回值</p>
+<h2>接住结果，还能拿它做什么？</h2>
+<p class="lead">先让函数计算加倍后的分数，再把结果加上 3。猜最后打印的是哪个数。</p>
+</header>
+<div class="columns">
+<div class="stack">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">double</span>(n):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-key">return</span> n * <span
+    class="py-number">2</span></span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4">points = <span
+    class="py-function">double</span>(<span
+    class="py-number">5</span>)</span><span
+ class="code-line" data-line="5">new_points = points + <span class="py-number">3</span></span><span
+ class="code-line" data-line="6"><span class="py-function">print</span>(new_points)</span></code></pre>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-output"
+>核对屏幕输出</button>
+</div>
+<output class="console" aria-live="polite" hidden></output>
+</div>
+<div class="stack">
+<article class="frame info">
+<h3>用变量保存</h3>
+<p><code>points = double(5)</code> 把这次调用的结果存到 <code>points</code>。</p>
+</article>
+<article class="frame info">
+<h3>让结果参加下一次计算</h3>
+<p><code>points + 3</code> 使用刚才接住的值。最后由 <code>print</code> 显示结果。</p>
+</article>
+</div>
+</div>
+</section>
+<!-- === 第 06 页：print 和 return 各做什么？ === -->
+<section class="slide" data-label="print 和 return 各做什么？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">使用返回值</p>
+<h2>print 和 return 各做什么？</h2>
+<p class="lead">两段程序都算 6 × 2。猜一猜哪段会显示，哪段会把结果留在变量里。</p>
+</header>
+<div class="columns equal">
+<article class="stack">
+<h3>直接显示</h3>
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">show_points</span>(n):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(n * <span
+    class="py-number">2</span>)</span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4"><span
+    class="py-function">show_points</span>(<span
+    class="py-number">6</span>)</span></code></pre>
+</div>
+<div class="frame compare-result" hidden>
+<p>调用后屏幕出现 12。函数中的 <code>print</code> 完成了显示。</p>
+</div>
+</article>
+<article class="stack">
+<h3>交回给调用处</h3>
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">get_points</span>(n):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-key">return</span> n * <span
+    class="py-number">2</span></span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4">points = <span
+    class="py-function">get_points</span>(<span
+    class="py-number">6</span>)</span></code></pre>
+</div>
+<div class="frame compare-result" hidden>
+<p>变量 <code>points</code> 得到 12。这里没有执行 <code>print</code>，屏幕没有输出。</p>
+</div>
+</article>
+</div>
+<div class="decision">
+<div class="controls">
+<button type="button" class="primary" data-act="compare"
+>核对两段程序</button>
+</div>
+<p class="caption compare-result" hidden>课堂里的“0 个返回值”指没有显式交回结果。Python 此时默认返回 <code>None</code>。</p>
+</div>
+</section>
+<!-- === 第 07 页：执行 return 后，从哪里继续？ === -->
+<section class="slide" data-label="执行 return 后，从哪里继续？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">执行顺序</p>
+<h2>执行 return 后，从哪里继续？</h2>
+<p class="lead">先预测会出现几行输出，再一步一步运行。</p>
+</header>
+<div class="columns">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">pick_code</span>():</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;开始&quot;</span>)</span><span
+ class="code-line" data-line="3">    <span
+    class="py-key">return</span> <span
+    class="py-number">7</span></span><span
+ class="code-line" data-line="4">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;检查&quot;</span>)</span><span
+ class="code-line" data-line="5"></span><span
+ class="code-line" data-line="6">code = <span class="py-function">pick_code</span>()</span><span
+ class="code-line" data-line="7"><span class="py-function">print</span>(code)</span></code></pre>
+</div>
+<div class="stack">
+<article class="frame">
+<h3 class="frame-heading">跟着程序走</h3>
+<dl class="flow">
+<div><dt>返回值</dt><dd>—</dd></div>
+<div><dt>调用处变量</dt><dd>—</dd></div>
+<div><dt>屏幕输出</dt><dd>—</dd></div>
+</dl>
+</article>
+<div class="controls">
+<button type="button" class="primary" data-act="step"
+>执行下一步</button>
+<button type="button" data-act="reset"
+>重置演示</button>
+</div>
+<div class="status" aria-live="polite">
+<strong></strong>
+<p></p>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 08 页：这段程序会输出什么？ === -->
+<section class="slide practice" data-label="这段程序会输出什么？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">先预测再运行</p>
+<h2>这段程序会输出什么？</h2>
+<p class="lead">先口头说一遍每行执行顺序，再选择一个答案。</p>
+</header>
+<div class="practice-work quick-practice">
+<div class="columns">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">reward</span>(stars):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;领取成功&quot;</span>)</span><span
+ class="code-line" data-line="3">    <span
+    class="py-key">return</span> stars + <span
+    class="py-number">2</span></span><span
+ class="code-line" data-line="4"></span><span
+ class="code-line" data-line="5">score = <span
+    class="py-function">reward</span>(<span
+    class="py-number">3</span>)</span><span
+ class="code-line" data-line="6"><span
+    class="py-function">print</span>(score + <span
+    class="py-number">1</span>)</span></code></pre>
+</div>
+<div class="stack">
+<div class="choices">
+<button type="button" data-act="choice"
+data-option="0" aria-pressed="false">只显示 6</button>
+<button type="button" data-act="choice"
+data-option="1" aria-pressed="false">先显示“领取成功”，再显示 6</button>
+<button type="button" data-act="choice"
+data-option="2" aria-pressed="false">先显示“领取成功”，再显示 5</button>
+</div>
+<p class="feedback" aria-live="polite">选一个你预测的结果。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 09 页：要交回结果，改哪一行？ === -->
+<section class="slide practice" data-label="要交回结果，改哪一行？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">代码纠错 · 第 1 题</p>
+<h2>要交回结果，改哪一行？</h2>
+<p class="lead">调用者需要得到计算出的总积分，再做别的计算。</p>
+</header>
+<div class="practice-work bug-practice">
+<div class="columns">
+<div class="codeboard line-bank" aria-label="选择包含错误的代码行">
+<button type="button" data-act="line" data-line="1" aria-pressed="false">
+<span>1</span><code>def total_points(stars):</code>
+</button>
+<button type="button" data-act="line" data-line="2" aria-pressed="false">
+<span>2</span><code>    print(stars * 4)</code>
+</button>
+<div class="blank-code-row" aria-hidden="true"></div>
+<button type="button" data-act="line" data-line="4" aria-pressed="false">
+<span>4</span><code>score = total_points(3)</code>
+</button>
+</div>
+<div class="stack">
+<p class="instruction">① 找具体错误行</p>
+<p class="instruction">② 说明这行的问题</p>
+<div class="choices" data-reasons hidden>
+<button type="button" data-act="reason"
+data-option="0" aria-pressed="false">这一行把积分显示在屏幕上，调用者需要接到值。</button>
+<button type="button" data-act="reason"
+data-option="1" aria-pressed="false">函数还需要再多写一个参数。</button>
+</div>
+<p class="feedback" aria-live="polite">先点击左侧的一行代码。</p>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+hidden>查看修正代码</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 10 页：结果交回来了，为什么变量没变？ === -->
+<section class="slide practice" data-label="结果交回来了，为什么变量没变？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">代码纠错 · 第 2 题</p>
+<h2>结果交回来了，为什么变量没变？</h2>
+<p class="lead">让 total 保存函数加上 4 后给出的结果。找出那行丢掉结果的调用。</p>
+</header>
+<div class="practice-work bug-practice">
+<div class="columns">
+<div class="codeboard line-bank" aria-label="选择包含错误的代码行">
+<button type="button" data-act="line" data-line="1" aria-pressed="false">
+<span>1</span><code>def add_credit(n):</code>
+</button>
+<button type="button" data-act="line" data-line="2" aria-pressed="false">
+<span>2</span><code>    return n + 4</code>
+</button>
+<div class="blank-code-row" aria-hidden="true"></div>
+<button type="button" data-act="line" data-line="4" aria-pressed="false">
+<span>4</span><code>total = 0</code>
+</button>
+<button type="button" data-act="line" data-line="5" aria-pressed="false">
+<span>5</span><code>add_credit(10)</code>
+</button>
+<button type="button" data-act="line" data-line="6" aria-pressed="false">
+<span>6</span><code>print(total)</code>
+</button>
+</div>
+<div class="stack">
+<p class="instruction">① 找具体错误行</p>
+<p class="instruction">② 说明这行的问题</p>
+<div class="choices" data-reasons hidden>
+<button type="button" data-act="reason"
+data-option="0" aria-pressed="false">没有用赋值把这次调用得到的结果存进 total。</button>
+<button type="button" data-act="reason"
+data-option="1" aria-pressed="false">函数定义里的参数 n 应该写成数字。</button>
+</div>
+<p class="feedback" aria-live="polite">先点击左侧的一行代码。</p>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+hidden>查看修正代码</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 11 页：提示语应该放在哪里？ === -->
+<section class="slide practice" data-label="提示语应该放在哪里？" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">代码纠错 · 第 3 题</p>
+<h2>提示语应该放在哪里？</h2>
+<p class="lead">希望先显示“已确认”，再交回 5。请点出写在错误位置上的提示语。</p>
+</header>
+<div class="practice-work bug-practice">
+<div class="columns">
+<div class="codeboard line-bank" aria-label="选择包含错误的代码行">
+<button type="button" data-act="line" data-line="1" aria-pressed="false">
+<span>1</span><code>def confirm():</code>
+</button>
+<button type="button" data-act="line" data-line="2" aria-pressed="false">
+<span>2</span><code>    return 5</code>
+</button>
+<button type="button" data-act="line" data-line="3" aria-pressed="false">
+<span>3</span><code>    print(&quot;已确认&quot;)</code>
+</button>
+<div class="blank-code-row" aria-hidden="true"></div>
+<button type="button" data-act="line" data-line="5" aria-pressed="false">
+<span>5</span><code>number = confirm()</code>
+</button>
+<button type="button" data-act="line" data-line="6" aria-pressed="false">
+<span>6</span><code>print(number)</code>
+</button>
+</div>
+<div class="stack">
+<p class="instruction">① 找具体错误行</p>
+<p class="instruction">② 说明这行的问题</p>
+<div class="choices" data-reasons hidden>
+<button type="button" data-act="reason"
+data-option="0" aria-pressed="false">这条提示语在本次调用结束之后，执行不到。</button>
+<button type="button" data-act="reason"
+data-option="1" aria-pressed="false">函数内只能写一行代码。</button>
+</div>
+<p class="feedback" aria-live="polite">先点击左侧的一行代码。</p>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+hidden>查看修正代码</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- === 第 12 页：启动提示 === -->
+<section class="slide practice" data-label="启动提示" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">编程实战 · 第 1 题</p>
+<h2>启动提示</h2>
+<p class="lead">定义 show_ready()，在函数体中打印“机器人已启动”。定义完以后，在函数外调用一次。</p>
+</header>
+<div class="practice-work programming">
+<div class="contract">
+<p>参数 <strong>0</strong> 个</p>
+<p>返回值 <strong>0</strong> 个</p>
+</div>
+<div class="columns">
+<div class="stack">
+<h3>编写并调用 <code>show_ready()</code></h3>
+<ol class="task-list">
+<li>函数定义的括号留空</li>
+<li>打印语句放在函数体内</li>
+<li>调用语句顶格书写</li>
+</ol>
+<p class="caption">用 print 在函数里显示。定义中省略显式 return。</p>
+</div>
+<article class="frame test-block">
+<h3>用这些数据测试</h3>
+<ul>
+<li><code>show_ready()</code></li>
+</ul>
+</article>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+>打开参考代码</button>
+</div>
+</div>
+</section>
+<!-- === 第 13 页：报出名字 === -->
+<section class="slide practice" data-label="报出名字" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">编程实战 · 第 2 题</p>
+<h2>报出名字</h2>
+<p class="lead">让函数接收一个机器人名字，并在函数体中输出一行“你好，名字”。用名字“小蓝”调用一次。</p>
+</header>
+<div class="practice-work programming">
+<div class="contract">
+<p>参数 <strong>1</strong> 个</p>
+<p>返回值 <strong>0</strong> 个</p>
+</div>
+<div class="columns">
+<div class="stack">
+<h3>编写并调用 <code>show_name(name)</code></h3>
+<ol class="task-list">
+<li>name 是唯一的参数</li>
+<li>问候语要使用传进来的名字</li>
+<li>输出放在函数体内</li>
+</ol>
+<p class="caption">用 print 在函数里显示。定义中省略显式 return。</p>
+</div>
+<article class="frame test-block">
+<h3>用这些数据测试</h3>
+<ul>
+<li><code>show_name(&quot;小蓝&quot;)</code></li>
+</ul>
+</article>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+>打开参考代码</button>
+</div>
+</div>
+</section>
+<!-- === 第 14 页：显示充电前后 === -->
+<section class="slide practice" data-label="显示充电前后" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">编程实战 · 第 3 题</p>
+<h2>显示充电前后</h2>
+<p class="lead">传入当前电量。先显示充电前的电量，再计算增加 10 后的电量，并显示第二行。</p>
+</header>
+<div class="practice-work programming">
+<div class="contract">
+<p>参数 <strong>1</strong> 个</p>
+<p>返回值 <strong>0</strong> 个</p>
+</div>
+<div class="columns">
+<div class="stack">
+<h3>编写并调用 <code>show_charge(level)</code></h3>
+<ol class="task-list">
+<li>先打印“充电前”和 level</li>
+<li>用变量 after 保存增加后的电量</li>
+<li>再打印“充电后”和 after</li>
+</ol>
+<p class="caption">用 print 在函数里显示。定义中省略显式 return。</p>
+</div>
+<article class="frame test-block">
+<h3>用这些数据测试</h3>
+<ul>
+<li><code>show_charge(35)</code></li>
+</ul>
+</article>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+>打开参考代码</button>
+</div>
+</div>
+</section>
+<!-- === 第 15 页：计算充电量 === -->
+<section class="slide practice" data-label="计算充电量" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">编程实战 · 第 4 题</p>
+<h2>计算充电量</h2>
+<p class="lead">机器人的电量每分钟增加 3 格。函数接收充电分钟数并交回增加的电量。原电量是 20 格。</p>
+</header>
+<div class="practice-work programming">
+<div class="contract">
+<p>参数 <strong>1</strong> 个</p>
+<p>返回值 <strong>1</strong> 个</p>
+</div>
+<div class="columns">
+<div class="stack">
+<h3>编写并调用 <code>charge_gain(minutes)</code></h3>
+<ol class="task-list">
+<li>调用函数，传入充电时间 4 分钟</li>
+<li>用变量 gain 接住交回的电量</li>
+<li>在函数外计算总电量并打印</li>
+</ol>
+<p class="caption">在函数中用 return 交回计算结果。输出放在调用处。</p>
+</div>
+<article class="frame test-block">
+<h3>用这些数据测试</h3>
+<ul>
+<li><code>gain = charge_gain(4)</code></li>
+</ul>
+</article>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+>打开参考代码</button>
+</div>
+</div>
+</section>
+<!-- === 第 16 页：计算往返剩余电量 === -->
+<section class="slide practice" data-label="计算往返剩余电量" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">编程实战 · 第 5 题</p>
+<h2>计算往返剩余电量</h2>
+<p class="lead">机器人出发时有 100 格电。每走 1 米耗电 2 格。函数接收单程距离，交回往返后剩下的电量。</p>
+</header>
+<div class="practice-work programming">
+<div class="contract">
+<p>参数 <strong>1</strong> 个</p>
+<p>返回值 <strong>1</strong> 个</p>
+</div>
+<div class="columns">
+<div class="stack">
+<h3>编写并调用 <code>battery_left(distance)</code></h3>
+<ol class="task-list">
+<li>求出往返距离，再求耗电量</li>
+<li>用初始电量减去耗电量，交回剩余电量</li>
+<li>从 100 格电分别试两次，传入 10 米和 15 米，在函数外打印两个结果</li>
+</ol>
+<p class="caption">在函数中用 return 交回计算结果。输出放在调用处。</p>
+</div>
+<article class="frame test-block">
+<h3>用这些数据测试</h3>
+<ul>
+<li><code>battery_left(10)</code></li>
+<li><code>battery_left(15)</code></li>
+</ul>
+</article>
+</div>
+<div class="controls">
+<button type="button" class="primary" data-act="show-solution"
+>打开参考代码</button>
+</div>
+</div>
+</section>
+<!-- === 第 17 页：一次函数调用，记住四件事 === -->
+<section class="slide" data-label="一次函数调用，记住四件事" inert aria-hidden="true">
+<header class="slide-header">
+<p class="kicker">课堂总结</p>
+<h2>一次函数调用，记住四件事</h2>
+<p class="lead">写函数前，先决定需要传入什么、交回什么，以及何时完成本次调用。</p>
+</header>
+<table class="overview">
+<thead>
+<tr><th scope="col">概念</th><th scope="col">作用</th><th scope="col">回看示例</th></tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">参数</th>
+<td>参数承接调用时传进来的数据。</td>
+<td>调用 <code>double(6)</code> 时，形参 <code>n</code> 得到 6。</td>
+</tr>
+<tr>
+<th scope="row">返回值</th>
+<td>执行 <code>return</code> 会把结果交回调用处。</td>
+<td><code>points = double(6)</code> 把结果存到变量。</td>
+</tr>
+<tr>
+<th scope="row">屏幕输出</th>
+<td><code>print</code> 负责显示内容。</td>
+<td>要看到变量的值，可以写 <code>print(points)</code>。</td>
+</tr>
+<tr>
+<th scope="row">执行顺序</th>
+<td>执行 <code>return</code> 时，本次调用结束。</td>
+<td>后面的函数体语句跳过，程序在调用处继续。</td>
+</tr>
+</tbody>
+</table>
+</section>
+<div class="solution-layer" hidden>
+<section class="solution-sheet" role="dialog" aria-modal="true" aria-labelledby="solution-title">
+<header>
+<h2 id="solution-title"></h2>
+<button type="button" id="solution-close">返回题目</button>
+</header>
+<p class="solution-explain"></p>
+<div class="solution-code"></div>
+<output class="console solution-output" hidden></output>
+</section>
+</div>
+</main>
+</div>
+<template id="solution-8">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">total_points</span>(stars):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-key">return</span> stars * <span
+    class="py-number">4</span></span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4">score = <span
+    class="py-function">total_points</span>(<span
+    class="py-number">3</span>)</span></code></pre>
+</div>
+</template>
+<template id="solution-9">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">add_credit</span>(n):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-key">return</span> n + <span
+    class="py-number">4</span></span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4">total = <span class="py-number">0</span></span><span
+ class="code-line" data-line="5">total = <span
+    class="py-function">add_credit</span>(<span
+    class="py-number">10</span>)</span><span
+ class="code-line" data-line="6"><span class="py-function">print</span>(total)</span></code></pre>
+</div>
+</template>
+<template id="solution-10">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">confirm</span>():</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;已确认&quot;</span>)</span><span
+ class="code-line" data-line="3">    <span
+    class="py-key">return</span> <span
+    class="py-number">5</span></span><span
+ class="code-line" data-line="4"></span><span
+ class="code-line" data-line="5">number = <span class="py-function">confirm</span>()</span><span
+ class="code-line" data-line="6"><span class="py-function">print</span>(number)</span></code></pre>
+</div>
+</template>
+<template id="solution-11">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">show_ready</span>():</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;机器人已启动&quot;</span>)</span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4"><span class="py-function">show_ready</span>()</span></code></pre>
+</div>
+</template>
+<template id="solution-12">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">show_name</span>(name):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;你好，&quot;</span> + name)</span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4"><span
+    class="py-function">show_name</span>(<span
+    class="py-string">&quot;小蓝&quot;</span>)</span></code></pre>
+</div>
+</template>
+<template id="solution-13">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">show_charge</span>(level):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;充电前&quot;</span>, level)</span><span
+ class="code-line" data-line="3">    after = level + <span class="py-number">10</span></span><span
+ class="code-line" data-line="4">    <span
+    class="py-function">print</span>(<span
+    class="py-string">&quot;充电后&quot;</span>, after)</span><span
+ class="code-line" data-line="5"></span><span
+ class="code-line" data-line="6"><span
+    class="py-function">show_charge</span>(<span
+    class="py-number">35</span>)</span></code></pre>
+</div>
+</template>
+<template id="solution-14">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">charge_gain</span>(minutes):</span><span
+ class="code-line" data-line="2">    <span
+    class="py-key">return</span> minutes * <span
+    class="py-number">3</span></span><span
+ class="code-line" data-line="3"></span><span
+ class="code-line" data-line="4">gain = <span
+    class="py-function">charge_gain</span>(<span
+    class="py-number">4</span>)</span><span
+ class="code-line" data-line="5">total = <span class="py-number">20</span> + gain</span><span
+ class="code-line" data-line="6"><span class="py-function">print</span>(total)</span></code></pre>
+</div>
+</template>
+<template id="solution-15">
+<div class="codeboard">
+<pre aria-label="Python 代码"><code><span
+ class="code-line" data-line="1"><span
+    class="py-key">def</span> <span
+    class="py-function">battery_left</span>(distance):</span><span
+ class="code-line" data-line="2">    trip = distance * <span class="py-number">2</span></span><span
+ class="code-line" data-line="3">    used = trip * <span class="py-number">2</span></span><span
+ class="code-line" data-line="4">    left = <span class="py-number">100</span> - used</span><span
+ class="code-line" data-line="5">    <span class="py-key">return</span> left</span><span
+ class="code-line" data-line="6"></span><span
+ class="code-line" data-line="7"><span
+    class="py-function">print</span>(<span
+    class="py-function">battery_left</span>(<span
+    class="py-number">10</span>))</span><span
+ class="code-line" data-line="8"><span
+    class="py-function">print</span>(<span
+    class="py-function">battery_left</span>(<span
+    class="py-number">15</span>))</span></code></pre>
+</div>
+</template>
+<script id="lesson-data" type="application/json">
+[
+  {},
+  {},
+  {
+    "output": "电量提醒 20"
+  },
+  {
+    "trace": [
+      {
+        "line": 0,
+        "title": "先预测",
+        "explain": "看看 6 进入函数后，会怎样变成 points 的值。",
+        "fields": [
+          "—",
+          "—",
+          "—"
+        ],
+        "focus": null,
+        "skip": []
+      },
+      {
+        "line": 5,
+        "title": "调用函数",
+        "explain": "调用 double(6)，把 6 交给形参 n。",
+        "fields": [
+          "n = 6",
+          "—",
+          "—"
+        ],
+        "focus": 0,
+        "skip": []
+      },
+      {
+        "line": 2,
+        "title": "计算结果",
+        "explain": "函数内部算出 6 × 2，把结果存在 result。",
+        "fields": [
+          "n = 6",
+          "result = 12",
+          "—"
+        ],
+        "focus": 1,
+        "skip": []
+      },
+      {
+        "line": 3,
+        "title": "交回结果",
+        "explain": "return result 把 12 交回给 double(6) 这次调用。",
+        "fields": [
+          "n = 6",
+          "返回 12",
+          "—"
+        ],
+        "focus": 1,
+        "skip": []
+      },
+      {
+        "line": 5,
+        "title": "用变量接住",
+        "explain": "调用得到 12，赋值号把它存进 points。",
+        "fields": [
+          "n = 6",
+          "返回 12",
+          "points = 12"
+        ],
+        "focus": 2,
+        "skip": []
+      }
+    ]
+  },
+  {
+    "output": "13"
+  },
+  {},
+  {
+    "trace": [
+      {
+        "line": 0,
+        "title": "先预测",
+        "explain": "函数里写了两个 print，调用后它们都会执行吗？",
+        "fields": [
+          "—",
+          "—",
+          "—"
+        ],
+        "focus": null,
+        "skip": []
+      },
+      {
+        "line": 6,
+        "title": "进入函数",
+        "explain": "运行到 pick_code()，开始执行它的函数体。",
+        "fields": [
+          "—",
+          "—",
+          "—"
+        ],
+        "focus": null,
+        "skip": []
+      },
+      {
+        "line": 2,
+        "title": "先输出一行",
+        "explain": "第一条 print 在 return 前，屏幕上出现“开始”。",
+        "fields": [
+          "—",
+          "—",
+          "开始"
+        ],
+        "focus": 2,
+        "skip": []
+      },
+      {
+        "line": 3,
+        "title": "结束本次调用",
+        "explain": "return 交回 7，下面的 print(\"检查\") 在本次调用中跳过。",
+        "fields": [
+          "7",
+          "—",
+          "开始"
+        ],
+        "focus": 0,
+        "skip": [
+          4
+        ]
+      },
+      {
+        "line": 6,
+        "title": "回到调用处",
+        "explain": "把交回的 7 存入变量 code。",
+        "fields": [
+          "7",
+          "code = 7",
+          "开始"
+        ],
+        "focus": 1,
+        "skip": [
+          4
+        ]
+      },
+      {
+        "line": 7,
+        "title": "继续执行外面的代码",
+        "explain": "函数外的 print(code) 接着执行，在下一行显示 7。",
+        "fields": [
+          "7",
+          "code = 7",
+          "开始\n7"
+        ],
+        "focus": 2,
+        "skip": [
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "correct": 1,
+    "right": "答对了。函数体先打印“领取成功”，然后交回 5，外面的 print 再打印 6。",
+    "retry": "再追踪一次：先看函数内的 print，然后算出返回值，最后执行外面的 print。"
+  },
+  {
+    "line": 2,
+    "correct": 0,
+    "solution": "def total_points(stars):\n    return stars * 4\n\nscore = total_points(3)",
+    "output": "",
+    "explain": "用 return 把 12 交回调用处，赋值语句把它存进 score。"
+  },
+  {
+    "line": 5,
+    "correct": 0,
+    "solution": "def add_credit(n):\n    return n + 4\n\ntotal = 0\ntotal = add_credit(10)\nprint(total)",
+    "output": "14",
+    "explain": "第 5 行本来只调用函数。赋值后的 total 才保存新的值 14。"
+  },
+  {
+    "line": 3,
+    "correct": 0,
+    "solution": "def confirm():\n    print(\"已确认\")\n    return 5\n\nnumber = confirm()\nprint(number)",
+    "output": "已确认\n5",
+    "explain": "把第 3 行移到 return 前。提示语先输出，5 再交回给调用处。"
+  },
+  {
+    "solution": "def show_ready():\n    print(\"机器人已启动\")\n\nshow_ready()",
+    "output": "机器人已启动",
+    "explain": "先核对参数和返回值，再运行下面的代码。"
+  },
+  {
+    "solution": "def show_name(name):\n    print(\"你好，\" + name)\n\nshow_name(\"小蓝\")",
+    "output": "你好，小蓝",
+    "explain": "先核对参数和返回值，再运行下面的代码。"
+  },
+  {
+    "solution": "def show_charge(level):\n    print(\"充电前\", level)\n    after = level + 10\n    print(\"充电后\", after)\n\nshow_charge(35)",
+    "output": "充电前 35\n充电后 45",
+    "explain": "先核对参数和返回值，再运行下面的代码。"
+  },
+  {
+    "solution": "def charge_gain(minutes):\n    return minutes * 3\n\ngain = charge_gain(4)\ntotal = 20 + gain\nprint(total)",
+    "output": "32",
+    "explain": "先核对参数和返回值，再运行下面的代码。"
+  },
+  {
+    "solution": "def battery_left(distance):\n    trip = distance * 2\n    used = trip * 2\n    left = 100 - used\n    return left\n\nprint(battery_left(10))\nprint(battery_left(15))",
+    "output": "60\n40",
+    "explain": "先核对参数和返回值，再运行下面的代码。"
+  },
+  {}
+]
+</script>
+<script>
+/* Inline after the slides, then connect the toolbar to the deck controller. */
+function mountDeckToolbar({ slides, goTo, nextStep, previousStep, initialIndex = 0 }) {
+    const pages = Array.from(slides);
+    const toolbar = document.createElement('nav');
+    toolbar.className = 'deck-toolbar';
+    toolbar.setAttribute('aria-label', '演示工具栏');
+    toolbar.innerHTML = `
+        <button type="button" data-action="next">下一页</button>
+        <button type="button" data-action="previous">上一页</button>
+        <button type="button" data-action="directory" aria-controls="deck-directory" aria-expanded="false">目录</button>
+        <button type="button" data-deck-ink-toggle aria-pressed="false">画笔</button>
+        <button type="button" data-action="hide">隐藏</button>
+        <div class="deck-directory" id="deck-directory" role="group" aria-label="目录" hidden></div>`;
+
+    const next = toolbar.querySelector('[data-action="next"]');
+    const previous = toolbar.querySelector('[data-action="previous"]');
+    const directoryButton = toolbar.querySelector('[data-action="directory"]');
+    const pen = toolbar.querySelector('[data-deck-ink-toggle]');
+    const hide = toolbar.querySelector('[data-action="hide"]');
+    const directory = toolbar.querySelector('.deck-directory');
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'deck-toolbar-restore';
+    restore.textContent = '显示';
+    restore.setAttribute('aria-label', '显示工具栏');
+    restore.hidden = true;
+    let activeIndex = initialIndex;
+
+    function setDirectoryOpen(open) {
+        directory.hidden = !open;
+        directoryButton.setAttribute('aria-expanded', String(open));
+    }
+
+    const directoryItems = pages.map((slide, index) => {
+        const title = slide.dataset.label || slide.querySelector('h1, h2, h3')?.textContent.trim();
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.textContent = title ? `${index + 1}. ${title}` : `第 ${index + 1} 页`;
+        item.addEventListener('click', () => {
+            goTo(index);
+            setDirectoryOpen(false);
+            directoryButton.focus();
+        });
+        directory.append(item);
+        return item;
+    });
+    document.body.append(toolbar, restore);
+
+    function update(index = activeIndex) {
+        activeIndex = index;
+        next.disabled = index === pages.length - 1 && !nextStep?.available(pages[index]);
+        previous.disabled = index === 0 && !previousStep?.available(pages[index]);
+        directoryItems.forEach((item, itemIndex) => {
+            item.setAttribute('aria-current', itemIndex === index ? 'page' : 'false');
+        });
+    }
+
+    function move(step, pageOffset) {
+        const slide = pages[activeIndex];
+        if (step?.available(slide)) {
+            step.run(slide);
+            update();
+            return;
+        }
+        goTo(activeIndex + pageOffset);
+    }
+
+    next.addEventListener('click', () => move(nextStep, 1));
+    previous.addEventListener('click', () => move(previousStep, -1));
+    directoryButton.addEventListener('click', () => {
+        const open = directory.hidden;
+        if (open && pen.getAttribute('aria-pressed') === 'true') pen.click();
+        setDirectoryOpen(open);
+        if (open) directoryItems[activeIndex].focus();
+    });
+    pen.addEventListener('click', () => setDirectoryOpen(false));
+    hide.addEventListener('click', () => {
+        setDirectoryOpen(false);
+        if (pen.getAttribute('aria-pressed') === 'true') pen.click();
+        toolbar.hidden = true;
+        restore.hidden = false;
+        restore.focus();
+    });
+    restore.addEventListener('click', () => {
+        toolbar.hidden = false;
+        restore.hidden = true;
+        hide.focus();
+    });
+    document.addEventListener('click', (event) => {
+        if (!toolbar.contains(event.target)) setDirectoryOpen(false);
+    });
+    document.addEventListener('keydown', async (event) => {
+        if (event.defaultPrevented || event.repeat || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.key === 'Escape' && !directory.hidden) {
+            setDirectoryOpen(false);
+            directoryButton.focus();
+            return;
+        }
+        if (event.key.toLowerCase() !== 'f') return;
+        if (event.target.isContentEditable || event.target.closest?.('input, textarea, select')) return;
+        event.preventDefault();
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch (error) {
+            // Embedded viewers can deny fullscreen even with a user gesture.
+            console.info('浏览器未允许课件全屏。', error);
+        }
+    });
+
+    update();
+    return { update };
+}
+
+</script>
+<script>
+const stage = document.querySelector('#deck-stage');
+const slides = [...stage.querySelectorAll('.slide')];
+const lesson = JSON.parse(document.querySelector('#lesson-data').textContent);
+const positions = slides.map(() => 0);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+let current = 0;
+let touch = null;
+let opener = null;
+const solutionLayer = document.querySelector('.solution-layer');
+const solutionClose = document.querySelector('#solution-close');
+
+function fitStage() {
+    // The toolbar sits in an unscaled strip below the presentation.
+    const freeHeight = Math.max(1, innerHeight - 54);
+    const scale = Math.min(innerWidth / 1920, freeHeight / 1080);
+    const x = (innerWidth - 1920 * scale) / 2;
+    const y = (freeHeight - 1080 * scale) / 2;
+    stage.style.transform = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
+}
+window.addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', fitStage);
+fitStage();
+
+function goTo(index) {
+    closeSolution(false);
+    current = Math.max(0, Math.min(index, slides.length - 1));
+    for (const [i, slide] of slides.entries()) {
+        const active = i === current;
+        slide.classList.toggle('active', active);
+        slide.setAttribute('aria-hidden', String(!active));
+        slide.inert = !active;
+    }
+    toolbar.update(current);
+}
+const toolbar = mountDeckToolbar({slides, goTo});
+
+function openSolution(slide, index, spec, button) {
+    opener = button;
+    solutionLayer.querySelector('#solution-title').textContent = '参考代码 · ' + slide.dataset.label;
+    solutionLayer.querySelector('.solution-explain').textContent = spec.explain;
+    const content = document.querySelector('#solution-' + index).content.cloneNode(true);
+    solutionLayer.querySelector('.solution-code').replaceChildren(content);
+    const output = solutionLayer.querySelector('.solution-output');
+    output.textContent = spec.output ? '运行结果\n' + spec.output : '';
+    output.hidden = !spec.output;
+    slide.inert = true;
+    solutionLayer.hidden = false;
+    solutionClose.focus({preventScroll: true});
+}
+
+function closeSolution(restore = true) {
+    if (solutionLayer.hidden) return;
+    solutionLayer.hidden = true;
+    slides[current].inert = false;
+    if (restore) opener?.focus({preventScroll: true});
+    opener = null;
+}
+
+solutionClose.addEventListener('click', () => closeSolution());
+solutionLayer.addEventListener('click', event => {
+    if (event.target === solutionLayer) closeSolution();
+});
+
+function select(button) {
+    button.parentElement.querySelectorAll('[aria-pressed]').forEach(option => {
+        option.setAttribute('aria-pressed', String(option === button));
+    });
+}
+
+function solveBug(slide, spec, button) {
+    select(button);
+    const reveal = slide.querySelector('[data-act="show-solution"]');
+    const feedback = slide.querySelector('.feedback');
+    if (button.dataset.act === 'line') {
+        const correct = Number(button.dataset.line) === spec.line;
+        const reasons = slide.querySelector('[data-reasons]');
+        reasons.hidden = !correct;
+        reasons.querySelectorAll('button').forEach(option => option.setAttribute('aria-pressed', 'false'));
+        reveal.hidden = true;
+        feedback.textContent = correct ? '找对了。再选这行的具体问题。' : '再看一下，哪一行让结果偏离目标？';
+        return;
+    }
+    const correct = Number(button.dataset.option) === spec.correct;
+    reveal.hidden = !correct;
+    feedback.textContent = correct ? '判断正确。现在可以核对修正代码。' : '再对照题目要求和这行代码。';
+}
+
+function paintStep(slide, frame, step, max, animate) {
+    slide.querySelectorAll('.code-line').forEach(line => {
+        const number = Number(line.dataset.line);
+        line.classList.toggle('active-line', number === frame.line);
+        line.classList.toggle('skipped', frame.skip?.includes(number) ?? false);
+    });
+    for (const [i, field] of [...slide.querySelectorAll('.flow > div')].entries()) {
+        const text = field.querySelector('dd');
+        const value = frame.fields[i];
+        if (animate && !reduce.matches && text.textContent && text.textContent !== value && value !== '—') {
+            field.animate([{transform: 'translateX(9px)'}, {transform: 'translateX(0)'}],
+                {duration: 250, easing: 'ease-out'});
+        }
+        text.textContent = value;
+        field.classList.toggle('current-field', frame.focus === i);
+    }
+    const status = slide.querySelector('.status');
+    status.querySelector('strong').textContent = frame.title;
+    status.querySelector('p').textContent = frame.explain;
+    slide.querySelector('[data-act="step"]').disabled = step === max;
+    slide.querySelector('[data-act="reset"]').disabled = step === 0;
+}
+
+slides.forEach((slide, i) => {
+    const spec = lesson[i];
+    const trace = spec.trace;
+    if (trace) paintStep(slide, trace[0], 0, trace.length - 1, false);
+    slide.addEventListener('click', event => {
+        const button = event.target.closest('[data-act]');
+        if (!button) return;
+        const action = button.dataset.act;
+        if (action === 'step' || action === 'reset') {
+            positions[i] = action === 'reset' ? 0 : Math.min(positions[i] + 1, trace.length - 1);
+            paintStep(slide, trace[positions[i]], positions[i], trace.length - 1, action === 'step');
+        } else if (action === 'show-output') {
+            const output = slide.querySelector('.console');
+            output.textContent = spec.output;
+            output.hidden = false;
+        } else if (action === 'compare') {
+            slide.querySelectorAll('.compare-result').forEach(result => { result.hidden = false; });
+            button.disabled = true;
+        } else if (action === 'choice') {
+            select(button);
+            const correct = Number(button.dataset.option) === spec.correct;
+            slide.querySelector('.feedback').textContent = correct ? spec.right : spec.retry;
+        } else if (action === 'line' || action === 'reason') {
+            solveBug(slide, spec, button);
+        } else if (action === 'show-solution') {
+            openSolution(slide, i, spec, button);
+        }
+    });
+});
+
+document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
+    if (!solutionLayer.hidden) {
+        if (event.key === 'Escape') closeSolution();
+        if (event.key === 'Tab') {
+            event.preventDefault();
+            solutionClose.focus({preventScroll: true});
+        }
+        return;
+    }
+    if (event.target.isContentEditable || event.target.closest('input, textarea, select, .deck-directory')) return;
+    const offset = {ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1};
+    if (Object.hasOwn(offset, event.key)) {
+        event.preventDefault();
+        goTo(current + offset[event.key]);
+    }
+    if (event.key === ' ' && !event.target.closest('button')) {
+        event.preventDefault();
+        goTo(current + (event.shiftKey ? -1 : 1));
+    }
+    if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        goTo(event.key === 'Home' ? 0 : slides.length - 1);
+    }
+});
+stage.addEventListener('touchstart', event => {
+    if (solutionLayer.hidden && !event.target.closest('button, .deck-ink-canvas')) touch = event.touches[0].clientX;
+}, {passive: true});
+stage.addEventListener('touchend', event => {
+    if (touch === null) return;
+    const distance = event.changedTouches[0].clientX - touch;
+    touch = null;
+    if (Math.abs(distance) >= 55) goTo(current + (distance < 0 ? 1 : -1));
+}, {passive: true});
+stage.addEventListener('touchcancel', () => { touch = null; }, {passive: true});
+
+</script>
+</body>
+</html>

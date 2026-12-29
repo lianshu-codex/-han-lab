@@ -16,8 +16,10 @@ export const apps: PortfolioWork[] = [
   },
   {
     title: '教师备课进度管理',
-    description: '用于安排课程与追踪备课进度。',
+    description: '新建备课卡片，拖动卡片更新备课进度。',
     href: '/portfolio/apps/lesson-planner.html',
+    download: '/portfolio/apps/lesson-planner.html',
+    downloadLabel: '下载离线版',
     tag: '应用',
   },
   {

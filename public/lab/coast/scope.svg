@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 144" fill="none">
+ <defs>
+  <linearGradient id="tube" x2="0" y2="1"><stop stop-color="#8ddae2"/><stop offset=".42" stop-color="#3794a5"/><stop offset=".45" stop-color="#226385"/><stop offset="1" stop-color="#153757"/></linearGradient>
+ </defs>
+ <path d="M8 126Q43 119 77 123L96 109 115 121 146 116 194 127 122 131 68 129Z" fill="#72b9b6" opacity=".6"/>
+ <circle cx="58" cy="51" r="33" fill="#ffdc87"/>
+ <path d="M50 28A22 22 0 0 0 79 55 22 22 0 1 1 50 28" fill="#fffceb"/>
+ <path d="M18 43L21 51 30 54 21 57 18 65 15 57 7 54 15 51M109 7L111 16 120 19 111 21 109 30 106 21 97 19 106 16M174 73L177 83 188 86 177 89 174 99 170 89 160 86 170 83" fill="#efa53d"/>
+ <path d="M69 125L102 66 139 124M102 66L99 127" stroke="#213f60" stroke-linecap="round" stroke-width="7"/>
+ <path d="M68 124L101 66M102 73L100 124M104 67L138 124" stroke="#ffa459" stroke-width="3"/>
+ <g transform="translate(105 58) rotate(-25)">
+  <path d="M-81-6H-32V6H-81Z" fill="#19435b"/>
+  <path d="M-67-11H-21V11H-67Z" fill="#ef7951"/>
+  <path d="M-48-16L57-20V20L-48 16Z" fill="url(#tube)"/>
+  <path d="M-45-16V16M40-20V20" stroke="#ffd08b" stroke-width="6"/>
+  <path d="M-35-10H31" stroke="#b1e5db" stroke-width="2.5"/>
+  <ellipse cx="56" cy="0" rx="9" ry="21" fill="#153e59" stroke="#fc7748" stroke-width="5"/>
+  <ellipse cx="59" cy="-5" rx="3" ry="9" fill="#78cdd5"/>
+ </g>
+ <circle cx="103" cy="73" r="10" fill="#173852" stroke="#69b3bb" stroke-width="2"/>
+ <circle cx="103" cy="73" r="4" fill="#f9bc67"/>
+</svg>

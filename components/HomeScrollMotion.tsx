@@ -32,7 +32,7 @@ function startMotion(root: HTMLElement) {
   }
 
   const revealCourseFocus = (target: EventTarget | null) => {
-    if (target instanceof HTMLElement && target.matches('.course-card:focus-visible')) {
+    if (target instanceof HTMLElement && target.matches(':is(.course-card, .project-extra-link):focus-visible')) {
       target.scrollIntoView({ behavior: 'instant', block: 'nearest', inline: 'nearest' });
     }
   };

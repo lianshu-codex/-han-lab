@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 90">
+ <defs><path id="wing" d="M-32-7Q-18-10 0 0Q14-13 33-10Q14-6 1 7Q-13-3-32-7Z" fill="#164965"/></defs>
+ <use href="#wing" transform="translate(42 63) rotate(12) scale(.62)"/>
+ <use href="#wing" transform="translate(111 28) rotate(-8) scale(.86)"/>
+ <use href="#wing" transform="translate(180 48) rotate(-17) scale(.47)"/>
+ <use href="#wing" transform="translate(143 77) rotate(9) scale(.32)"/>
+</svg>
