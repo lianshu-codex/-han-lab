@@ -1,2 +1,0 @@
-/* Keep upstream negative-z canvases above the body's background. */
-body { isolation: isolate; }
